@@ -1,0 +1,169 @@
+# Designing the world
+
+The brief says what the site must carry. This file is about turning it into a place, and a set
+of rides through that place. Nothing here assumes a kind of world: a valley, a temple, a coffee
+shop, a factory floor, a coral reef and the inside of a watch are all made the same way. The
+look of each site (its palette, its light, how things are shaded, how its notes are drawn) is
+designed from that site's own brief and never taken from another.
+
+## One world, many rides
+
+Every page is a ride through the same world. The scene keeps running from page to page and cuts
+to the next page's ride under the loader, so the world is never seen to jump. A visitor who has
+seen the home page recognises where they are on every other page, which is what makes it feel
+like a place and not a set of scenes.
+
+A world may simply be there (a walk through a temple), or be made as the visitor goes (things
+grow in as they are reached, `b.at(t)`). Choose by what the site is saying: a place that exists
+is met; a thing being made is watched being made.
+
+## Find the place in the subject
+
+The world should come from the subject's own material, so that every section of copy has
+somewhere in the scene that shows it. Take the world seeds from the brief and ask:
+
+- **Is there a real place?** A shop, a workshop, a landscape, a building, a route. Then the
+  world is that place, simplified, and the ride is the way a visitor would really go through it.
+- **If not, what does the subject make or move?** That is what the world is made of. A product
+  that moves data needs a place where movement can be seen (a harbour, a sorting hall, a river
+  system); a person's career needs a place with a path through it.
+- **What is the direction of travel?** In at a door, up a hill, down a river, inward, through
+  the seasons, from night to morning. One clear direction is most of the story.
+- **Where does it end?** The end should be the visitor's own next step, as a place: a table
+  laid for them, a door, a counter, a summit, an empty berth.
+- **What does each chapter of copy look like there?** If one has no answer, the place is too
+  thin, or the copy is.
+
+`world-ideas.md` is a catalogue of worlds by kind, with what each suits and how it is built. Use
+it to propose candidates; a world invented for the subject beats any of them.
+
+Avoid a world that is only scenery. Things in the periphery should mean something for the
+subject, or be the place's own nature (trees in a valley, cups in a cafe), not filler.
+
+## Three kinds of world, and how each is built
+
+The starter's example worlds (`worlds/`) are one of each. Start from the nearest.
+
+| Kind | Example | Made of | Told to the scene |
+|---|---|---|---|
+| Open country | `valley` | A terrain (height and colour as functions), things scattered by the hundred, a few things built by hand, water | Nothing: the defaults suit it |
+| A place of buildings and gardens | `temple` | Level terrain with hills behind, buildings from the builder (swept roofs, turned shapes, rails along curves), repeated things set down as instances | Shadows worked out closer in |
+| An interior | `cafe` | No terrain: floor, walls with openings, ceiling; furniture; lamps of the world's own | That it is a room: clear air, close shadows, a near camera |
+
+Others follow from these: a street is buildings with no garden; a cave is an interior with a
+terrain for a floor; a model on a table is a small place of buildings in a room; underwater is
+open country with thick coloured air and no sky; space is things with no ground at all.
+
+## Chapters and beats
+
+- A **beat** is one tall section of scroll with one panel of copy and one composed view. A home
+  page has four to fourteen. Other pages have two to six.
+- A **chapter** groups beats, and is a dot on the rail at the side of the page.
+- Give each chapter a place of its own and, where the world allows, a way of moving of its own:
+  from the air, on foot, by water, by lift. One long dolly through everything is dull.
+- Keep special transitions (through a gate, a door, a tunnel, a break in the trees, cloud) for
+  the junctions that matter.
+- Give the world a slow life of its own where it suits the place (water, a flag, steam, a
+  passing boat), and keep it slow: at rest the scene is drawn thirty times a second.
+
+## The camera
+
+- Hold one view while the visitor reads, and turn between stops. Two rail keys with the same
+  view make a stop; the sampler keeps the view exactly still between them.
+- Never take the camera through its subject or close past it: the view swings round in a few
+  frames. To reach the far side of something, walk round it.
+- Keep stops clear of things. An object a metre from the lens fills the view; a tree between
+  the camera and the subject hides it. Place the stops first, then keep the scatter off them.
+- The engine plays every move as a pan (about 70 degrees of view a second at most, eased at
+  both ends) however hard the page is scrolled. The rail still has to give a long move enough of
+  the beat.
+- On a desktop the copy sits in a column on the left: stand left of the subject and look a
+  little to the right, so the subject fills the right two thirds. Keep the top clear for the
+  header. On a phone the copy is a sheet over the lower half: give the page a portrait rail with
+  the subject in the upper half.
+- Eye height for a walk is 1.5 to 2.5 m and the lens 50 to 62 degrees (wider indoors). From the
+  air, 44 to 50.
+- Facing back the way the home page came, left and right swap: a subject on the right must be
+  approached from its other side.
+
+## The look: designed for this site
+
+Four decisions, each made for the site in hand, each shown to the owner as real options.
+
+**Palette.** Never start from a default.
+
+1. If the brief has brand colours, build round them: one becomes the accent, and the rest of
+   the theme is chosen to carry it.
+2. If it has none, derive candidates from the subject and the aim: the colours the real place
+   has, the mood the owner asked for, what the audience expects and what would set this site
+   apart from its neighbours.
+3. Write two to four candidate themes into `theme.js`, each with a line saying what it is for,
+   and compare them on the page (the picker bar, or `?theme=name`). Describe none of them in
+   words first: palettes are judged by looking.
+4. Recommend one and say why. Where the owner would rather not choose, take the recommendation,
+   tell them which it is, and leave the others in until they have seen it.
+5. Check it: `npm test` holds every theme to readable contrast (dark ink on the accent, copy on
+   panels and on the bare page). The accent must be a light, bright colour for that reason.
+6. When one is chosen, delete the rest and the picker.
+
+A theme is the page's colours and the journey's light (sky, sun, haze). Things in the world
+keep colours of their own under it: grass is green in any palette, and the light does the rest.
+
+**Light.** Where the journey stands between night and day, and whether it moves. A walk may
+start before dawn and end at noon, sit in one golden hour throughout, or never leave the night.
+
+**Shading.** How things are drawn (`style` in the theme): matte, faceted or toon come with the
+starter, and a brief that wants ink outlines, watercolour, clay or a blueprint gets a material
+written for it in `world/style.js`.
+
+**Type and marks.** The fonts, and how the notes pinned to the scene are drawn. The starter's
+are plain on purpose. A handwriting font and a drawn arrow, a museum label, a brush stroke or a
+technical callout each change a site's character; choose for the subject.
+
+The header, footer and anything else on the page take the theme too, and must read on the
+lightest and the darkest ground the ride crosses.
+
+## How things are made
+
+- **In code, with the builder** (`world/build.js`): boxes, cylinders, cones, balls, turned
+  profiles, extruded outlines, tubes along curves, swept roofs, walls with openings, and any
+  three.js geometry. Nothing is downloaded, everything matches, and all of it is one draw call.
+  This is the default, and it suits a clear, designed, stylised look.
+- **Scattered** (`SCATTER`): anything there is a lot of. Build it once, set it down by the
+  hundred, vary size, turn and tint.
+- **From models**, where the brief needs a likeness code cannot give (a product, a character, a
+  landmark): load glTF with three.js's `GLTFLoader` in a page's `Scene`. Keep them few and
+  small, compress them, check their licence, and give them the theme's light. The starter does
+  not exercise this path.
+- **Detail is what separates a place from a diagram.** A room is known by its cups and
+  cushions; a temple by its lanterns. Plain boxes with nothing on them read as unfinished.
+- **Scale honestly.** Metres throughout. A door is 2.1 m, a table 0.74, a storey about 3.
+
+## Notes, panels and what may move
+
+- **Notes** are pinned to points in the world and written out as the visitor reaches them. A
+  few words; one leading note a beat. They keep clear of the header and the copy, and a phone
+  has room for one or two.
+- **Show it in the world before listing it.** A section of copy with nothing in the scene that
+  shows it reads as a slideshow over a wallpaper.
+- **Nothing comes out of the scene toward the visitor.** A thing that is clicked answers within
+  the world; an overlay that takes over the view breaks the ride.
+
+## The last screen
+
+End the home page on the visitor's next step, in one view: the closing words, the thing in the
+world that stands for that step, and the way to take it (a form, a button), with the footer
+beneath. The engine can frame a thing of the scene into a box the page keeps free for it
+(`stand` in the journey API).
+
+## The concept stage
+
+Show two or three directions as rough rides in the scaffolded site: for each, a world file of
+plain shapes (`world/world.js`), a home rail (`journeys/home.js`), a theme, and enough copy to
+judge the pacing, switched by a branch or a query parameter. Name each one. Do not polish any of
+them: the first build threw two whole directions away, and the rough version would have told as
+much.
+
+After the choice, keep offering real options for the open questions (palette, shading, a
+transition, the notes) as switches on the page, and delete the ones not chosen when the release
+is cut.

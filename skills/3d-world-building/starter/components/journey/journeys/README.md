@@ -1,0 +1,167 @@
+# Journeys
+
+Every page of the site is a ride through the same world. The scene (`world/Scene.js`) is mounted
+once, by `JourneyShell`, and stays running from page to page. A page hands it a **journey**: a rail
+for the camera, the light, the notes, and how much of the world stands. When the visitor moves
+to another page the scene cuts to that page's journey under the loader's cloud.
+
+`home.js` is the home journey: it builds the world as it goes. `about.js`, with
+`routes/AboutRoute.js` and `app/(journey)/about/page.js`, is the smallest complete page: copy
+those three to add one.
+
+## The three files of a page
+
+1. `journeys/<page>.js`: plain JavaScript, no JSX, imports written with their `.js` extension
+   (the tests load it in Node). Exports the journey and `JOURNEYS = [journey, ...]`; the tests
+   check everything in `JOURNEYS`.
+2. `routes/<Page>Route.js`: a client component. Renders `<JourneyPage journey={...} panel={...} />`.
+   The copy lives here, and a `Scene` component is attached here if the page has one.
+3. `app/(journey)/<page>/page.js`: the route, with its `metadata` (`createPageMetadata` from
+   `data/site.js`) and any structured data. The `(journey)` layout puts the page inside the
+   shell that keeps the scene running.
+
+A page may have a stylesheet of its own beside its route, every rule scoped under
+`.journey-main[data-journey="<id>"]`.
+
+## A journey
+
+```js
+{
+  id: "about",                          // unique; also data-journey on <main>
+  beats: [{ key: "intro", chapter: "about" }, ...],    // one tall section of scroll each
+  chapters: [{ id: "about", label: "About" }, ...],    // the dots of the rail at the side (shown when there are two or more)
+  camera: [rail(...), k(...), ...],     // REQUIRED. Keys in order of t, covering the whole page
+  daylight: [[t, u], ...],              // REQUIRED. Where along the palette: 0 night, 0.38 first light, 0.66 dawn, 1 day
+  sides: { intro: "left" },             // where a beat's panel sits: left (default), right, center
+  cue: "intro", cueText: "scroll to walk on",          // a hand-written cue under one beat
+  cameraPortrait: [...],                // a rail of its own for a tall window (a phone)
+  sunSpin: (t) => radians,              // turn the sun about the vertical (see "Light")
+  world: (t) => homeBeats,              // how much of the world stands (see below); the home journey gives none
+  labels: [...],                        // hand-drawn notes pinned to points in the world
+  stand: { amount, eye, foot, height, width },   // frame a standing thing into a box the page keeps
+  Scene: Component,                     // attached in the route file, never in journeys/*.js
+}
+```
+
+Time `t` is in the page's own beats: `const at = timeline(beats)`, then `at("intro", 0.5)` is half
+way through the beat called `intro`, and throws if there is no such beat. Everything in `rig.js`:
+`k`, `rail`, `bearing`, `timeline`, `ramp`.
+
+A beat whose key is `contact` gets the id `contact`, so `#contact` links to it from anywhere.
+
+### The camera
+
+- The world: metres, y up. The home journey travels toward **-z**. `bearing(yaw, pitch)` is
+  degrees right of -z and degrees above level.
+- `k(t, pos, look, fov)` looks at a point. `rail(t, pos, bearing(...), fov)` holds a bearing.
+  Two rail keys with the same bearing, a short walk apart, make a **stop**: the view does not
+  turn between them. Hold one bearing while the visitor reads, and turn only between stops. A
+  camera that sways, or drifts to and fro, is noticed and disliked.
+- The copy sits on the left (a sheet about 500px wide), so compose the subject in the right two
+  thirds: stand left of it and look a little right of straight at it. Keep the top 90px clear
+  for the header.
+- Keys are joined by a spline that never overshoots. Keep `pos[1]` above the ground.
+- A move is played as a pan, however hard the page is scrolled: the timeline is held to about 70
+  degrees of view a second through a move, eased at both ends, and catches up while the rail
+  rests (`stepRide` in `store.js`, `pacePath` in `path.js`). That takes care of time. The
+  rail must still get the path right: never take the camera through the thing it is looking at
+  or close past it (the view swings right round in a few frames), and give a long move more of
+  the beat. To reach the far side of a subject, walk round it with keys along the arc.
+- A phone is tall and narrow and docks the copy as a sheet over the lower half of the screen.
+  Without `cameraPortrait` the wide rail is reused, tipped down 11 degrees with 14 degrees more
+  lens, which suits a subject near the middle of the view. Where the subject sits off to the
+  right for the desktop, give `cameraPortrait` its own keys (same times, own positions) that put
+  the subject in the middle of the upper half.
+
+### Light
+
+The light is the theme's (`light` in `theme.js`): a journey only says where along it the page
+stands (`daylight`). The sun stands behind the left shoulder of someone travelling toward -z, so what
+they face is lit. A page that travels the other way gives `sunSpin`, and the sun comes round
+with it: `Math.PI` for the opposite way.
+
+To compare palettes, add each as a theme in `theme.js` and use the picker at the foot of the
+page. A theme changes the light and the air, never the colour of a thing. Indoors the sun is
+where the windows are, so a page that turns round does not bring it with it.
+
+### How much of the world stands: `world(t)`
+
+A world may simply stand, or be made along the home journey: anything built after `b.at(t)` in
+`world/world.js` grows in when the home page reaches beat `t`. Another journey's `world(t)`
+returns a moment on that **home** timeline. A constant gives a still world (`world/world.js`
+exports `EVERYTHING`, when all of it stands); a ramp lets things arrive as the visitor scrolls.
+
+### Notes
+
+```js
+{ id, title, detail, anchor: [x, y, z], from, to, side: "right" | "left" | "below", kind: "lead" | "note", loose, stay, wide }
+```
+
+Written out once `t` passes `from`, gone by `to`. One `lead` a beat at most. A note keeps clear
+of the copy column unless `loose`; with `wide` it is left out on a phone, which has room for one
+or two notes at a time. Titles are a few words. How the notes are drawn (their marks in
+`notes.js`, their type in the theme) is the site's own.
+
+### Things only this page has: `Scene`
+
+A journey's `Scene` is a react-three-fiber component drawn inside the scene while the page is
+up: `function Scene({ look, fogDensity, lite })`. Build its geometry with the builder the world
+is built with and shade it as the world is shaded, so it takes the same light:
+
+```js
+const geometry = (() => { const b = createBuilder(); b.box(1, 2, 1, { color: "#c96b3c" }); return b.geometry() })()
+function Scene() {
+  const material = useMemo(() => createMaterial(THEME.style), [])
+  return <mesh geometry={geometry} material={material} castShadow receiveShadow />
+}
+```
+
+`world/build.js` has boxes, cylinders, cones, balls, turned profiles, extruded outlines, tubes
+along curves, slabs, swept roofs and walls with openings; `world/style.js` has the materials;
+`world/Scatter.js` sets one thing down many times. This is also where rain, birds, a model
+loaded from a file or anything else the world file cannot say belongs.
+
+Two rules for anything in a `Scene`:
+
+- **Whatever moves takes its time from `useFrame`** (`clock.elapsedTime`, `delta`), never from a
+  count of frames or a timer of its own. The scene is not drawn on every frame the display shows
+  (`drawGap` in `store.js`): sixty times a second on the move and at rest, thirty once the
+  page has been left alone ten seconds or another window has the focus, and held still in a
+  window left out of focus for minutes. The clock stops with the scene and picks up where it
+  stopped.
+- **Give it all its materials from the start**, invisible until wanted. When a page arrives the
+  shaders of whatever it has mounted are compiled in the background, under the loader. A
+  material that only appears later is compiled when first drawn, and the page waits for it.
+
+### A thing of the scene's, framed into the page: `stand`
+
+To end a page on one screen with words, a thing in the world and a form side by side: the page
+leaves an empty box for the thing (an element with `data-journey-stand`; `JourneyPage` measures it),
+and the journey says what stands there: `stand: { amount: (t) => 0..1, eye: [x, y, z], foot:
+[x, 0, z], height, width }`. As `amount` rises the camera leaves the rail for `eye`, and the
+view is turned and its lens chosen so the thing fills the box at any window shape
+(`standView.js`). Where the page shows no box (a phone, a short window) the rail is the
+whole of it.
+
+## Copy
+
+`panel(key)` returns the copy for a beat; the words themselves are in `routes/copy.js`. `journey.css`
+already has:
+
+- `journey-panel journey-panel--bare journey-panel--title`: the page title on a page's first beat, with
+  `<h1>` and `<p className="journey-lede">`. The home page's first beat uses `journey-panel--hero`.
+- `journey-panel journey-panel--sheet` (and `journey-panel--wide`, `journey-panel--compact`): a sheet of copy.
+- Inside a sheet: `journey-panel__lead`, `journey-panel__meta`, `journey-date`, `journey-tags`, `journey-facts`,
+  `journey-list`, `journey-grid`, `journey-caption`, `journey-figure`, `journey-links`, `journey-back`, `journey-next`, and
+  the site's `text-link` and `primary-button`.
+
+## Checking a page
+
+```bash
+npm test                                   # every journey's form, the world's geometry, the pacing rules
+node <skill>/scripts/shoot.cjs --route about --tag about --points all --port 3000    # home: --route home
+```
+
+`shoot.cjs` runs a headless browser of its own and writes contact sheets to `.journey-check/`;
+`--size 1280x720`, `--size 390x844`, `--points "intro:0,more:0.5"` and `--script file.cjs` (for
+clicks) are there too. Pass the route without its leading slash.

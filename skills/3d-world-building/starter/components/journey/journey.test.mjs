@@ -1,0 +1,145 @@
+// Run with `npm test` (node --test): no browser. These hold the form of every journey, the
+// world's geometry, the theme's legibility and the rules for how often the scene is drawn. Add
+// the site's own guards here too: words that must not appear in the copy, claims it must not make.
+import assert from "node:assert/strict"
+import { readdirSync } from "node:fs"
+import test from "node:test"
+
+import { pacePath, samplePath } from "./path.js"
+import { atPace, drawDue, drawEvery, drawGap, fitMachine, framePeriod, getRide, holdsStill, newFrames, paceOf, setFlags, setTarget } from "./store.js"
+import { THEMES, contrast, themeCss } from "./theme.js"
+import * as world from "./world/world.js"
+
+const journeys = []
+for (const file of readdirSync(new URL("./journeys/", import.meta.url)).filter((name) => name.endsWith(".js") && name !== "rig.js")) {
+  const module = await import(new URL(`./journeys/${file}`, import.meta.url))
+  assert.ok(Array.isArray(module.JOURNEYS), `${file} exports JOURNEYS`)
+  journeys.push(...module.JOURNEYS)
+}
+
+test("every journey is well formed", () => {
+  assert.ok(journeys.length > 0)
+  const ids = new Set()
+  for (const journey of journeys) {
+    assert.ok(!ids.has(journey.id), `${journey.id}: an id of its own`)
+    ids.add(journey.id)
+    const last = journey.beats.length
+    const chapters = new Set(journey.chapters.map((chapter) => chapter.id))
+    journey.beats.forEach((beat) => assert.ok(chapters.has(beat.chapter), `${journey.id}: beat ${beat.key} is in a chapter the page has`))
+    assert.equal(new Set(journey.beats.map((beat) => beat.key)).size, last, `${journey.id}: beat keys are its own`)
+    for (const rail of [journey.camera, journey.cameraPortrait].filter(Boolean)) {
+      assert.ok(rail.length >= 2, `${journey.id}: a rail has at least two keys`)
+      rail.forEach((key, index) => {
+        if (index) assert.ok(key.t > rail[index - 1].t, `${journey.id}: camera keys run forward in time (key ${index})`)
+        assert.ok(key.t >= 0 && key.t <= last, `${journey.id}: camera key ${index} is on the timeline`)
+        assert.ok([...key.pos, ...key.look].every(Number.isFinite), `${journey.id}: camera key ${index} is a real place`)
+        // Where the world has ground that rises and falls, the camera stays above it.
+        if (world.TERRAIN) assert.ok(key.pos[1] > world.TERRAIN.heightAt(key.pos[0], key.pos[2]) + 0.5, `${journey.id}: the camera stays above the ground (key ${index})`)
+      })
+    }
+    // The page reads its tone from the light at the top, so every journey must say its light.
+    assert.ok(Array.isArray(journey.daylight) && journey.daylight.length > 0, `${journey.id}: says its daylight`)
+    journey.daylight.forEach(([t, u]) => assert.ok(t >= 0 && t <= last && u >= 0 && u <= 1, `${journey.id}: daylight stops are on the timeline, 0 to 1`))
+    const leads = new Map()
+    for (const label of journey.labels || []) {
+      assert.ok(label.from < label.to && label.from >= 0 && label.to <= last, `${journey.id}: note ${label.id} is on the timeline`)
+      assert.ok(label.anchor.every(Number.isFinite), `${journey.id}: note ${label.id} is pinned to a real place`)
+      if (label.kind === "lead") {
+        const beat = Math.floor(label.from)
+        assert.ok(!leads.has(beat), `${journey.id}: one lead note a beat (${label.id})`)
+        leads.set(beat, label.id)
+      }
+    }
+    if (journey.cue) assert.ok(journey.beats.some((beat) => beat.key === journey.cue), `${journey.id}: the cue is on one of its beats`)
+  }
+})
+
+test("the camera holds its bearing through every stop", () => {
+  // A stop is two keys with the same bearing, a short walk apart: the visitor reads there.
+  const position = [0, 0, 0]
+  const look = [0, 0, 0]
+  const bearingAt = (rail, t) => {
+    samplePath(rail, t, position, look)
+    return Math.atan2(look[0] - position[0], -(look[2] - position[2]))
+  }
+  for (const journey of journeys) {
+    journey.camera.forEach((key, index) => {
+      const next = journey.camera[index + 1]
+      if (!next) return
+      const same = (a, b) => Math.abs(a - b) < 1e-6
+      const held = [0, 1, 2].every((axis) => same(key.look[axis] - key.pos[axis], next.look[axis] - next.pos[axis]))
+      if (!held || Math.hypot(next.pos[0] - key.pos[0], next.pos[2] - key.pos[2]) > 20) return
+      const from = bearingAt(journey.camera, key.t)
+      for (let step = 1; step <= 4; step++) assert.ok(Math.abs(bearingAt(journey.camera, key.t + ((next.t - key.t) * step) / 4) - from) < 0.002, `${journey.id}: the view does not turn between keys ${index} and ${index + 1}`)
+    })
+    assert.ok(pacePath(journey.camera).rate(0.5) >= 0, `${journey.id}: the rail can be paced`)
+  }
+})
+
+test("the world is whole", () => {
+  const whole = (geometry, name) => {
+    assert.ok(geometry.attributes.position.count > 0, `${name} has something in it`)
+    assert.ok(geometry.attributes.position.array.every(Number.isFinite), `${name}: no point is lost`)
+    assert.ok(geometry.attributes.color, `${name} carries its colours`)
+  }
+  assert.ok(world.TERRAIN || world.BUILT, "the world has ground or something built")
+  if (world.TERRAIN) whole(world.TERRAIN.geometry, "the terrain")
+  if (world.BUILT) whole(world.BUILT, "what is built")
+  for (const [index, set] of (world.SCATTER || []).entries()) {
+    whole(set.geometry, `scattered thing ${index}`)
+    assert.ok(set.spots.length > 0 && set.spots.every((spot) => spot.at.every(Number.isFinite)), `scattered thing ${index} is set down in real places`)
+  }
+})
+
+test("every theme can be read", () => {
+  for (const [id, theme] of Object.entries(THEMES)) {
+    assert.ok(contrast(theme.ink, theme.accent) >= 4.5, `${id}: dark ink reads on the accent (buttons, bands)`)
+    assert.ok(contrast(theme.ink, theme.paper) >= 7, `${id}: copy reads on a light panel`)
+    assert.ok(contrast(theme.paper, theme.night) >= 7, `${id}: copy reads on the page's own background`)
+    assert.ok(contrast(theme.accent, theme.night) >= 4.5, `${id}: the accent reads on the dark`)
+    assert.ok(["matte", "faceted", "toon"].includes(theme.style), `${id}: names a style the scene has`)
+    assert.ok(theme.light.length >= 1 && theme.light.every(([u, look], index) => u >= 0 && u <= 1 && (!index || u > theme.light[index - 1][0]) && look.skyTop && look.ui !== undefined), `${id}: its light is a run of looks`)
+    assert.ok(!themeCss(theme).includes("undefined") && !themeCss(theme).includes("NaN"), `${id}: every variable has a value`)
+  }
+})
+
+test("the scene is drawn sixty times a second while anyone is at it, thirty left alone, and held when left", () => {
+  const ride = getRide()
+  setFlags({ lite: false, still: false })
+  setTarget(0)
+  ride.t = 0
+  ride.speed = 0
+  const now = performance.now() + 60000
+  const calm = drawGap(now, { busy: false, focused: true, seen: now - 1000 })
+  assert.ok(Math.abs(calm - 1000 / 60) < 1e-9 && atPace(calm))
+  assert.equal(drawGap(now, { busy: true, focused: true, seen: now }), 0)
+  const alone = drawGap(now + 30000, { busy: false, focused: true, seen: now })
+  assert.ok(Math.abs(alone - 1000 / 30) < 1e-9 && !holdsStill(alone))
+  assert.ok(Math.abs(drawGap(now + 5000, { busy: false, focused: false, seen: now + 4000 }) - 1000 / 30) < 1e-9, "out of focus: thirty at once")
+  assert.ok(holdsStill(drawGap(now + 400000, { busy: false, focused: false, seen: now })), "out of focus for minutes: held")
+  // On the move it is sixty, whatever the focus.
+  ride.target = 1
+  assert.ok(atPace(drawGap(now + 400000, { busy: false, focused: false, seen: now })))
+  ride.target = 0
+})
+
+test("a picture falls on a whole number of the display's frames, or is due by the time gone", () => {
+  assert.equal(drawEvery(1000 / 60, 1000 / 180), 3)
+  assert.equal(drawEvery(1000 / 60, 1000 / 144), 2)
+  assert.equal(drawEvery(1000 / 60, 1000 / 60), 1)
+  assert.ok(Math.abs(paceOf(1000 / 240) - 1000 / 60) < 1e-9)
+  assert.ok(drawDue(3, 0, 1000 / 60, 1000 / 180), "by count")
+  assert.ok(!drawDue(2, 11, 1000 / 60, 1000 / 180))
+  assert.ok(drawDue(1, 16, 1000 / 60, 1000 / 180), "by time, where the frames do not all come")
+})
+
+test("the display's pace is the least gap seen, and a slow machine is given less and then more", () => {
+  const seen = newFrames()
+  let period = 0
+  for (const gap of [4.2, 4.1, 9, 4.2, 12, 4.15]) period = framePeriod(seen, gap, false)
+  assert.ok(Math.abs(period - 4.1) < 1e-9)
+  const watch = { dpr: 1.5, top: 1.5, light: false, calm: 0, hold: 4, tried: false }
+  fitMachine(watch, 1 / 25, 1 / 60, false)
+  assert.ok(watch.light, "the lighter picture first")
+  assert.equal(watch.dpr, 1.5, "and the canvas kept")
+})

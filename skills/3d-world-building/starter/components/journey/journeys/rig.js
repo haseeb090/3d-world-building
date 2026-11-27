@@ -1,0 +1,37 @@
+// What every journey is written with: camera keys, bearings, and a timeline of its own beats.
+
+// A camera key: when (in the journey's beats), where the camera is, what it looks at, its lens.
+export const k = (t, pos, look, fov = 48) => ({ t, pos, look, fov })
+
+// A bearing: degrees right of straight ahead (straight ahead is -z, the way the home journey
+// travels), degrees above level, and how far off the look point sits.
+export function bearing(yaw, pitch, reach = 60) {
+  const a = (yaw * Math.PI) / 180
+  const b = (pitch * Math.PI) / 180
+  return [Math.sin(a) * Math.cos(b) * reach, Math.sin(b) * reach, -Math.cos(a) * Math.cos(b) * reach]
+}
+
+// A key that holds a bearing: two of these with the same bearing make a dwell that does not turn.
+export const rail = (t, pos, toward, fov = 48) => k(t, pos, [pos[0] + toward[0], pos[1] + toward[1], pos[2] + toward[2]], fov)
+
+// A journey's own clock: at(key, fraction) is the start of that beat plus a fraction of it.
+export function timeline(beats) {
+  const index = Object.fromEntries(beats.map((entry, order) => [entry.key, order]))
+  return (key, fraction = 0) => {
+    if (!(key in index)) throw new Error(`no beat called ${key}`)
+    return index[key] + fraction
+  }
+}
+
+// A value read off a list of [t, value] stops.
+export function ramp(stops, t) {
+  if (t <= stops[0][0]) return stops[0][1]
+  for (let index = 1; index < stops.length; index++) {
+    if (t <= stops[index][0]) {
+      const [t0, v0] = stops[index - 1]
+      const [t1, v1] = stops[index]
+      return v0 + (v1 - v0) * ((t - t0) / (t1 - t0))
+    }
+  }
+  return stops[stops.length - 1][1]
+}

@@ -1,0 +1,4 @@
+# One line ending everywhere, so the scripts run the same on every system.
+* text=auto eol=lf
+*.png binary
+*.jpg binary

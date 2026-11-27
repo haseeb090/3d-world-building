@@ -1,0 +1,270 @@
+"use client"
+
+import { useFrame } from "@react-three/fiber"
+import { createElement, useEffect, useMemo, useRef, useSyncExternalStore } from "react"
+import * as THREE from "three"
+import { frameStand } from "../standView"
+import { HOME } from "../journeys/home"
+import { ramp } from "../journeys/rig"
+import { samplePath, smooth } from "../path"
+import { getRide, getJourney, setUi, watchJourney } from "../store"
+import Sky from "../shared/Sky"
+import { createLook, resolveLook } from "../shared/look"
+import { THEME } from "../theme"
+import Scatter from "./Scatter"
+import { TIME, createDepth, createMaterial } from "./style"
+import * as world from "./world"
+
+// The scene: what is worked out for every picture, and what is drawn. It knows nothing about
+// what the world is. The world file (world.js) hands it these six, each empty (null, []) or {}
+// where the world has none; the bundler wants every name there:
+//   TERRAIN   { geometry, heightAt }: ground that is not flat (terrain.js)
+//   BUILT     one geometry of everything fixed (build.js)
+//   SCATTER   [{ geometry, spots }]: small things set down many times (Scatter.js)
+//   WATER     [{ at: [x, y, z], size: [w, d], color }]: level sheets of water
+//   LAMPS     [{ at: [x, y, z], color, power, reach }]: lights of the world's own
+//   SETTING   how the world is lit and seen (below): an interior is not lit like a hillside
+// and the theme says how things are shaded (theme.js `style`, style.js).
+
+// The defaults suit open country. A room, a street at night or a model on a table each want
+// their own: see the example worlds.
+const SETTING = {
+  sun: 1, // how strong the sun is, against the theme's own light
+  ambient: 1, // and the light from the sky that fills the shadows
+  fog: 1, // how thick the air is; 0 for a room
+  shadow: [64, 560], // metres round the view that shadows are worked out for, least and most
+  sunAt: 900, // how far off the sun's light is set, in metres: about 40 for a room, so that its
+  // shadows are worked out over the room's depth and not a landscape's
+  bias: [-0.0004, 0.5], // shadow bias and normal bias: both far smaller indoors (-0.0003, 0.02)
+  near: 0.3, // the nearest the camera sees, in metres; 0.05 where it passes close to things
+  ...world.SETTING,
+}
+
+const UP = new THREE.Vector3(0, 1, 0)
+
+// A page may bring things of its own into the scene: its journey names the component (`Scene`).
+function Extras(props) {
+  const scene = useSyncExternalStore(watchJourney, () => getJourney()?.Scene, () => undefined)
+  return scene ? createElement(scene, props) : null
+}
+
+export default function Scene({ lite }) {
+  const look = useRef(createLook())
+  const sunDir = useRef(new THREE.Vector3(-0.5, 0.5, 0.62).normalize())
+  const fogDensity = useRef(0.0008)
+  const position = useRef([0, 0, 0])
+  const aim = useRef([0, 0, 0])
+  const lean = useRef([0, 0]) // the pointer, eased
+  const projected = useRef(new THREE.Vector3())
+  const pens = useRef(new Map()) // how much of each note is written, 0..1
+  const widths = useRef({ across: 0, of: new Map() }) // each note's width and rise, measured once
+  const sun = useRef()
+  const sunTarget = useRef()
+  const sky = useRef()
+  const fog = useRef()
+  const riding = useRef(null) // the journey the notes were last written for
+  const turns = useRef([new THREE.Quaternion(), new THREE.Quaternion()]) // the rail's view, and the framed one
+
+  // Everything is made once, with every material there from the start: shaders are compiled
+  // under the loader, and one that turned up later would hold the page while it compiled.
+  const made = useMemo(() => {
+    const style = THEME.style || "matte"
+    return {
+      ground: createMaterial(style),
+      things: createMaterial(style, { reveal: true }),
+      depth: createDepth(),
+      strewn: createMaterial(style),
+    }
+  }, [])
+  useEffect(() => () => Object.values(made).forEach((material) => material.dispose()), [made])
+
+  useEffect(() => {
+    sun.current.target = sunTarget.current
+  }, [])
+
+  useFrame((state, delta) => {
+    const ride = getRide()
+    const journey = ride.journey || HOME
+    const t = ride.t
+    const camera = state.camera
+    const from = resolveLook(look.current, ride.palette, ramp(journey.daylight, t))
+    setUi(from.ui)
+    TIME.value = ride.world
+
+    // The camera rides a rail. Where it is and where it looks both come straight off the path:
+    // nothing trails behind, so nothing swings when the scroll starts or stops. The pointer leans
+    // the view a touch, eased so a flick of the mouse cannot jolt it.
+    const portrait = state.size.width < state.size.height
+    // A tall window sees a narrow slice. A journey may give a rail made for it (`cameraPortrait`);
+    // without one the wide rail is used, tipped down and opened up so the subject clears the
+    // sheet of copy docked at the foot of a phone.
+    const tall = portrait && journey.cameraPortrait
+    const fov = samplePath(tall || journey.camera, t, position.current, aim.current)
+    camera.position.set(position.current[0], position.current[1], position.current[2])
+    camera.lookAt(aim.current[0], aim.current[1], aim.current[2])
+    if (portrait && !tall) camera.rotateX(-0.2)
+    let wanted = fov + (portrait && !tall ? 14 : 0)
+    // Where the page keeps a box free for a thing of the scene's (`data-journey-stand`, and `stand`
+    // in the journey), the visitor walks on to it and the view is set so the thing fills that
+    // box, whatever the window's shape.
+    const framed = !portrait && ride.stand && journey.stand ? journey.stand.amount(t) : 0
+    if (framed > 0) {
+      const [rest, set] = turns.current
+      const { eye } = journey.stand
+      rest.copy(camera.quaternion)
+      camera.position.set(
+        position.current[0] + (eye[0] - position.current[0]) * framed,
+        position.current[1] + (eye[1] - position.current[1]) * framed,
+        position.current[2] + (eye[2] - position.current[2]) * framed
+      )
+      wanted += framed * (frameStand(camera, journey.stand, ride.stand, state.size.width, state.size.height) - wanted)
+      if (framed < 1) camera.quaternion.slerpQuaternions(rest, set.copy(camera.quaternion), framed)
+    }
+    const settle = 1 - Math.exp(-Math.min(delta, 0.1) * 2.5)
+    lean.current[0] += (ride.pointer[0] - lean.current[0]) * settle
+    lean.current[1] += (ride.pointer[1] - lean.current[1]) * settle
+    camera.rotateY(-lean.current[0] * 0.007)
+    camera.rotateX(lean.current[1] * 0.004)
+    camera.updateMatrixWorld()
+    // High up nothing is close, so the near plane moves out and far ground keeps its precision.
+    // Both only change past a threshold: a projection made over on every picture costs, and a
+    // picture compared pixel for pixel must knock them off first (references/measuring.md).
+    const near = THREE.MathUtils.clamp(camera.position.y * 0.04, SETTING.near, 24)
+    if (Math.abs(camera.fov - wanted) > 0.01 || Math.abs(camera.near - near) > near * 0.04) {
+      camera.fov = wanted
+      camera.near = near
+      camera.updateProjectionMatrix()
+    }
+
+    // Light: the sun behind the visitor's left shoulder, so the faces they see are the lit ones
+    // and the shadows run away ahead of them. The sky fills those shadows. A page that travels
+    // the other way takes the sun round with it (`sunSpin`, radians about the vertical).
+    sunDir.current.set(-0.5, from.sunY * 1.6 + 0.03, 0.62).normalize()
+    if (journey.sunSpin) sunDir.current.applyAxisAngle(UP, journey.sunSpin(t))
+    // The shadows are worked out round the patch of ground the camera is looking at.
+    const reach0 = Math.min(1, camera.position.y / Math.max(camera.position.y - aim.current[1], 1))
+    const focusX = camera.position.x + (aim.current[0] - camera.position.x) * reach0
+    const focusZ = camera.position.z + (aim.current[2] - camera.position.z) * reach0
+    sun.current.position.set(focusX + sunDir.current.x * SETTING.sunAt, sunDir.current.y * SETTING.sunAt, focusZ + sunDir.current.z * SETTING.sunAt)
+    sunTarget.current.position.set(focusX, 0, focusZ)
+    sunTarget.current.updateMatrixWorld()
+    sun.current.color.copy(from.key)
+    sun.current.intensity = from.light * 2.7 * SETTING.sun
+    const reach = THREE.MathUtils.clamp(camera.position.y * 1.5, SETTING.shadow[0], SETTING.shadow[1])
+    const shadowCamera = sun.current.shadow.camera
+    if (Math.abs(shadowCamera.right - reach) > reach * 0.03) {
+      shadowCamera.left = -reach
+      shadowCamera.right = reach
+      shadowCamera.top = reach
+      shadowCamera.bottom = -reach
+      shadowCamera.updateProjectionMatrix()
+    }
+    sky.current.color.copy(from.skyTop).lerp(from.skyHorizon, 0.55)
+    sky.current.groundColor.copy(from.bounce)
+    sky.current.intensity = from.ambient * 1.6 * SETTING.ambient
+
+    // Air: thin from altitude so the whole place reads, thicker near the ground.
+    fogDensity.current = THREE.MathUtils.lerp(0.0016, 0.00042, THREE.MathUtils.smoothstep(camera.position.y, 20, 420)) * SETTING.fog
+    fog.current.color.copy(from.fog)
+    fog.current.density = fogDensity.current
+
+    // Notes: pinned to the world. Each is written out, in its own time, once the visitor reaches
+    // it. Tying the pen to the scroll left a note half written wherever the visitor stopped.
+    const { width, height } = state.size
+    const wrote = Math.min(delta, 0.1)
+    if (widths.current.across !== width || riding.current !== journey) {
+      widths.current.across = width
+      widths.current.of.clear()
+    }
+    if (riding.current !== journey) {
+      riding.current = journey
+      pens.current.clear()
+    }
+    ;(journey.labels || []).forEach((label) => {
+      const element = ride.labels.get(label.id)
+      if (!element) return
+      const due = t >= label.from
+      const before = pens.current.get(label.id) || 0
+      const fade = 1 - smooth(label.to - 0.12, label.to, t)
+      const point = projected.current.set(label.anchor[0], label.anchor[1], label.anchor[2]).project(camera)
+      // Close to, the top of a tall thing leaves the frame. Its note stays, and slides down it;
+      // it only goes once the point is far above the view.
+      const above = point.y - 1
+      // Nor is a note written while its point is still behind the copy: it waits to come clear.
+      const left = (point.x * 0.5 + 0.5) * width
+      const column = label.loose ? 0 : ride.clear[1]
+      const clear = column ? smooth(column - 10, column + 36, left) : 1
+      const visible = !(label.wide && portrait) && (due || before > 0) && fade * clear > 0.01 && point.z < 1 && Math.abs(point.x) < 1.05 && point.y > -1.05 && above < 1.1
+      if (!visible) {
+        if (element.style.opacity !== "0") element.style.opacity = "0"
+        if (!due && before > 0) pens.current.set(label.id, 0)
+        return
+      }
+      // Written in about a second, and rubbed out faster if the visitor goes back past it.
+      const written = ride.still ? (due ? 1 : 0) : THREE.MathUtils.clamp(before + (due ? wrote / (label.kind === "lead" ? 1.15 : 0.8) : -wrote / 0.3), 0, 1)
+      let side = label.side
+      let size = widths.current.of.get(label.id)
+      if (size === undefined) {
+        // From the point to the far end of the words, and how far the words stand above it. A
+        // long title runs past its box, so the box alone would measure short.
+        const words = element.lastElementChild
+        const offset = (name) => parseFloat(element.style.getPropertyValue(name)) || 0
+        size = [Math.max(words?.offsetWidth || 260, words?.firstElementChild?.scrollWidth || 0) + offset("--tx"), (words?.offsetHeight || 56) + offset("--ty") + 4]
+        widths.current.of.set(label.id, size)
+      }
+      // A note turns the other way where it would run off the edge or under the copy.
+      const room = size[0] + 28
+      const toRight = width - left
+      const toLeft = left - column
+      if (side === "right" && toRight < room && toLeft > toRight) side = "left"
+      else if (side === "left" && toLeft < room && toRight > toLeft) side = "right"
+      // Words below their point have no other side to turn to: they slide in from the edge, a
+      // little. On a phone there is rarely room on either side, so every note may slide, and far.
+      const slide = portrait ? 420 : side === "below" ? 160 : 0
+      const placed = side === "left" ? Math.min(Math.max(left, room), left + slide) : Math.max(Math.min(left, width - room), left - slide)
+      // Words above the point need their own height clear below the header bar.
+      let top = (-point.y * 0.5 + 0.5) * height
+      if (side !== "below") top = Math.max(top, ride.clear[0] + size[1] + 10)
+      element.style.transform = `translate3d(${placed.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
+      element.style.opacity = (fade * clear * (1 - (label.stay ? 0 : ride.held)) * (1 - smooth(0.7, 1.1, above))).toFixed(2)
+      if (element.dataset.side !== side) element.dataset.side = side
+      if (written !== before) {
+        pens.current.set(label.id, written)
+        element.style.setProperty("--draw", written.toFixed(3))
+      }
+    })
+  }, -5)
+
+  return (
+    <>
+      <fogExp2 ref={fog} attach="fog" args={["#000000", 0.0008]} />
+      <Sky look={look} sunDir={sunDir} />
+      <hemisphereLight ref={sky} intensity={1} />
+      <directionalLight
+        ref={sun}
+        castShadow
+        shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]}
+        shadow-camera-near={0.5}
+        shadow-camera-far={SETTING.sunAt * 2.9}
+        shadow-bias={SETTING.bias[0]}
+        shadow-normalBias={SETTING.bias[1]}
+      />
+      <object3D ref={sunTarget} />
+      {world.TERRAIN && <mesh geometry={world.TERRAIN.geometry} material={made.ground} receiveShadow />}
+      {world.BUILT && <mesh geometry={world.BUILT} material={made.things} customDepthMaterial={made.depth} castShadow receiveShadow frustumCulled={false} />}
+      {(world.SCATTER || []).map((set, index) => (
+        <Scatter key={index} geometry={set.geometry} material={made.strewn} spots={set.spots} />
+      ))}
+      {(world.WATER || []).map((sheet, index) => (
+        <mesh key={index} rotation-x={-Math.PI / 2} position={sheet.at} receiveShadow>
+          <planeGeometry args={sheet.size} />
+          <meshStandardMaterial color={sheet.color} roughness={0.18} metalness={0.05} transparent opacity={0.86} />
+        </mesh>
+      ))}
+      {(world.LAMPS || []).map((lamp, index) => (
+        <pointLight key={index} position={lamp.at} color={lamp.color} intensity={lamp.power} distance={lamp.reach} decay={2} />
+      ))}
+      <Extras look={look} fogDensity={fogDensity} lite={lite} />
+    </>
+  )
+}

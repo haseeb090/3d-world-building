@@ -1,0 +1,30 @@
+{
+  "name": "3d-world-building",
+  "version": "0.1.0",
+  "description": "An agent skill that builds websites which are 3D worlds travelled by scrolling: any world, made in code, with a palette designed from the brief.",
+  "license": "MIT",
+  "private": true,
+  "bin": {
+    "3d-world-building": "bin/cli.cjs"
+  },
+  "files": [
+    "bin",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "keywords": [
+    "agent-skill",
+    "claude-code",
+    "codex",
+    "three.js",
+    "react-three-fiber",
+    "next.js",
+    "webgl",
+    "scroll",
+    "3d"
+  ]
+}

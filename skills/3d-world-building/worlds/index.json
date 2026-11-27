@@ -1,0 +1,5 @@
+{
+  "valley": { "theme": "meadow", "is": "open country: a terrain, a river, scattered woods, two things built by hand" },
+  "temple": { "theme": "cedar", "is": "a place of buildings and gardens: a gate, a lantern path, a hall, a pagoda, a pond" },
+  "cafe": { "theme": "roast", "is": "an interior: a room with windows, a counter, tables, lamps of its own" }
+}

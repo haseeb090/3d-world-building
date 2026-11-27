@@ -1,0 +1,193 @@
+# World ideas
+
+A catalogue to propose from, by kind of world. Each entry says what the visitor travels
+through, who it suits, what it is made of with this skill's tools, and how the ride goes. Offer
+two or three that fit the brief, as rough rides (`world-design.md`), and prefer a world invented
+for the subject to anything here.
+
+"Start from" names the example world in `worlds/` whose structure is nearest:
+`valley` (open country), `temple` (buildings and gardens), `cafe` (an interior).
+
+## Contents
+
+- Open country
+- Water
+- Gardens and sacred places
+- Streets and towns
+- Interiors
+- Places of work
+- Small worlds
+- No ground at all
+- Journeys through time
+- Choosing, and what the starter does not do yet
+
+## Open country
+
+Start from `valley`.
+
+- **A valley walk.** Down a river at first light to a cabin. Suits retreats, outdoor brands,
+  land and conservation, a personal site about a slower life. Terrain, scattered woods, a path,
+  a bridge. On foot, with one view from the air to begin.
+- **A mountain ascent.** From the valley floor to a summit, the air clearing as the visitor
+  climbs. Suits anything about effort and arrival: a training programme, a fund's record, a
+  founder's story. Terrain with a high peak, rock above a tree line, snow by height, a cairn at
+  the top. The ride is a climb; each stop looks back at how far down the last one is.
+- **A coastline.** Along cliffs to a lighthouse or a harbour. Suits travel, shipping, a seaside
+  business. Terrain that falls to a water sheet, sand by height, rocks scattered at the foot.
+- **A vineyard or farm through a day.** Rows on a slope, a barn, a table laid at the end. Suits
+  food and drink producers. Terrain; rows are scatter in lines, not at random; the light runs
+  dawn to dusk across the page.
+- **A desert road.** Dunes, a single road, a far-off place that never seems nearer until it is.
+  Suits a brand built on restraint. Terrain with long soft noise; almost nothing scattered.
+- **A forest floor.** Close among trunks, light in shafts, a clearing at the end. Suits
+  wellness, a writer, a slow product. Dense scatter, thick air (`fog` above 1), a low sun.
+- **Terraces.** Rice paddies or tea gardens stepping down a hillside. Suits tea and coffee
+  growers, craft producers. Terrain whose height is rounded to steps; water sheets on each.
+
+## Water
+
+Start from `valley`; the water sheet and the terrain's low ground do most of it.
+
+- **A river from source to sea.** Spring, stream, town, estuary. Suits anything that grows or
+  gathers along the way: a supply chain, a company's history. The ride follows the water.
+- **A harbour.** Quays, cranes, boats, a customs house. Suits logistics, trade, software that
+  moves things between parties. Buildings on level ground beside a water sheet; boats as
+  scatter.
+- **A lake house.** A jetty, a boat, the house across the water. Suits hospitality, a retreat.
+- **Under the sea.** A reef, a wreck, light from above. Suits ocean causes, diving, a research
+  group. Terrain for the bed, scatter for coral and fish, thick blue air and no sky.
+
+## Gardens and sacred places
+
+Start from `temple`.
+
+- **A temple approach.** Gate, lantern path, pond, hall. Suits heritage, craft, hospitality,
+  anything whose point is care and order.
+- **A cloister or a monastery.** An arcade round a garden, a bell tower. Suits education,
+  archives, a contemplative product. Arches are an outline extruded; the arcade is one bay set
+  down many times.
+- **A walled garden through the seasons.** One path, four quarters, each a season. Suits a
+  florist, a perfumer, a yearly programme. The light and the tints of the scatter change by
+  quarter.
+- **A botanical glasshouse.** Iron and glass over palms and pools. Suits science, plants, a
+  museum. An interior with a great deal of sky: start from `cafe` and open the walls.
+- **A ruin.** Columns, a broken stair, what the place was drawn faintly over what is left. Suits
+  history, restoration, archaeology, a rebuild of anything.
+
+## Streets and towns
+
+Start from `temple` for the buildings and leave the garden out.
+
+- **A market street.** Stalls, awnings, crates, lanterns at dusk. Suits a marketplace product,
+  food, a neighbourhood guide. One stall built once and varied by tint and what is on it.
+- **A hill town.** Stairs and lanes climbing to a square. Suits tourism, a festival. Terrain
+  with buildings stepped up it.
+- **A city at night.** Lit windows, wet road, signs. Suits music, nightlife, security,
+  anything nocturnal. The journey's light never leaves the night; the world's own lamps do the
+  work.
+- **A station.** Platforms, a clock, a train that leaves at the end. Suits transport, anything
+  about departures and timetables.
+- **A festival ground.** Tents, a stage, strings of lights. Suits events. Swept roofs make
+  tents; lamps along tubes make the strings.
+
+## Interiors
+
+Start from `cafe`.
+
+- **A coffee shop.** Door, counter, window seats, shelves. Suits cafes, bakeries, bars, any
+  small place people go to.
+- **A workshop or studio.** Benches, tools on the wall, work in progress, the finished piece at
+  the end. Suits makers, designers, a portfolio: each project is a thing on a bench.
+- **A gallery or museum.** Rooms in sequence, one work lit in each. Suits artists, collections,
+  a case-study site: a room a project.
+- **A library.** Stacks, a reading table, one book open. Suits writers, research, publishers,
+  documentation.
+- **A home, room by room.** Suits architects, interiors, property, smart-home products. A wall
+  with an opening is the builder's one call; a house is a dozen of them.
+- **A restaurant from door to kitchen.** Front of house, the pass, the kitchen. Suits
+  restaurants and food brands that want to show how it is made.
+- **A shop.** Shelves, a counter, the thing being sold in the visitor's hand at the end. Suits
+  retail and a single hero product.
+- **A theatre.** Foyer, auditorium, stage, backstage. Suits performers, production companies,
+  an agency ("how the show is made").
+
+## Places of work
+
+Buildings and interiors together; start from whichever the ride spends longer in.
+
+- **A factory line.** Raw material in, the thing out, a station a beat. Suits manufacturing,
+  and any process with stages. Things grow in as each stage is reached.
+- **A laboratory.** Benches, instruments, one experiment followed through. Suits science,
+  health, deep technology.
+- **A construction site.** Ground, frame, shell, finished building. Suits construction,
+  engineering, property, and any "how we build" story.
+- **A control room.** Screens, a floor plan, one incident from alarm to all-clear. Suits
+  operations software, security, energy.
+- **A warehouse.** Aisles, a picker's route, the door the parcel leaves by. Suits commerce and
+  logistics.
+- **A data centre or a machine seen from inside.** Racks as streets, cables as rivers. Suits
+  infrastructure, where the real thing is too dull to show plainly and needs to be made a
+  place.
+
+## Small worlds
+
+A room with something small in it, seen close. Start from `cafe`.
+
+- **A model on a table.** The whole subject as a scale model under a lamp, walked round. Suits
+  architects, planners, a product with many parts.
+- **A desk.** A person's tools, notes and objects, each a chapter. Suits a personal site.
+- **A board game or a map table.** Pieces, routes, a campaign. Suits strategy, consulting,
+  games.
+- **Inside a watch, an instrument or an engine.** Wheels, springs, the one part that matters.
+  Suits precision products. Turned profiles and tubes do nearly all of it.
+- **A terrarium or a snow globe.** A whole landscape under glass. Suits anything precious and
+  self-contained.
+
+## No ground at all
+
+Leave the terrain out; build and scatter in open air.
+
+- **Orbit.** A station, a planet's edge, a slow turn into sunlight. Suits space, satellites,
+  communications, anything "from above". The sky's stars are there already; the journey's light
+  goes from night to day as the terminator passes.
+- **Islands in the air.** Places that float, joined by bridges. Suits a product of separate
+  modules, a set of services.
+- **A cloud of things.** Not a place but an arrangement: products, pages, parts, hanging in
+  space and gathering into an order. Suits a catalogue, a brand with no physical place.
+- **A network made visible.** Nodes as lamps, links as tubes, one message followed along them.
+  Suits software whose subject is connection, when no real place will do.
+
+## Journeys through time
+
+The same place, changing as the visitor scrolls. Any kind of world.
+
+- **A day.** Dawn to night over one place. The journey's `daylight` does it alone.
+- **A year.** Seasons by the tint of the scatter and the colour of the ground.
+- **A building going up, or a city growing.** Each part is given its moment (`b.at`).
+- **Before and after.** The place as it was, then as the subject left it: a restoration, a
+  clean-up, a renovation.
+- **A lifetime of a product.** Made, shipped, used, repaired, recycled, a place for each.
+
+## Choosing
+
+- A real place beats a metaphor. If the subject has one, use it.
+- Count the chapters of copy against the places of the world. Each needs one.
+- Prefer the world whose end is the visitor's next step.
+- Check the kind against the devices that matter: an interior is the cheapest to draw, wide
+  open country with hundreds of trees the dearest. All three examples hold sixty pictures a
+  second on a desktop; measure on a weak machine before promising it (`performance.md`).
+
+## What the starter does not do yet
+
+Say so when a brief needs one of these, and build it for that site:
+
+- **Weather and particles**: rain, snow, dust, embers, fish in shoals, birds. A `Scene` of the
+  page's own with instanced points, moved from the scene's clock.
+- **Moving water**: the water sheet is still. A material with a moving normal or a scrolling
+  texture.
+- **People and animals**: none are built. Simple figures can be made with the builder; likenesses
+  need models.
+- **Loaded models** (glTF): supported by three.js, not exercised here.
+- **Text and images in the world**: signs, screens, pictures on a wall. Draw to a canvas texture
+  on a plane.
+- **Sound**: none. If the brief wants it, it starts on a tap and is off by default.

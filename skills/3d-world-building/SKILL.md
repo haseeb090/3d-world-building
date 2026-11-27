@@ -1,0 +1,126 @@
+---
+name: 3d-world-building
+description: Build a website that is a 3D world the visitor travels through by scrolling, page after page (Next.js App Router, React Three Fiber, three.js). Any world, made in code - natural terrain, a temple approach, a coffee shop interior, a street, a workshop, a factory line, orbit - for a person, a product, a place or a company. It interviews for the source material (a previous website, a CV or LinkedIn export, product details, photos of a place), proposes worlds and colour palettes designed from that brief as real options to choose between, scaffolds a site that already runs, audits every frame, and applies measured performance work so it runs on weak devices. Use this skill whenever the user asks for a 3D website, a 3D journey or walkthrough, a cinematic, immersive or scroll-story site, a 3D portfolio or landing page, a virtual tour of a place, or wants to extend, restyle, audit or optimise such a site, even if they only say "make my site more cinematic" or "turn my shop into an experience".
+---
+
+# 3D World Building
+
+A site made with this skill is one 3D world and many rides through it. The scene is mounted once
+and keeps running from page to page. Each page hands it a **journey**: a rail for the camera,
+where the light stands, notes pinned to places in the world, and how much of the world is built.
+The page's copy is ordinary HTML that scrolls over the scene, and the scroll position is the
+ride's clock.
+
+The skill carries no look of its own. The world, its buildings or landscape, its palette, its
+light, how things are shaded and how the notes are drawn are all designed for the site in hand,
+from its own brief. What it does carry is what makes that fast and safe: a builder for any kind
+of world, three example worlds of different kinds, an engine that paces itself, the order of
+work, and the lessons of two earlier builds.
+
+## What is in this folder
+
+| Path | What it is | Read it |
+|---|---|---|
+| `references/interview.md` | What to ask for and how to turn it into a brief | First, before any design |
+| `references/world-ideas.md` | A catalogue of worlds by kind: who each suits, what it is made of, how the ride goes | When proposing worlds |
+| `references/world-design.md` | Turning the brief into a world, rides, a palette and a look | Before the concept stage |
+| `scripts/new-site.cjs` | One command that lays down a new site that already builds and rides | To start a site |
+| `worlds/` | Three example worlds: `valley` (open country), `temple` (buildings and gardens), `cafe` (an interior) | Start from the nearest; read the others for technique |
+| `starter/` | The new site's own files: the builder, terrain, scatter and shading, the theme, the app | To see what a new site begins as |
+| `starter/components/journey/journeys/README.md` | The journey API: every field a page can set | When writing a page |
+| `references/architecture.md` | How the engine and the world-building layer fit together | Before changing either |
+| `references/performance.md` | What makes it cheap to run, in order of payoff, and what was tried and thrown out | Before the performance pass, and before changing the frame loop |
+| `references/measuring.md` | How to measure honestly: weak-GPU stand-in, real pace, pixel comparison | Before any number is quoted |
+| `references/review-and-shipping.md` | Auditing frames and motion, showing work, shipping, cleaning up | Before showing anything |
+| `scripts/` | Capture, check and measure tools (`scripts/README.md`) | When checking or measuring |
+
+## The order of work
+
+Work in this order. Each stage ends in something the owner can say yes or no to, which is what
+keeps weeks from going into a direction they then reject (it happened twice on the first build).
+
+1. **Interview.** Ask for the sources, read them, ask only what they leave open, and write the
+   brief. Design nothing yet. → `references/interview.md`
+2. **Skeleton.** Scaffold the site (below) from the example world nearest in kind, and put the
+   owner's name in. It rides from the first minute.
+3. **Concept.** Two or three worlds, and two to four palettes, each designed from the brief and
+   shown as a real option in the skeleton: a world file of plain shapes with a home ride, a
+   theme in the picker. They are judged by scrolling them, not by reading about them. Recommend
+   one of each and say why; the owner picks, or takes the recommendation.
+   → `references/world-ideas.md`, `references/world-design.md`
+4. **World and pages.** Build the home journey first, then the other pages as rides through the
+   same world. One page at a time, each checked as it lands.
+5. **Audit.** Every beat of every page, at several scroll positions and window sizes, and the
+   motion driven by hand. Fix what is off before the owner sees it. → `references/review-and-shipping.md`
+6. **Performance.** The engine already paces itself; measure the new world on a weak GPU and a
+   slowed CPU and fix what the numbers show. → `references/performance.md`, `references/measuring.md`
+7. **Ship.** Tests, build, the page checks, push on the owner's word, then open the live site in
+   a real browser. Remove what the release does not use in the same commit.
+
+For a smaller request on an existing site (a new page, a slow page, a new palette, a look that
+is off), skip to the reference that covers it.
+
+## Starting a new site
+
+```bash
+node <skill>/scripts/new-site.cjs <folder> --world valley     # or temple, or cafe
+cd <folder> && npm install && npm run dev                      # http://localhost:3000
+npm test                                                       # journeys, world, theme, pacing
+```
+
+What comes out is a complete Next.js app (App Router, JavaScript): the chosen example world, a
+home page of four beats, a second page that shows the scene cutting from one ride to another
+without reloading, a loader, a phone layout, a bar for comparing palettes, and every pacing rule
+in `references/performance.md`. Each example was built, served and pictured as it stands. Then:
+
+- `data/site.js`: the site's name and address.
+- `components/journey/theme.js`: the look. Replace the placeholder themes with ones designed from
+  the brief.
+- `components/journey/world/world.js`: the world. Replace the example with the subject's own,
+  using `build.js`, `terrain.js` and scatter.
+- `components/journey/journeys/` and `routes/copy.js`: a journey and its words for each page.
+
+If the installed Next.js is newer than the one you know, read its own docs in
+`node_modules/next/dist/docs/` before writing anything Next-specific.
+
+## Rules that hold everywhere
+
+Each of these cost a round of rework to learn. The reasons matter more than the wording: apply
+the reason when a case is not listed.
+
+- **Design the look for this site.** The example worlds and the themes that come with the
+  starter are placeholders that prove the machinery. A real site's world, palette, light,
+  shading and notes come from its own brief. Never carry one site's look into another, and
+  never ship a placeholder as the design.
+- **Offer choices as real options on the page**, with labels in plain words that say what each
+  is for and which one is live, and recommend one. Described options get approved and then
+  rejected on sight. Where the owner would rather not choose, take the recommendation and say
+  which it was.
+- **Never invent a fact.** Dates, numbers, employers, clients and product claims come from a
+  source the owner gave or confirmed. The site is read as their word.
+- **Ask what must not appear** before writing any copy or diagram: ventures in stealth, client
+  and vendor names, an email address, a face. Then guard it with a test, because a later edit by
+  someone who did not hear the answer will otherwise put it back.
+- **Show it in the world, do not list it.** A section of copy that has no place in the scene
+  showing it reads as a slideshow with a 3D wallpaper.
+- **The camera holds one view while the visitor reads** and turns only between stops. Sway,
+  chasing a subject and cutting through a subject were each reported as faults.
+- **A palette changes the light, never the colours of things.**
+- **Whatever moves takes its time from the scene's clock**, never from a count of frames or a
+  timer of its own. The scene is not drawn on every frame the display shows, so frame counts lie.
+- **A performance change that alters a pixel is a design change.** Put it behind a switch on the
+  page and let the owner choose. Compare frames to prove the ones that claim to change nothing.
+- **Measure before and after, at the pace the page really runs.** Flat-out timings on an
+  integrated GPU mislead in ways `references/measuring.md` explains.
+- **Stills hide motion faults, and a passing build hides a blank scene.** Scroll the page
+  yourself in wheel-sized steps and look at the pictures before saying it is ready. A contact
+  sheet of chosen frames once hid fourteen faults; this skill's own starter once built cleanly,
+  ran without an error and drew nothing, until its frames were looked at.
+- **Commit and push only when the owner says so**, and say plainly what was not checked.
+
+## When the work is done
+
+Leave the project able to carry on without this conversation: the brief in the repo, the README
+beside the journeys kept true, tests that guard the form of every journey, the theme's
+legibility and the things that must not appear, and notes in memory for what the owner said
+that no file records.

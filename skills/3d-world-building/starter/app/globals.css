@@ -1,0 +1,184 @@
+/* The few things every page shares. The scene's own stylesheet is components/journey/journey.css.
+   No colour or font is named here: they are the theme's (components/journey/theme.js), written out
+   as the --j-* variables by app/layout.js. */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --gutter: clamp(1.25rem, 3vw, 3.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--j-night);
+  color: var(--j-paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* The page's own background is what shows where WebGL is not to be had: keep the copy readable
+   on it. */
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--j-night);
+  color: var(--j-paper);
+  font-family: var(--display);
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+}
+
+.skip-link:focus {
+  z-index: 2000;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--j-paper);
+  color: var(--j-ink);
+}
+
+/* The scene's canvas stands behind the page (z-index -1, in components/journey/journey.css). The shell
+   is given a stacking context of its own, so that "behind" means behind the copy and not behind
+   the body's background, which would hide the scene altogether. */
+.journey-root {
+  isolation: isolate;
+}
+
+.site-header {
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto 0;
+  padding: 0.75rem var(--gutter);
+  pointer-events: none;
+}
+
+.nav-shell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid rgb(var(--j-paper-rgb) / 0.16);
+  border-radius: 999px;
+  background: rgb(var(--j-night-rgb) / 0.6);
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wordmark__mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--j-accent);
+}
+
+.desktop-nav {
+  display: flex;
+  gap: 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.desktop-nav a {
+  text-decoration: none;
+}
+
+.site-footer {
+  position: relative;
+  z-index: 2;
+  padding: 1.25rem var(--gutter);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.footer-base {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 90rem;
+  margin: 0 auto;
+}
+
+.footer-base nav {
+  display: flex;
+  gap: 1rem;
+}
+
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.2rem;
+  border-radius: 999px;
+  background: var(--j-accent);
+  color: var(--j-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.text-link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The palettes on trial (components/site/ThemePicker.js). It goes when one is chosen. */
+.theme-picker {
+  position: fixed;
+  z-index: 1100;
+  bottom: 0.75rem;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.4rem 0.5rem 0.4rem 0.9rem;
+  border: 1px solid rgb(var(--j-paper-rgb) / 0.2);
+  border-radius: 999px;
+  background: rgb(var(--j-night-rgb) / 0.88);
+  color: var(--j-paper);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  translate: -50% 0;
+}
+
+.theme-picker span {
+  margin-right: 0.3rem;
+  opacity: 0.75;
+}
+
+.theme-picker button {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgb(var(--j-paper-rgb) / 0.25);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.theme-picker button[aria-pressed="true"] {
+  border-color: var(--j-accent);
+  background: var(--j-accent);
+  color: var(--j-ink);
+}
