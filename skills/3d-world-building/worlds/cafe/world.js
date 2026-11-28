@@ -155,7 +155,7 @@ const HUNG = [[1.0, -2.2], [2.5, -2.2], [4.0, -2.2], [-3.0, 0.2], [-0.6, -0.4], 
 for (const [x, z] of HUNG) {
   b.cylinder(0.008, 0.008, 1.0, { at: [x, 2.38, z], color: PAINT.shade, sides: 5 })
   b.cone(0.2, 0.2, { at: [x, 2.2, z], color: PAINT.shade, sides: 16 })
-  b.ball(0.055, { at: [x, 2.2, z], color: PAINT.bulb, detail: 1 })
+  b.ball(0.055, { at: [x, 2.2, z], color: PAINT.bulb, detail: 1, glow: 1 })
 }
 
 export const BUILT = b.geometry()

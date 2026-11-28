@@ -14,7 +14,7 @@ world, palette, light, shading and notes are designed from that site's own brief
 Every change is checked the way a user meets it: scaffold a site, test it, build it, look at it.
 
 ```bash
-for world in valley temple cafe; do
+for world in valley temple cafe harbour street orbit; do
   node bin/cli.cjs new /tmp/site-$world --world $world
   (cd /tmp/site-$world && npm install && npm test && npx next build)
 done

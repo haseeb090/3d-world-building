@@ -28,7 +28,7 @@ by platform, and the parts that read the GPU's load (`gpu.cjs`) are Windows only
 
 | Script | What it does |
 |---|---|
-| `new-site.cjs <folder> [--world valley\|temple\|cafe] [--theme name]` | Lays down a new site from `starter/` and one example world. It builds and rides as it stands. Nothing is installed and nothing outside the folder is touched. |
+| `new-site.cjs <folder> [--world name] [--theme name]` | Lays down a new site from `starter/` and one example world. It builds and rides as it stands. Nothing is installed and nothing outside the folder is touched. |
 
 ## Looking at it
 

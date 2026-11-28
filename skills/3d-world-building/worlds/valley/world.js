@@ -82,7 +82,7 @@ b.group({ at: [CABIN.x, CABIN.y - 0.2, CABIN.z], turn: -0.5 }, () => {
   b.roof(10.4, 8.2, 2.9, { at: [0, 3.7, 0], flare: 0.03, color: PAINT.roof })
   b.box(0.9, 2.6, 0.9, { at: [2.6, 4.2, -1.2], color: PAINT.stone })
   b.box(1.1, 2.1, 0.12, { at: [-1.4, 0.6, 3.12], color: PAINT.timberDark })
-  for (const x of [1.3, 2.9]) b.box(1.1, 1.0, 0.1, { at: [x, 1.7, 3.12], color: PAINT.glass })
+  for (const x of [1.3, 2.9]) b.box(1.1, 1.0, 0.1, { at: [x, 1.7, 3.12], color: PAINT.glass, glow: 0.5 })
   b.box(4.2, 0.2, 2.2, { at: [-1.4, 0.4, 4.2], color: PAINT.timberDark })
   for (const x of [-3.3, 0.5]) b.box(0.16, 2.6, 0.16, { at: [x, 0.6, 5.1], color: PAINT.timberDark })
 })

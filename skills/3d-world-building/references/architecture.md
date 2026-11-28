@@ -68,7 +68,7 @@ has none, because the bundler wants every name there):
 | Export | What it is | Made with |
 |---|---|---|
 | `TERRAIN` | Ground that is not flat: `{ geometry, heightAt }`, or `null` | `createTerrain({ height(x, z), paint(x, z, y, steep) })` |
-| `BUILT` | Everything fixed, as one geometry | `createBuilder()`: box, cylinder, cone, ball, lathe, extrude, tube, slab, roof, wall, group, and `add` for any three.js geometry |
+| `BUILT` | Everything fixed, as one geometry | `createBuilder()`: box, cylinder, cone, ball, lathe, extrude, tube, slab, roof, wall, group, and `add` for any three.js geometry. Any part may take `glow` (light of its own) and `paint` (colour point by point) |
 | `SCATTER` | Small things set down many times: `[{ geometry, spots }]` | A builder for the thing, a list of `{ at, turn, scale, tint }` |
 | `WATER` | Level sheets: `[{ at, size, color }]` | |
 | `LAMPS` | Lights of the world's own: `[{ at, color, power, reach }]` | Keep to a handful: each is worked out for every lit pixel |
@@ -129,6 +129,12 @@ and the page with its metadata. In a new site `journeys/about.js`, `routes/About
 - **Shadows indoors need the sun brought near** (`SETTING.sunAt`). Shadow bias is a share of
   the light's whole depth range: at a landscape's range it is a metre, and nothing in a room
   casts a shadow that touches it.
+- **A planet, or any huge round thing, is built as the part that shows.** A whole ball fine
+  enough for a smooth horizon is a quarter of a million points; a cap of a sphere
+  (`SphereGeometry` with a `thetaLength`) gives the same edge for a fraction of them.
+- **A shadow can reach too far.** The sun's shadow box runs `SETTING.sunAt` either side of what
+  the camera looks at; set far out, a station's shadow lands on a planet below it. Bring the
+  sun in to the size of what should cast.
 - **Keep stops clear of things.** A lantern a metre from the lens fills the view. Place the
   camera's stops, then keep scatter and furniture off them.
 - **R3F copies a material's uniform holders** when they are passed as props. Share a uniform by

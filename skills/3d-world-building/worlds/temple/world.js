@@ -131,7 +131,7 @@ const lantern = createBuilder()
 lantern.cylinder(0.5, 0.58, 0.22, { color: PAINT.stoneDark, sides: 6 })
 lantern.lathe([[0.2, 0], [0.16, 0.5], [0.2, 1.05], [0.3, 1.16]], { at: [0, 0.22, 0], color: PAINT.stone, sides: 10 })
 lantern.cylinder(0.5, 0.42, 0.16, { at: [0, 1.38, 0], color: PAINT.stone, sides: 6 })
-lantern.box(0.5, 0.5, 0.5, { at: [0, 1.54, 0], color: PAINT.glow })
+lantern.box(0.5, 0.5, 0.5, { at: [0, 1.54, 0], color: PAINT.glow, glow: 0.9 })
 lantern.roof(1.36, 1.36, 0.6, { at: [0, 2.04, 0], flare: 0.28, color: PAINT.stoneDark })
 lantern.ball(0.12, { at: [0, 2.72, 0], color: PAINT.stone, detail: 1 })
 

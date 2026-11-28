@@ -4,15 +4,18 @@ An agent skill that builds websites which are 3D worlds travelled by scrolling. 
 Claude Code, Codex and other coding agents that read `SKILL.md` skills.
 
 The world can be anything, and is made in code: natural terrain, a temple approach, a coffee
-shop interior, a street, a workshop, a factory line, orbit. Its palette, light and shading are
+shop interior, a harbour, a street after dark, a station in orbit, a workshop, a factory line. Its palette, light and shading are
 designed from the site's own brief and offered as real options to choose between. The skill
 carries no look of its own.
 
 ![A valley: terrain, a river, woods, a footbridge and a cabin](docs/world-valley.jpg)
 ![A temple approach: gate, lantern path, pond, hall](docs/world-temple.jpg)
 ![A coffee shop: one room, seen from inside](docs/world-cafe.jpg)
+![A harbour: quay, jetties, boats, a breakwater out to a lighthouse](docs/world-harbour.jpg)
+![A street after dark: lit shopfronts, lamps, strings of lights](docs/world-street.jpg)
+![A station in orbit over a planet](docs/world-orbit.jpg)
 
-The three pictures are the example worlds that come with it, each straight out of the
+The six pictures are the example worlds that come with it, each straight out of the
 scaffolder. They are placeholders that prove the machinery, not designs to ship.
 
 ## What the skill does
@@ -38,13 +41,13 @@ With the [skills installer](https://github.com/vercel-labs/skills), for Claude C
 many other agents:
 
 ```bash
-npx skills add haseeb090/3d-world-skill -a claude-code -a codex -g
+npx skills add haseeb090/3d-world-building -a claude-code -a codex -g
 ```
 
 As a Claude Code plugin:
 
 ```
-/plugin marketplace add haseeb090/3d-world-skill
+/plugin marketplace add haseeb090/3d-world-building
 /plugin install 3d-world-building@3d-world-building
 ```
 
@@ -62,7 +65,7 @@ The agent takes it from the interview. `skills/3d-world-building/SKILL.md` is wh
 ## Start a site without an agent
 
 ```bash
-node bin/cli.cjs new my-site --world temple     # or valley, or cafe
+node bin/cli.cjs new my-site --world temple     # node bin/cli.cjs worlds lists them all
 cd my-site
 npm install
 npm run dev                                     # http://localhost:3000
@@ -78,6 +81,9 @@ for comparing palettes.
 | `valley` | Open country | A terrain from height and colour functions, hundreds of instanced trees and rocks, water, a bridge and a cabin that are built as the visitor arrives |
 | `temple` | Buildings and gardens | Swept roofs, turned shapes, a railing along a curve, one stone lantern set down many times |
 | `cafe` | An interior | Walls with openings for a door and windows, furniture, lamps of the room's own, light through the windows |
+| `harbour` | Land meeting water | One terrain from hills to sea bed under a sheet of water, a quay wall, jetties, a dozen boats from one, a striped lighthouse; drawn in flat illustrated light |
+| `street` | A place at night | Shopfronts lit from within, signs and lamp heads that give light of their own, a few real lamps on the road, strings of lights |
+| `orbit` | No ground at all | A station from three.js's own shapes, a planet painted point by point, black sky with stars, one hard sun |
 
 ## What is in the skill
 
@@ -89,7 +95,7 @@ skills/3d-world-building/
   scripts/new-site.cjs     the scaffolder
   scripts/                 capture, check and measure tools
   starter/                 the app a new site begins as, without its world
-  worlds/                  the three example worlds
+  worlds/                  the six example worlds
 ```
 
 `references/world-ideas.md` is a catalogue of about forty-five worlds by kind, with who each
@@ -109,7 +115,7 @@ Version 0.1.0. Say what you find.
 
 - Built and checked on Windows 11 with Chrome. Not yet run on macOS or Linux, and sites made
   with it have not been checked in Safari, Firefox or on real phones.
-- It has scaffolded, tested, built and pictured its three example worlds. It has not yet been
+- It has scaffolded, tested, built and pictured its six example worlds. It has not yet been
   used to build a whole site from interview to launch.
 - Not built: weather and particles, moving water, people and animals, loaded 3D models, sound.
   `references/world-ideas.md` says how each would be added.
@@ -117,6 +123,10 @@ Version 0.1.0. Say what you find.
   (`skills/3d-world-building/scripts/README.md` marks them).
 - The scripts send nothing anywhere: they open local pages in a local browser.
 
+## Sponsors
+
+3D World Building is sponsored by [Rubix Labs](https://hirubix.com).
+
 ## Licence
 
-MIT. See `LICENSE`.
+MIT, by Haseeb Khizar. See `LICENSE`.

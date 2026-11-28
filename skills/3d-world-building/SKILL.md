@@ -14,7 +14,7 @@ ride's clock.
 The skill carries no look of its own. The world, its buildings or landscape, its palette, its
 light, how things are shaded and how the notes are drawn are all designed for the site in hand,
 from its own brief. What it does carry is what makes that fast and safe: a builder for any kind
-of world, three example worlds of different kinds, an engine that paces itself, the order of
+of world, six example worlds of different kinds, an engine that paces itself, the order of
 work, and the lessons of two earlier builds.
 
 ## What is in this folder
@@ -25,7 +25,7 @@ work, and the lessons of two earlier builds.
 | `references/world-ideas.md` | A catalogue of worlds by kind: who each suits, what it is made of, how the ride goes | When proposing worlds |
 | `references/world-design.md` | Turning the brief into a world, rides, a palette and a look | Before the concept stage |
 | `scripts/new-site.cjs` | One command that lays down a new site that already builds and rides | To start a site |
-| `worlds/` | Three example worlds: `valley` (open country), `temple` (buildings and gardens), `cafe` (an interior) | Start from the nearest; read the others for technique |
+| `worlds/` | Six example worlds of different kinds: `valley` (open country), `temple` (buildings and gardens), `cafe` (an interior), `harbour` (land meeting water), `street` (a street after dark), `orbit` (no ground at all) | Start from the nearest; read the others for technique |
 | `starter/` | The new site's own files: the builder, terrain, scatter and shading, the theme, the app | To see what a new site begins as |
 | `starter/components/journey/journeys/README.md` | The journey API: every field a page can set | When writing a page |
 | `references/architecture.md` | How the engine and the world-building layer fit together | Before changing either |
@@ -63,7 +63,7 @@ is off), skip to the reference that covers it.
 ## Starting a new site
 
 ```bash
-node <skill>/scripts/new-site.cjs <folder> --world valley     # or temple, or cafe
+node <skill>/scripts/new-site.cjs <folder> --world valley     # or temple, cafe, harbour, street, orbit
 cd <folder> && npm install && npm run dev                      # http://localhost:3000
 npm test                                                       # journeys, world, theme, pacing
 ```

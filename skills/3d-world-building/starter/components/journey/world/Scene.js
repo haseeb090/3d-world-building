@@ -12,7 +12,7 @@ import Sky from "../shared/Sky"
 import { createLook, resolveLook } from "../shared/look"
 import { THEME } from "../theme"
 import Scatter from "./Scatter"
-import { TIME, createDepth, createMaterial } from "./style"
+import { GLOW, TIME, createDepth, createMaterial } from "./style"
 import * as world from "./world"
 
 // The scene: what is worked out for every picture, and what is drawn. It knows nothing about
@@ -90,6 +90,8 @@ export default function Scene({ lite }) {
     const from = resolveLook(look.current, ride.palette, ramp(journey.daylight, t))
     setUi(from.ui)
     TIME.value = ride.world
+    // Things that give light of their own show most at night.
+    GLOW.value = from.glowLife
 
     // The camera rides a rail. Where it is and where it looks both come straight off the path:
     // nothing trails behind, so nothing swings when the scroll starts or stops. The pointer leans

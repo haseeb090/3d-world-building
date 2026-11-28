@@ -182,3 +182,21 @@ a {
   background: var(--j-accent);
   color: var(--j-ink);
 }
+
+/* On a phone the picker keeps to one line and scrolls sideways, so it never covers the copy. */
+@media (max-width: 640px) {
+  .theme-picker {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .theme-picker span {
+    display: none;
+  }
+
+  .theme-picker button {
+    flex: none;
+  }
+}

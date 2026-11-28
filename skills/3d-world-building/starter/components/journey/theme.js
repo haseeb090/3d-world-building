@@ -116,6 +116,39 @@ export const THEMES = {
     light: daybreak({ night: "#0d0907", dusk: "#3b2a22", glow: "#ffc98a", sky: "#bfd0dc", haze: "#f4ecdf", ink: "#221812", shade: "#a48f80" }),
     fonts: { ...SYSTEM, note: SYSTEM.display },
   },
+  tide: {
+    label: "Tide",
+    why: "Sea blues with a buoy-orange signal, drawn in flat illustrated light. Bright and open: travel, shipping, the coast.",
+    style: "toon",
+    accent: "#ffb454", main: "#2f6f8f", deep: "#1c4a60", soft: "#bfdbe6", tint: "#ffd6a8", glass: "#7fb3c9",
+    card: "#fbfaf5", city: "#dfe5e3", ground: "#e3e6de", ink: "#10202a", paper: "#f2f5f2", night: "#071722",
+    light: daybreak({ night: "#061420", dusk: "#1b4660", glow: "#ffcf8a", sky: "#8fc6ea", haze: "#eef5f2", ink: "#14242c", shade: "#6f9db5" }),
+    fonts: { ...SYSTEM, note: SYSTEM.display },
+  },
+  lamplight: {
+    label: "Lamplight",
+    why: "Indigo dusk with a mint signal, for places seen after dark and lit from within. Evening and nightlife: music, food, a city's streets.",
+    style: "matte",
+    accent: "#9ee6c8", main: "#4a4f7a", deep: "#2a2d4a", soft: "#cfd0e6", tint: "#ffd49a", glass: "#ffd58a",
+    card: "#ece6dc", city: "#cfc8bd", ground: "#55565c", ink: "#14121c", paper: "#f3f0ea", night: "#0a0a14",
+    light: daybreak({ night: "#05060f", dusk: "#1f2350", glow: "#ff9d6b", sky: "#9fb4d8", haze: "#e9e5dc", ink: "#1b1a22", shade: "#7d7f9e" }),
+    fonts: { ...SYSTEM, note: SYSTEM.display },
+  },
+  // One look, written by hand: the light never changes, because in orbit there is no hour. The
+  // sky is black with stars, the sun is hard and white, and the shadows are nearly black.
+  void: {
+    label: "Void",
+    why: "Black with an ice-blue signal and one hard sun. Precise and technical: space, deep technology, research.",
+    style: "matte",
+    accent: "#a6e3ff", main: "#8a96a8", deep: "#4b5566", soft: "#d9e0ea", tint: "#ffcf7a", glass: "#3a5a7a",
+    card: "#f2f3f5", city: "#c9cdd4", ground: "#1a1d24", ink: "#0b0f16", paper: "#eef2f6", night: "#000000",
+    light: [[0, {
+      skyTop: "#000000", skyHorizon: "#03050b", glow: "#0d1626", sun: "#ffffff", sunSize: 0.0012, stars: 1,
+      key: "#ffffff", bounce: "#06080e", fog: "#000000", cloudLight: "#ffffff", cloudShadow: "#05070c", ink: "#dfe6f0",
+      light: 2.4, ambient: 0.22, glowLife: 0.85, ui: 0, sunY: 0.32,
+    }]],
+    fonts: { ...SYSTEM, note: SYSTEM.display },
+  },
 }
 
 // The theme the site ships with. `new-site.cjs --theme name` writes this line.

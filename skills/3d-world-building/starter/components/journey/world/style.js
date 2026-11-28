@@ -14,6 +14,10 @@ import * as THREE from "three"
 // every picture, and parts built with `builder.at(t)` grow in as it passes their moment.
 export const TIME = { value: 0 }
 
+// How strongly things that give light of their own show: full at night, faint by day. The scene
+// sets it from the hour (the look's `glowLife`).
+export const GLOW = { value: 1 }
+
 const GROW = /* glsl */ `
   attribute float aBorn;
   attribute vec3 aPivot;
@@ -23,11 +27,33 @@ const GROW = /* glsl */ `
     return grown * grown * (3.0 - 2.0 * grown);
   }
 `
-const grows = (shader) => {
-  shader.uniforms.uT = TIME
-  shader.vertexShader = shader.vertexShader
-    .replace("#include <common>", `#include <common>\n${GROW}`)
-    .replace("#include <begin_vertex>", "#include <begin_vertex>\n  transformed = aPivot + (transformed - aPivot) * max(journeyGrow(), 0.0001);")
+
+// Light of a thing's own, in its own colour. A geometry without the attribute (terrain) reads 0.
+const SHINE_VERTEX = /* glsl */ `
+  attribute float aGlow;
+  varying float vJourneyGlow;
+`
+const SHINE_FRAGMENT = /* glsl */ `
+  uniform float uGlow;
+  varying float vJourneyGlow;
+`
+
+function shade(reveal) {
+  return (shader) => {
+    shader.uniforms.uGlow = GLOW
+    let vertex = shader.vertexShader.replace("#include <common>", `#include <common>\n${SHINE_VERTEX}`)
+    vertex = vertex.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vJourneyGlow = aGlow;")
+    if (reveal) {
+      shader.uniforms.uT = TIME
+      vertex = vertex
+        .replace("#include <common>", `#include <common>\n${GROW}`)
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\n  transformed = aPivot + (transformed - aPivot) * max(journeyGrow(), 0.0001);")
+    }
+    shader.vertexShader = vertex
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\n${SHINE_FRAGMENT}`)
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += vColor.rgb * vJourneyGlow * uGlow;")
+  }
 }
 
 // Light in four flat steps, for the toon style.
@@ -47,7 +73,9 @@ export function createMaterial(style = "matte", { reveal = false, ...rest } = {}
   const material = style === "toon"
     ? new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps(), ...rest })
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, flatShading: style === "faceted", ...rest })
-  if (reveal) material.onBeforeCompile = grows
+  material.onBeforeCompile = shade(reveal)
+  // Both kinds share one function, so three.js must be told they compile differently.
+  material.customProgramCacheKey = () => (reveal ? "journey-grow" : "journey-still")
   return material
 }
 
@@ -55,6 +83,11 @@ export function createMaterial(style = "matte", { reveal = false, ...rest } = {}
 // there before it does.
 export function createDepth() {
   const material = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })
-  material.onBeforeCompile = grows
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uT = TIME
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>\n${GROW}`)
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n  transformed = aPivot + (transformed - aPivot) * max(journeyGrow(), 0.0001);")
+  }
   return material
 }

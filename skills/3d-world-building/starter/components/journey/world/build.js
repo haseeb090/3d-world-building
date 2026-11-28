@@ -6,7 +6,9 @@
 //
 // Every shape is made standing on its own origin (its base at y = 0), then placed:
 //   { at: [x, y, z], turn: radians about y, or [x, y, z] radians, scale: n or [x, y, z],
-//     color: "#rrggbb", flat: true for hard facets }
+//     color: "#rrggbb", flat: true for hard facets,
+//     paint: (x, y, z) => "#rrggbb" to colour it point by point (stripes, a planet, a gradient),
+//     glow: 0 to 1 for light of its own (a lit window, a lantern, a sign): strongest at night }
 //
 // Uses three.js only for geometry, so a world file can be loaded in Node by the tests.
 import * as THREE from "three"
@@ -35,21 +37,27 @@ export function createBuilder() {
   function add(geometry, options = {}) {
     const matrix = stack[stack.length - 1].clone().multiply(place(options))
     const built = geometry.index ? geometry.toNonIndexed() : geometry
+    const count = built.attributes.position.count
+    // Colours are worked out on the shape as it was made, before it is placed: `paint(x, y, z)`
+    // sees the shape's own coordinates, so a striped tower is striped wherever it stands.
+    const colours = new Float32Array(count * 3)
+    const points = built.attributes.position
+    colour.set(options.color || "#ffffff")
+    for (let index = 0; index < count; index++) {
+      if (options.paint) colour.set(options.paint(points.getX(index), points.getY(index), points.getZ(index)))
+      colours.set([colour.r, colour.g, colour.b], index * 3)
+    }
     built.applyMatrix4(matrix)
     if (options.flat) built.computeVertexNormals()
-    const count = built.attributes.position.count
-    colour.set(options.color || "#ffffff")
     pivot.setFromMatrixPosition(matrix)
-    const colours = new Float32Array(count * 3)
     const pivots = new Float32Array(count * 3)
-    for (let index = 0; index < count; index++) {
-      colours.set([colour.r, colour.g, colour.b], index * 3)
-      pivots.set([pivot.x, pivot.y, pivot.z], index * 3)
-    }
+    for (let index = 0; index < count; index++) pivots.set([pivot.x, pivot.y, pivot.z], index * 3)
     built.setAttribute("color", new THREE.BufferAttribute(colours, 3))
     // When on the journey the part appears, and the point it grows from (style.js).
     built.setAttribute("aBorn", new THREE.BufferAttribute(new Float32Array(count).fill(born), 1))
     built.setAttribute("aPivot", new THREE.BufferAttribute(pivots, 3))
+    // How much light it gives of its own: a lit window, a lantern, a sign, a screen (style.js).
+    built.setAttribute("aGlow", new THREE.BufferAttribute(new Float32Array(count).fill(options.glow || 0), 1))
     built.deleteAttribute("uv")
     parts.push(built)
   }

@@ -40,19 +40,22 @@ it to propose candidates; a world invented for the subject beats any of them.
 Avoid a world that is only scenery. Things in the periphery should mean something for the
 subject, or be the place's own nature (trees in a valley, cups in a cafe), not filler.
 
-## Three kinds of world, and how each is built
+## Kinds of world, and how each is built
 
-The starter's example worlds (`worlds/`) are one of each. Start from the nearest.
+The example worlds (`worlds/`) are one of each kind below. Start from the nearest.
 
 | Kind | Example | Made of | Told to the scene |
 |---|---|---|---|
 | Open country | `valley` | A terrain (height and colour as functions), things scattered by the hundred, a few things built by hand, water | Nothing: the defaults suit it |
 | A place of buildings and gardens | `temple` | Level terrain with hills behind, buildings from the builder (swept roofs, turned shapes, rails along curves), repeated things set down as instances | Shadows worked out closer in |
 | An interior | `cafe` | No terrain: floor, walls with openings, ceiling; furniture; lamps of the world's own | That it is a room: clear air, close shadows, a near camera |
+| Land meeting water | `harbour` | One terrain from hills to sea bed, a water sheet over it, a quay wall built where they meet, boats set down by the dozen; drawn in the toon style | Nothing: the defaults suit it |
+| A place at night | `street` | No terrain: road and fronts; windows, signs and lamp heads that give light of their own (`glow`); a handful of real lamps | A dim moon, thicker air, close shadows |
+| No ground at all | `orbit` | A station from three.js's own shapes (a torus, cylinders), a planet painted point by point (`paint`), no terrain or water | No air, one hard sun brought near; a theme with one look written by hand |
 
-Others follow from these: a street is buildings with no garden; a cave is an interior with a
-terrain for a floor; a model on a table is a small place of buildings in a room; underwater is
-open country with thick coloured air and no sky; space is things with no ground at all.
+Others follow from these: a cave is an interior with a terrain for a floor; a model on a table
+is a small place of buildings in a room; underwater is open country with thick coloured air and
+no sky; a city at night is the street with more of it.
 
 ## Chapters and beats
 
@@ -135,6 +138,11 @@ lightest and the darkest ground the ride crosses.
   landmark): load glTF with three.js's `GLTFLoader` in a page's `Scene`. Keep them few and
   small, compress them, check their licence, and give them the theme's light. The starter does
   not exercise this path.
+- **Light of a thing's own** (`glow` on a part): windows, lanterns, signs, screens, a lamp
+  head. It shows most at night, costs nothing to draw, and lights nothing else; where the light
+  must fall on the ground, add a real lamp (`LAMPS`) as well, and keep those few.
+- **Colour point by point** (`paint` on a part): stripes on a lighthouse, a hull below the
+  waterline, continents on a planet, a gradient up a wall.
 - **Detail is what separates a place from a diagram.** A room is known by its cups and
   cushions; a temple by its lanterns. Plain boxes with nothing on them read as unfinished.
 - **Scale honestly.** Metres throughout. A door is 2.1 m, a table 0.74, a storey about 3.

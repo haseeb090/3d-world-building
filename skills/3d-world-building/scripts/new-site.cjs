@@ -2,12 +2,12 @@
 // to stand in until the site's own is built.
 // What comes out builds and rides as it stands.
 //
-//   node <skill>/scripts/new-site.cjs <folder> [--world valley|temple|cafe] [--theme name]
+//   node <skill>/scripts/new-site.cjs <folder> [--world name] [--theme name]
 //   cd <folder> && npm install && npm run dev
 //
-// --world   which example world to start from (default: valley). They differ in kind, not only
-//           in looks: open country, a place of buildings and gardens, an interior. Start from
-//           the one nearest the world the brief asks for.
+// --world   which example world to start from (default: valley): one of worlds/index.json,
+//           which says what each is. They differ in kind, not only in looks. Start from the one
+//           nearest the world the brief asks for.
 // --theme   which theme in components/journey/theme.js ships (default: the example world's own).
 //           A real site's theme is designed from its brief; these are placeholders.
 //

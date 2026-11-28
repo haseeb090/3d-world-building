@@ -152,7 +152,9 @@ The world-building layer is cheap by construction, and stays cheap if these are 
 - **Terrain costs by its cells.** Four or five metres apart is plenty outdoors; halving the
   cell quadruples the vertices.
 - **Each lamp of the world's own is paid for by every lit pixel.** A handful (the coffee shop
-  has six) is fine; a street of forty wants baking into colour, or lighting only the nearest.
+  has six, the night street seven) is fine; a street of forty wants the rest done as glow.
+- **Glow costs nothing.** A part that gives light of its own (`glow`) adds one term to its
+  colour and lights nothing else. Most of a night scene can be glow.
 - **One sun casts shadows.** Indoors, bring it near and keep the range to the room
   (`SETTING.sunAt`, `shadow`), which also makes the shadows sharp.
 - **The three shading styles cost about the same.** A custom material with several lookups per

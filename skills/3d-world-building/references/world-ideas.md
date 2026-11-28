@@ -6,7 +6,8 @@ two or three that fit the brief, as rough rides (`world-design.md`), and prefer 
 for the subject to anything here.
 
 "Start from" names the example world in `worlds/` whose structure is nearest:
-`valley` (open country), `temple` (buildings and gardens), `cafe` (an interior).
+`valley` (open country), `temple` (buildings and gardens), `cafe` (an interior), `harbour` (land
+meeting water), `street` (a street after dark), `orbit` (no ground at all).
 
 ## Contents
 
@@ -46,7 +47,7 @@ Start from `valley`.
 
 ## Water
 
-Start from `valley`; the water sheet and the terrain's low ground do most of it.
+Start from `harbour`; the water sheet and the terrain's low ground do most of it.
 
 - **A river from source to sea.** Spring, stream, town, estuary. Suits anything that grows or
   gathers along the way: a supply chain, a company's history. The ride follows the water.
@@ -76,7 +77,7 @@ Start from `temple`.
 
 ## Streets and towns
 
-Start from `temple` for the buildings and leave the garden out.
+Start from `street`, and from `temple` for buildings that are not shopfronts.
 
 - **A market street.** Stalls, awnings, crates, lanterns at dusk. Suits a marketplace product,
   food, a neighbourhood guide. One stall built once and varied by tint and what is on it.
@@ -145,7 +146,7 @@ A room with something small in it, seen close. Start from `cafe`.
 
 ## No ground at all
 
-Leave the terrain out; build and scatter in open air.
+Start from `orbit`: leave the terrain out, and build and scatter in open air.
 
 - **Orbit.** A station, a planet's edge, a slow turn into sunlight. Suits space, satellites,
   communications, anything "from above". The sky's stars are there already; the journey's light
@@ -174,7 +175,7 @@ The same place, changing as the visitor scrolls. Any kind of world.
 - Count the chapters of copy against the places of the world. Each needs one.
 - Prefer the world whose end is the visitor's next step.
 - Check the kind against the devices that matter: an interior is the cheapest to draw, wide
-  open country with hundreds of trees the dearest. All three examples hold sixty pictures a
+  open country with hundreds of trees the dearest. Every example holds sixty pictures a
   second on a desktop; measure on a weak machine before promising it (`performance.md`).
 
 ## What the starter does not do yet
