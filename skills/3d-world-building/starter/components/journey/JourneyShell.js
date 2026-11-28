@@ -12,14 +12,31 @@ const Stage = dynamic(() => import("./Stage"), { ssr: false })
 // cloud (Loader) it comes up through on first load and that closes over it while the next page
 // is fetched. Each page then hands the scene its own journey (JourneyPage), and the scene cuts to
 // it under the cloud.
+// A browser drawing WebGL without a graphics card (no driver, a blocked one, a remote desktop, a
+// page-speed test) does every pixel on the processor: it gets the light scene from the start.
+function drawsInSoftware() {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2")
+    if (!gl) return false
+    const info = gl.getExtension("WEBGL_debug_renderer_info")
+    const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))
+    gl.getExtension("WEBGL_lose_context")?.loseContext()
+    return /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic|\bwarp\b/i.test(name)
+  } catch {
+    return false
+  }
+}
+
 export default function JourneyShell({ children }) {
   const root = useRef(null)
-  const [lite, setLite] = useState(false)
+  // null until the device has been looked at: the canvas is made once, and what it is made with
+  // (antialiasing, shadows) cannot be changed after.
+  const [lite, setLite] = useState(null)
 
   // Device flags, read after hydration so the server markup matches.
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const isLite = window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4
+      const isLite = window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4 || drawsInSoftware()
       setFlags({ lite: isLite, still: window.matchMedia("(prefers-reduced-motion: reduce)").matches })
       setLite(isLite)
     })
@@ -28,7 +45,7 @@ export default function JourneyShell({ children }) {
 
   return (
     <div ref={root} className="journey-root">
-      <Stage lite={lite} />
+      {lite !== null && <Stage lite={lite} />}
       <Loader root={root} />
       {children}
     </div>

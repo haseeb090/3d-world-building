@@ -39,7 +39,7 @@ contact sheets in `.journey-check/shots/`.
 A world is a folder in `skills/3d-world-building/worlds/` with four files, and a line in
 `worlds/index.json`:
 
-- `world.js`: the world. It exports `TERRAIN`, `BUILT`, `SCATTER`, `WATER`, `LAMPS` and
+- `world.js`: the world. It exports `TERRAIN`, `BUILT`, `SCATTER`, `WATER`, `AIR`, `LAMPS` and
   `SETTING` (each empty where the world has none), the places its rides name, and `EVERYTHING`.
 - `home.js` and `about.js`: the two rides.
 - `copy.js`: the words of both pages.

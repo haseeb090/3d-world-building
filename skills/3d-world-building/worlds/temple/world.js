@@ -179,7 +179,11 @@ export const SCATTER = [
   { geometry: rock.geometry(), spots: pondside },
 ]
 
-export const WATER = [{ at: [POND.x, WATER_LEVEL, POND.z], size: [POND.radius * 2 + 2, POND.radius * 2 + 2], color: PAINT.water }]
+// A still pond: the faintest stir.
+export const WATER = [{ at: [POND.x, WATER_LEVEL, POND.z], size: [POND.radius * 2 + 2, POND.radius * 2 + 2], color: PAINT.water, waves: 0.25 }]
+
+// Maple leaves coming down over the approach.
+export const AIR = [{ kind: "leaves", count: 220, color: PAINT.maple, size: 0.24 }]
 
 // The two great lanterns before the hall give light of their own, which shows as the day goes.
 export const LAMPS = [-15, 15].map((x) => ({ at: [x, 2.3, -112], color: PAINT.glow, power: 40, reach: 22 }))

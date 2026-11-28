@@ -143,6 +143,12 @@ lightest and the darkest ground the ride crosses.
   must fall on the ground, add a real lamp (`LAMPS`) as well, and keep those few.
 - **Colour point by point** (`paint` on a part): stripes on a lighthouse, a hull below the
   waterline, continents on a planet, a gradient up a wall.
+- **A world that is alive** (`AIR`, and `waves` on water): dust in a shaft of light, seed on a
+  meadow, rain on a street at night, leaves over a temple path, snow, embers over a forge,
+  bubbles under water, fireflies that come out as night falls. A world that moves a little while
+  the visitor reads feels like a place; one that holds dead still feels like a model. Keep it to
+  one set, quiet, and in the world's own colours: it is weather, not confetti. It holds still for
+  reduced motion with everything else.
 - **Detail is what separates a place from a diagram.** A room is known by its cups and
   cushions; a temple by its lanterns. Plain boxes with nothing on them read as unfinished.
 - **Scale honestly.** Metres throughout. A door is 2.1 m, a table 0.74, a storey about 3.

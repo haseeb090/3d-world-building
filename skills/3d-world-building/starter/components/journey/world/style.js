@@ -18,6 +18,66 @@ export const TIME = { value: 0 }
 // sets it from the hour (the look's `glowLife`).
 export const GLOW = { value: 1 }
 
+// The scene's clock in seconds, for what moves of its own accord (water), and the sky the water
+// gives back. The scene sets both on every picture.
+export const SECONDS = { value: 0 }
+export const SKY = { value: new THREE.Color() }
+
+// Water: a level sheet whose surface moves. Its waves are only in how it catches the light (the
+// sheet itself stays flat, so nothing pokes through it), and toward the horizon it gives back
+// the sky of the hour. `waves`: 0 for a still pond, 1 for a harbour, 2 for open sea.
+const WATER_VERTEX = /* glsl */ `
+  varying vec3 vWaterAt;
+`
+const WATER_FRAGMENT = /* glsl */ `
+  uniform float uSeconds;
+  uniform float uWaves;
+  uniform vec3 uSky;
+  varying vec3 vWaterAt;
+  // The slope of a few travelling waves, their crests bent by a slow warp so none runs in a ruled
+  // line across the whole sheet.
+  vec2 waterSlope(vec2 q, float t) {
+    q += 3.0 * vec2(sin(q.y * 0.071 + t * 0.13), cos(q.x * 0.083 - t * 0.11));
+    vec2 g = vec2(0.0);
+    g += vec2(0.8, 0.3) * cos(dot(q, vec2(0.8, 0.3)) * 0.61 + t * 0.9) * 0.7;
+    g += vec2(-0.45, 0.9) * cos(dot(q, vec2(-0.45, 0.9)) * 1.37 + t * 1.4) * 0.55;
+    g += vec2(0.2, -1.0) * cos(dot(q, vec2(0.2, -1.0)) * 2.93 + t * 2.1) * 0.35;
+    g += vec2(-0.9, -0.25) * cos(dot(q, vec2(-0.9, -0.25)) * 5.17 + t * 3.2) * 0.2;
+    g += vec2(0.55, -0.8) * cos(dot(q, vec2(0.55, -0.8)) * 8.9 + t * 4.1) * 0.12;
+    return g;
+  }
+`
+
+export function createWater({ color = "#3f6f86", waves = 1 } = {}) {
+  const material = new THREE.MeshStandardMaterial({ color, roughness: 0.16, metalness: 0.05, transparent: true, opacity: 0.88 })
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uSeconds = SECONDS
+    shader.uniforms.uWaves = { value: waves }
+    shader.uniforms.uSky = SKY
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>\n${WATER_VERTEX}`)
+      .replace("#include <project_vertex>", "#include <project_vertex>\n  vWaterAt = (modelMatrix * vec4(transformed, 1.0)).xyz;")
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\n${WATER_FRAGMENT}`)
+      .replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+  // Far off, small waves are finer than a pixel and only shimmer: the sea calms with distance.
+  float near = 1.0 - 0.75 * smoothstep(60.0, 420.0, length(vViewPosition));
+  vec2 slope = waterSlope(vWaterAt.xz, uSeconds) * 0.085 * uWaves * near;
+  normal = normalize((viewMatrix * vec4(normalize(vec3(-slope.x, 1.0, -slope.y)), 0.0)).xyz);`
+      )
+      .replace(
+        "#include <opaque_fragment>",
+        `float facing = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+  outgoingLight = mix(outgoingLight, uSky, pow(1.0 - facing, 4.0) * 0.75);
+  #include <opaque_fragment>`
+      )
+  }
+  material.customProgramCacheKey = () => "journey-water"
+  return material
+}
+
 const GROW = /* glsl */ `
   attribute float aBorn;
   attribute vec3 aPivot;

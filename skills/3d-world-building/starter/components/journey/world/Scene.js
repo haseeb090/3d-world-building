@@ -11,17 +11,21 @@ import { getRide, getJourney, setUi, watchJourney } from "../store"
 import Sky from "../shared/Sky"
 import { createLook, resolveLook } from "../shared/look"
 import { THEME } from "../theme"
+import Air from "./Air"
 import Scatter from "./Scatter"
-import { GLOW, TIME, createDepth, createMaterial } from "./style"
+import { GLOW, SECONDS, SKY, TIME, createDepth, createMaterial, createWater } from "./style"
 import * as world from "./world"
 
 // The scene: what is worked out for every picture, and what is drawn. It knows nothing about
-// what the world is. The world file (world.js) hands it these six, each empty (null, []) or {}
+// what the world is. The world file (world.js) hands it these seven, each empty (null, []) or {}
 // where the world has none; the bundler wants every name there:
 //   TERRAIN   { geometry, heightAt }: ground that is not flat (terrain.js)
 //   BUILT     one geometry of everything fixed (build.js)
 //   SCATTER   [{ geometry, spots }]: small things set down many times (Scatter.js)
-//   WATER     [{ at: [x, y, z], size: [w, d], color }]: level sheets of water
+//   WATER     [{ at: [x, y, z], size: [w, d], color, waves }]: level sheets of water that move
+//             (`waves` 0 still, 1 a harbour, 2 open sea; style.js)
+//   AIR       [{ kind, ...changes }]: what drifts in the air: dust, snow, rain, leaves,
+//             fireflies, embers, bubbles (Air.js)
 //   LAMPS     [{ at: [x, y, z], color, power, reach }]: lights of the world's own
 //   SETTING   how the world is lit and seen (below): an interior is not lit like a hillside
 // and the theme says how things are shaded (theme.js `style`, style.js).
@@ -64,6 +68,7 @@ export default function Scene({ lite }) {
   const fog = useRef()
   const riding = useRef(null) // the journey the notes were last written for
   const turns = useRef([new THREE.Quaternion(), new THREE.Quaternion()]) // the rail's view, and the framed one
+  const shadowFrom = useRef([]) // what the shadows were last worked out from
 
   // Everything is made once, with every material there from the start: shaders are compiled
   // under the loader, and one that turned up later would hold the page while it compiled.
@@ -74,9 +79,10 @@ export default function Scene({ lite }) {
       things: createMaterial(style, { reveal: true }),
       depth: createDepth(),
       strewn: createMaterial(style),
+      water: (world.WATER || []).map((sheet) => createWater({ color: sheet.color, waves: sheet.waves ?? 1 })),
     }
   }, [])
-  useEffect(() => () => Object.values(made).forEach((material) => material.dispose()), [made])
+  useEffect(() => () => Object.values(made).flat().forEach((material) => material.dispose()), [made])
 
   useEffect(() => {
     sun.current.target = sunTarget.current
@@ -92,6 +98,10 @@ export default function Scene({ lite }) {
     TIME.value = ride.world
     // Things that give light of their own show most at night.
     GLOW.value = from.glowLife
+    // Water moves by the scene's clock (which stops when the scene holds still, and for reduced
+    // motion), and gives back the sky of the hour.
+    SECONDS.value = state.clock.elapsedTime
+    SKY.value.copy(from.skyHorizon).lerp(from.skyTop, 0.25)
 
     // The camera rides a rail. Where it is and where it looks both come straight off the path:
     // nothing trails behind, so nothing swings when the scroll starts or stops. The pointer leans
@@ -160,6 +170,22 @@ export default function Scene({ lite }) {
       shadowCamera.top = reach
       shadowCamera.bottom = -reach
       shadowCamera.updateProjectionMatrix()
+    }
+    // The shadows are worked out again only when something they depend on has changed: where the
+    // sun stands, how far its shadows reach, how much of the world is built, or a page's own
+    // things (which may move). At rest none of these change, and the whole world was being drawn
+    // a second time, into the shadow map, thirty times a second for the same picture.
+    const shadows = state.gl.shadowMap
+    if (shadows.enabled) {
+      shadows.autoUpdate = false
+      const was = shadowFrom.current
+      const at = sun.current.position
+      const aimed = sunTarget.current.position
+      const now = [at.x, at.y, at.z, aimed.x, aimed.z, shadowCamera.right, TIME.value, journey]
+      if (journey.Scene || now.some((value, index) => value !== was[index])) {
+        shadows.needsUpdate = true
+        shadowFrom.current = now
+      }
     }
     sky.current.color.copy(from.skyTop).lerp(from.skyHorizon, 0.55)
     sky.current.groundColor.copy(from.bounce)
@@ -258,10 +284,12 @@ export default function Scene({ lite }) {
         <Scatter key={index} geometry={set.geometry} material={made.strewn} spots={set.spots} />
       ))}
       {(world.WATER || []).map((sheet, index) => (
-        <mesh key={index} rotation-x={-Math.PI / 2} position={sheet.at} receiveShadow>
+        <mesh key={index} rotation-x={-Math.PI / 2} position={sheet.at} material={made.water[index]} receiveShadow>
           <planeGeometry args={sheet.size} />
-          <meshStandardMaterial color={sheet.color} roughness={0.18} metalness={0.05} transparent opacity={0.86} />
         </mesh>
+      ))}
+      {(world.AIR || []).map((set, index) => (
+        <Air key={index} index={index} set={set} look={look} lite={lite} />
       ))}
       {(world.LAMPS || []).map((lamp, index) => (
         <pointLight key={index} position={lamp.at} color={lamp.color} intensity={lamp.power} distance={lamp.reach} decay={2} />

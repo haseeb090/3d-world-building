@@ -107,6 +107,7 @@ export const BUILT = b.geometry()
 export const TERRAIN = null
 export const SCATTER = []
 export const WATER = []
+export const AIR = []
 export const LAMPS = []
 
 // Clear space: no air at all, a hard sun, little light in the shadows, and shadows worked out

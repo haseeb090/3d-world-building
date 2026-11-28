@@ -62,7 +62,7 @@ app/(journey)/layout.js
 
 ## What a world file is
 
-`components/journey/world/world.js` is plain data, and names six things (each empty where the world
+`components/journey/world/world.js` is plain data, and names seven things (each empty where the world
 has none, because the bundler wants every name there):
 
 | Export | What it is | Made with |
@@ -70,7 +70,8 @@ has none, because the bundler wants every name there):
 | `TERRAIN` | Ground that is not flat: `{ geometry, heightAt }`, or `null` | `createTerrain({ height(x, z), paint(x, z, y, steep) })` |
 | `BUILT` | Everything fixed, as one geometry | `createBuilder()`: box, cylinder, cone, ball, lathe, extrude, tube, slab, roof, wall, group, and `add` for any three.js geometry. Any part may take `glow` (light of its own) and `paint` (colour point by point) |
 | `SCATTER` | Small things set down many times: `[{ geometry, spots }]` | A builder for the thing, a list of `{ at, turn, scale, tint }` |
-| `WATER` | Level sheets: `[{ at, size, color }]` | |
+| `WATER` | Level sheets that move and give back the sky: `[{ at, size, color, waves }]` | `waves` 0 for a still pond, 1 a harbour, 2 open sea. The waves are only in the light, so the sheet stays flat and nothing pokes through it |
+| `AIR` | What drifts in the air: `[{ kind, ...changes }]` | `world/Air.js`: dust, snow, rain, leaves, fireflies, embers, bubbles, each one draw call of points moved on the GPU, in a box that goes with the camera (or a `band` of heights). Change `count`, `color`, `size`, `fall`, `drift`, `glow`, `night` |
 | `LAMPS` | Lights of the world's own: `[{ at, color, power, reach }]` | Keep to a handful: each is worked out for every lit pixel |
 | `SETTING` | How the world is lit and seen: sun, ambient, fog, shadow range, the sun's distance, shadow bias, the near plane | See the top of `world/Scene.js`; an interior sets nearly all of them |
 

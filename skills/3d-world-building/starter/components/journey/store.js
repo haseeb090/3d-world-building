@@ -301,22 +301,28 @@ export function cloudTurn(turn, same, every) {
 const SLOW = 1 / 40 // s a picture: slower than this and the canvas is drawn smaller
 const AIM = 1 / 50 // what the smaller canvas is sized to reach, and a larger one must stay within
 const LEAST = 0.6
+// A picture cannot come sooner than the display shows one. A display held to thirty a second (a
+// phone saving its battery, a browser saving energy) has every picture take 33 ms with the
+// graphics card idle; read against SLOW, that once took the clouds and then the sharpness away
+// from a machine with nothing wrong with it. Slow is later than the display's own pace.
+export const slowAt = (period) => Math.max(SLOW, period * 1.25)
+const aimAt = (period) => Math.max(AIM, period * 1.05)
 
 // The ratio to draw at next. `mean`: seconds a picture, over the last second or so of pictures
 // drawn at the usual pace. `period`: that pace, in seconds between pictures (paceOf). `free`: a
 // larger canvas may be tried now.
 export function fitDpr(dpr, top, mean, period, free) {
-  if (mean > SLOW) {
+  if (mean > slowAt(period)) {
     // What a canvas costs goes with its pixels, the square of the ratio. Not all of a frame does,
     // so no more than half the pixels go at once.
-    const fit = Math.max(dpr * 0.7, dpr * Math.sqrt(AIM / mean))
+    const fit = Math.max(dpr * 0.7, dpr * Math.sqrt(aimAt(period) / mean))
     return Math.max(LEAST, Math.round(Math.min(dpr - 0.1, fit) * 20) / 20)
   }
   if (!free || dpr >= top) return dpr
   const next = Math.min(top, Math.round((dpr + 0.2) * 20) / 20)
   // Pictures that come as fast as they are asked for say nothing of what a larger one would
   // cost: a step is tried. Slower than that, the time is the cost: the step must fit.
-  return mean < period * 1.25 || mean * (next / dpr) ** 2 < AIM ? next : dpr
+  return mean < period * 1.25 || mean * (next / dpr) ** 2 < aimAt(period) ? next : dpr
 }
 
 // What a machine is given, a second or so of pictures at a time. One that cannot keep up has the
@@ -335,7 +341,7 @@ export function fitMachine(watch, mean, period, moving) {
     watch.tried = false
     watch.calm = 0
   }
-  if (!watch.light && mean > SLOW) {
+  if (!watch.light && mean > slowAt(period)) {
     watch.light = true
     return down()
   }

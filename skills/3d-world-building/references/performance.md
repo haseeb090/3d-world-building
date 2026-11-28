@@ -74,6 +74,13 @@ over the heavy one. A quarter each picture did gain.
 The same idea applies to anything costly that changes slowly: keep it, and renew a part a
 picture.
 
+**The shadow map** is the same idea at no cost to the picture. Every picture drew the whole world
+a second time, into the sun's shadow map, though at rest nothing in it had changed. It is now
+worked out again only when something it depends on changes: where the sun stands, how far its
+shadows reach, how much of the world is built, or a page that brings things of its own, which may
+move (`world/Scene.js`). At rest that is never. The pixels are the same; the saving has not been
+measured in watts yet. Prove it with a frame comparison whenever the scene's lighting changes.
+
 ## 3. Fit the machine, and let it recover
 
 The `Driver` watches the mean time of pictures drawn at the usual pace (never those after a long
@@ -88,8 +95,16 @@ Both are undone, in the reverse order and with a growing wait between tries, whe
 shows it has room. A one-way drop was built first and replaced: one busy second at load would
 have cost the whole visit its quality.
 
-`lite` devices (a narrow window, or four cores or fewer) start with no shadows, no antialiasing,
-a lower top resolution and the lighter clouds.
+**Slow means slower than the display.** A display held to thirty a second (an iPhone in Low
+Power Mode, a browser saving energy) has every picture take 33 ms with the graphics card idle.
+Read against a fixed 25 ms, that took the clouds and then the sharpness away from a machine with
+nothing wrong with it. Slow is now later than the display's own pace (`slowAt`), and a test holds
+it. This was found by reading the code, not on a phone: confirm it on one.
+
+`lite` devices (a narrow window, four cores or fewer, or a browser that draws WebGL without a
+graphics card: SwiftShader, llvmpipe, WARP) start with no shadows, no antialiasing, a lower top
+resolution and the lighter clouds. The flag is settled before the canvas is made, because
+antialiasing and the shadow map cannot be changed on a canvas that already exists.
 
 ## 4. Do not make the browser redraw the page every frame
 
@@ -142,6 +157,17 @@ Smaller gains, none of which changes a number the GPU is given:
 Together the reference world builds in 88 ms where it took 110. On a slowed processor the time
 to the scene appearing did not move outside the noise: the load is mostly the framework's.
 
+Two things about how the load is scored:
+
+- **Largest Contentful Paint times the largest text on the first screen**, not the canvas (a
+  canvas is not a candidate). Text held at opacity 0 does not count until it shows, so the
+  starter's lede, which arrives 800 ms after the headline, adds about that much. Where search
+  ranking matters, let the lede arrive with the headline. Read it with a
+  `largest-contentful-paint` PerformanceObserver on a throttled phone profile, before and after.
+- **Judge speed by field data, not by PageSpeed's ride score.** The ride draws WebGL on the
+  processor (SwiftShader), where the first picture alone can block for most of a second, a cost
+  no visitor with a graphics card pays. Such a browser now gets the light scene from the start.
+
 ## What a world costs
 
 The world-building layer is cheap by construction, and stays cheap if these are kept to:
@@ -161,7 +187,21 @@ The world-building layer is cheap by construction, and stays cheap if these are 
   pixel does not: measure it.
 - **The machine fit still applies.** On a machine that cannot keep up the canvas is drawn
   smaller and brought back; its first step (a lighter picture, `ride.light`) is a flag the world
-  can read to draw less, and does nothing unless something reads it.
+  can read to draw less. The air reads it and draws half its points.
+- **Air is one draw call a set** (`AIR`): a few hundred to fourteen hundred points, moved on the
+  GPU, never by the CPU. Keep them small on screen: a point close to the eye is a blot of
+  overdraw, which is why they fade out near it and are never drawn larger than 48 pixels.
+- **Moving water costs a few sums a pixel of water**, and nothing on the CPU.
+- **Models and photographs**, when a brief brings them, are compressed before they reach the
+  page: `npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress
+  ktx2`, loaded with three's `MeshoptDecoder` and a `KTX2Loader` whose transcoder is copied into
+  `public/` (never fetched from someone else's server). WebP and JPEG make only the download
+  smaller: on the GPU a 2048² texture is about 22 MB with its mipmaps, which KTX2 cuts four to
+  eight times. Mount the model, hidden, from the start, so its shaders compile under the loader.
+- **Bloom**, if an owner asks for it: one effect pass (pmndrs `postprocessing`, with the
+  canvas's own antialiasing off) that blooms by brightness, which `glow` already gives, rather
+  than drawing chosen things a second time. Make a smaller bloom the machine fit's first step
+  down. Not built or measured here.
 
 ## Tried and thrown out
 
@@ -175,6 +215,22 @@ Do not spend time on these again without a new reason.
 - **Cutting page weight.** Nothing was found that could go safely.
 - **Baking or pre-rendering the scene.** The ride depends on the window's shape and the scroll;
   the kept clouds are the part of this idea that worked.
+
+## Looked at and left
+
+Checked against this engine in a review of current practice (2026-11), and not worth building:
+
+- **`compileAsync`.** The `Driver` already hands the scene to the compiler and asks each program
+  whether it is ready, which is the same thing done by hand, and covers a page's own things.
+- **drei's `PerformanceMonitor` and `AdaptiveDpr`.** The machine fit does more: it lightens the
+  picture before it softens it, and gives both back.
+- **Drawing in a worker (OffscreenCanvas).** The frame loop places the notes in the page on every
+  picture, which a worker cannot do.
+- **WebGPU.** Supported by the major browsers now, but three's `WebGPURenderer` does not run
+  `onBeforeCompile`, which every material here relies on: a rewrite, for no measured gain.
+- **`BatchedMesh`.** It could cull the parts of the world that one merged mesh never culls; no
+  one has measured that against one draw call.
+- **`prefers-reduced-data`.** No browser ships it, and a world made in code downloads little.
 
 ## What the page cannot fix
 

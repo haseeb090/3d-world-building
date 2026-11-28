@@ -182,10 +182,11 @@ The same place, changing as the visitor scrolls. Any kind of world.
 
 Say so when a brief needs one of these, and build it for that site:
 
-- **Weather and particles**: rain, snow, dust, embers, fish in shoals, birds. A `Scene` of the
-  page's own with instanced points, moved from the scene's clock.
-- **Moving water**: the water sheet is still. A material with a moving normal or a scrolling
-  texture.
+- **Things that move as a body**: fish in shoals, birds in a flock. The air (`AIR`, built) has
+  points that drift each on its own; a flock wants a few instanced shapes that keep together, in
+  a page's `Scene`, moved from the scene's clock.
+- **Waves that move the surface**: the water's waves are in its light only, and the sheet stays
+  flat. A swell that lifts boats needs the boats moved with it.
 - **People and animals**: none are built. Simple figures can be made with the builder; likenesses
   need models.
 - **Loaded models** (glTF): supported by three.js, not exercised here.

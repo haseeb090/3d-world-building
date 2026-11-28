@@ -1,0 +1,26 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151a3a"/>
+      <stop offset="0.5" stop-color="#4b55a6"/>
+      <stop offset="0.82" stop-color="#d98f86"/>
+      <stop offset="1" stop-color="#f6b783"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <g fill="#fff6e4">
+      <circle cx="92" cy="96" r="4"/><circle cx="168" cy="62" r="3"/><circle cx="410" cy="84" r="4"/>
+      <circle cx="350" cy="140" r="2.5"/><circle cx="62" cy="178" r="2.5"/><circle cx="246" cy="112" r="3"/>
+    </g>
+    <circle cx="350" cy="250" r="60" fill="#ffd27a"/>
+    <path d="M0 318 C 96 270 178 292 258 312 C 340 332 428 286 512 296 V512 H0 Z" fill="#46638a"/>
+    <path d="M0 384 C 110 344 214 374 300 366 C 392 358 452 334 512 350 V512 H0 Z" fill="#2d4c58"/>
+    <path d="M0 448 C 120 416 254 452 356 438 C 430 428 476 418 512 424 V512 H0 Z" fill="#1b3033"/>
+    <path d="M300 520 C 250 462 196 430 182 390 C 172 362 176 338 186 318" fill="none" stroke="#fff4dc" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 27"/>
+    <rect x="148" y="232" width="76" height="46" rx="11" fill="#fff4dc" fill-opacity="0.9"/>
+    <path d="M176 278 L186 294 L196 278 Z" fill="#fff4dc" fill-opacity="0.9"/>
+  </g>
+</svg>
+

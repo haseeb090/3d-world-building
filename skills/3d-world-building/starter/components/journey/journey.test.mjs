@@ -91,6 +91,19 @@ test("the world is whole", () => {
   }
 })
 
+test("what moves in the air and the water is well formed", () => {
+  for (const [index, set] of (world.AIR || []).entries()) {
+    assert.ok(typeof set.kind === "string" || set.count > 0, `air ${index} names a kind or gives a count`)
+    if (set.count !== undefined) assert.ok(set.count > 0 && set.count <= 5000, `air ${index}: a count the GPU will not notice`)
+    if (set.box) assert.ok(set.box.length === 3 && set.box.every((side) => side > 0), `air ${index}: a box with three sides`)
+    if (set.band) assert.ok(set.band[1] > set.band[0], `air ${index}: a band from low to high`)
+  }
+  for (const [index, sheet] of (world.WATER || []).entries()) {
+    assert.ok(sheet.at.length === 3 && sheet.size.length === 2, `water ${index}: a place and a size`)
+    if (sheet.waves !== undefined) assert.ok(sheet.waves >= 0 && sheet.waves <= 3, `water ${index}: waves between still and open sea`)
+  }
+})
+
 test("every theme can be read", () => {
   for (const [id, theme] of Object.entries(THEMES)) {
     assert.ok(contrast(theme.ink, theme.accent) >= 4.5, `${id}: dark ink reads on the accent (buttons, bands)`)
@@ -142,4 +155,14 @@ test("the display's pace is the least gap seen, and a slow machine is given less
   fitMachine(watch, 1 / 25, 1 / 60, false)
   assert.ok(watch.light, "the lighter picture first")
   assert.equal(watch.dpr, 1.5, "and the canvas kept")
+})
+
+test("a display held to thirty a second is not taken for a slow machine", () => {
+  const watch = { dpr: 1.5, top: 1.5, light: false, calm: 0, hold: 4, tried: false }
+  for (let second = 0; second < 6; second++) fitMachine(watch, 1 / 30, 1 / 30, second % 2 === 0)
+  assert.ok(!watch.light, "the clouds kept")
+  assert.equal(watch.dpr, 1.5, "and the canvas")
+  // Slower than its own pace is slow, at thirty as at sixty.
+  fitMachine(watch, 1 / 18, 1 / 30, false)
+  assert.ok(watch.light, "a machine that cannot keep thirty is given less")
 })

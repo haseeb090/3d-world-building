@@ -1,0 +1,7 @@
+interface:
+  display_name: "3D World Building"
+  short_description: "Websites your visitors travel through: a 3D world built in code"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.png"
+  brand_color: "#4B55A6"
+  default_prompt: "Use $3d-world-building to turn my site into a 3D world visitors travel through by scrolling. Start with the interview."

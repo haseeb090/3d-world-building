@@ -1,5 +1,6 @@
 ---
 name: 3d-world-building
+license: MIT
 description: Build a website that is a 3D world the visitor travels through by scrolling, page after page (Next.js App Router, React Three Fiber, three.js). Any world, made in code - natural terrain, a temple approach, a coffee shop interior, a street, a workshop, a factory line, orbit - for a person, a product, a place or a company. It interviews for the source material (a previous website, a CV or LinkedIn export, product details, photos of a place), proposes worlds and colour palettes designed from that brief as real options to choose between, scaffolds a site that already runs, audits every frame, and applies measured performance work so it runs on weak devices. Use this skill whenever the user asks for a 3D website, a 3D journey or walkthrough, a cinematic, immersive or scroll-story site, a 3D portfolio or landing page, a virtual tour of a place, or wants to extend, restyle, audit or optimise such a site, even if they only say "make my site more cinematic" or "turn my shop into an experience".
 ---
 
@@ -82,6 +83,27 @@ in `references/performance.md`. Each example was built, served and pictured as i
 
 If the installed Next.js is newer than the one you know, read its own docs in
 `node_modules/next/dist/docs/` before writing anything Next-specific.
+
+A world may also say what drifts in its air (`AIR`: dust, snow, rain, leaves, fireflies,
+embers, bubbles) and how its water moves (`waves`). Every example has one or the other; see
+`references/world-design.md` for when a world wants them.
+
+## Companion skills
+
+This skill owns the world, the rides, the engine and its performance. The page that floats over
+the world (type, panels, buttons, the header, forms, the words of the loader) is ordinary web
+design, and a design skill does that part well. None is required. If one is installed, use it
+there, once the world and the palette are chosen:
+
+- **impeccable** (`npx skills add pbakaus/impeccable`). Treat the site as its *Experience* mode:
+  the world is the subject and the page layer is a guest in it. Its critique, typeset, layout,
+  polish and audit passes suit the routes and their CSS. Two of this skill's rules hold over
+  it: every colour still comes from `theme.js` (the page reads the `--j-*` variables, and no
+  stylesheet names a colour of its own), and nothing may hide the world the copy is about.
+- Any other design skill, on the same terms.
+
+Say which companion was used, and what it changed, when showing the work. Without one, the page
+rules in `references/world-design.md` are enough.
 
 ## Rules that hold everywhere
 

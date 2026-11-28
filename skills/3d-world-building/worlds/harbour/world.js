@@ -195,8 +195,10 @@ export const SCATTER = [
   { geometry: buoy.geometry(), spots: [[40, -40], [52, -110], [44, -190], [96, -260]].map(([x, z]) => ({ at: [x, -0.5, z], turn: 0 })) },
 ]
 
-export const WATER = [{ at: [200, 0, -120], size: [400, 760], color: PAINT.water }]
+// The sea, a little lively inside the breakwater.
+export const WATER = [{ at: [200, 0, -120], size: [400, 760], color: PAINT.water, waves: 1.3 }]
 
-// Morning on the coast: the sun and the sky do all of it.
+// Morning on the coast: the sun and the sky do all of it, and the air is clear.
+export const AIR = []
 export const LAMPS = []
 export const SETTING = {}
