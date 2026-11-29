@@ -65,7 +65,7 @@ drawn flat out. Scrolling fell from a mean of 96 W to 67 W, and its peak from 20
 The ray-marched clouds were most of the GPU's work in every picture. At rest (the scene's inputs
 the same, within a tolerance, for three pictures) they are kept in a render target the size of
 the canvas and pasted from it, and each picture reworks **a quarter of the rows**, dealt evenly,
-so slow drift in the clouds still shows. (`cloudTurn` in `store.js` is the rule for whose turn it is.)
+so slow drift in the clouds still shows.
 
 Spread the work evenly. Reworking all of the clouds every fourth picture gained nothing on an
 integrated GPU, which slows its clock the moment a picture is light and then takes twice as long
@@ -87,8 +87,10 @@ The `Driver` watches the mean time of pictures drawn at the usual pace (never th
 wait, and never those of a page change, which carry loads). When a machine cannot keep up
 (`fitMachine`):
 
-1. first the clouds take fewer steps (16 where the full picture has 34): compared side by side,
-   this was chosen over a softer picture, the difference being hard to see;
+1. first the lighter picture (`ride.light`, which `Air` reads): in the starter the air draws half
+   its points, and on the first site the clouds took 16 steps where the full picture had 34.
+   Compared side by side, it was chosen over a softer picture, the difference being hard to
+   see;
 2. then the canvas is drawn smaller, down to 0.6 of the display's pixels at the least (`fitDpr`).
 
 Both are undone, in the reverse order and with a growing wait between tries, when the machine
@@ -97,13 +99,13 @@ have cost the whole visit its quality.
 
 **Slow means slower than the display.** A display held to thirty a second (an iPhone in Low
 Power Mode, a browser saving energy) has every picture take 33 ms with the graphics card idle.
-Read against a fixed 25 ms, that took the clouds and then the sharpness away from a machine with
-nothing wrong with it. Slow is now later than the display's own pace (`slowAt`), and a test holds
+Read against a fixed 25 ms, that gave a machine with nothing wrong with it the lighter picture and
+then a softer one. Slow is now later than the display's own pace (`slowAt`), and a test holds
 it. This was found by reading the code, not on a phone: confirm it on one.
 
 `lite` devices (a narrow window, four cores or fewer, or a browser that draws WebGL without a
 graphics card: SwiftShader, llvmpipe, WARP) start with no shadows, no antialiasing, a lower top
-resolution and the lighter clouds. The flag is settled before the canvas is made, because
+resolution and the lighter picture. The flag is settled before the canvas is made, because
 antialiasing and the shadow map cannot be changed on a canvas that already exists.
 
 ## 4. Do not make the browser redraw the page every frame
@@ -114,8 +116,8 @@ composite the whole page at the display's rate, however rarely the scene is draw
 
 - A pointer drawn on a small 2D canvas in a frame loop. It now rests 0.8 s after it last had
   anything new to show.
-- An endless CSS animation (a bobbing "scroll" arrow). It now bobs twice in a 12 s cycle and
-  holds still between. An animation costs nothing while its value holds between keyframes.
+- An endless CSS animation (a bobbing "scroll" arrow). The starter's cue fades in once and then
+  holds still: an animation costs nothing while its value holds.
 
 Count presented frames from a trace (`scripts/present.cjs`), not from the scene.
 
@@ -146,23 +148,23 @@ Smaller gains, none of which changes a number the GPU is given:
 
 - Shaders are compiled in the background under the loader, and the scene is handed to the
   compiler twenty times a second while it waits, not on every frame.
-- A kit is told how many vertices it will come to. Growing its lists by doubling wrote the world
-  four times over (265,837 vertices in the reference world).
+- A builder that fills typed arrays is told how many vertices it will come to: growing its lists
+  by doubling wrote the first site's world four times over (265,837 vertices).
 - Tables that are the same along every axis are worked out once (the clouds' noise block: 19.8
   ms to 4.8 ms, every byte the same).
 - A cheap bounding-box test before a costly distance test, when placing things.
 - The sky and the ground are drawn last, so what stands in front of them saves their pixels.
 - No allocation in anything that runs on every frame.
 
-Together the reference world builds in 88 ms where it took 110. On a slowed processor the time
+Together the first site's world builds in 88 ms where it took 110. On a slowed processor the time
 to the scene appearing did not move outside the noise: the load is mostly the framework's.
 
 Two things about how the load is scored:
 
 - **Largest Contentful Paint times the largest text on the first screen**, not the canvas (a
-  canvas is not a candidate). Text held at opacity 0 does not count until it shows, so the
-  starter's lede, which arrives 800 ms after the headline, adds about that much. Where search
-  ranking matters, let the lede arrive with the headline. Read it with a
+  canvas is not a candidate). Text held at opacity 0 does not count until it shows, so a lede
+  that arrives after the headline adds that delay (the starter's comes 80 ms after it). Where
+  search ranking matters, let the lede arrive with the headline. Read it with a
   `largest-contentful-paint` PerformanceObserver on a throttled phone profile, before and after.
 - **Judge speed by field data, not by PageSpeed's ride score.** The ride draws WebGL on the
   processor (SwiftShader), where the first picture alone can block for most of a second, a cost

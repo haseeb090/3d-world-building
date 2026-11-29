@@ -5,7 +5,7 @@ import { navigation, site } from "@/data/site"
 // `.site-footer` the header's material; keep the class name.
 export default function SiteFooter() {
   return (
-    <footer className="site-footer site-footer--compact">
+    <footer className="site-footer">
       <div className="footer-base">
         <span>{site.name}</span>
         <nav aria-label="Footer navigation">

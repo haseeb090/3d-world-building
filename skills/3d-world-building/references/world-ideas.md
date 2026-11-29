@@ -47,7 +47,8 @@ Start from `valley`.
 
 ## Water
 
-Start from `harbour`; the water sheet and the terrain's low ground do most of it.
+Start from `harbour`; the water sheet and the terrain's low ground do most of it. Under the
+surface, start from `reef`.
 
 - **A river from source to sea.** Spring, stream, town, estuary. Suits anything that grows or
   gathers along the way: a supply chain, a company's history. The ride follows the water.
@@ -114,7 +115,8 @@ Start from `cafe`.
 
 ## Places of work
 
-Buildings and interiors together; start from whichever the ride spends longer in.
+Buildings and interiors together. Start from `factory` for a working hall, or from whichever
+the ride spends longer in.
 
 - **A factory line.** Raw material in, the thing out, a station a beat. Suits manufacturing,
   and any process with stages. Things grow in as each stage is reached.
@@ -132,7 +134,8 @@ Buildings and interiors together; start from whichever the ride spends longer in
 
 ## Small worlds
 
-A room with something small in it, seen close. Start from `cafe`.
+A room with something small in it, seen close. Start from `desk`, which shows how to build at
+ten times life so the camera can stand among small things.
 
 - **A model on a table.** The whole subject as a scale model under a lamp, walked round. Suits
   architects, planners, a product with many parts.
@@ -146,7 +149,8 @@ A room with something small in it, seen close. Start from `cafe`.
 
 ## No ground at all
 
-Start from `orbit`: leave the terrain out, and build and scatter in open air.
+Start from `orbit`, or from `network` for a structure rather than a place: leave the terrain
+out, and build and scatter in open air.
 
 - **Orbit.** A station, a planet's edge, a slow turn into sunlight. Suits space, satellites,
   communications, anything "from above". The sky's stars are there already; the journey's light
@@ -183,7 +187,8 @@ The same place, changing as the visitor scrolls. Any kind of world.
 Say so when a brief needs one of these, and build it for that site:
 
 - **Things that move as a body**: fish in shoals, birds in a flock. The air (`AIR`, built) has
-  points that drift each on its own; a flock wants a few instanced shapes that keep together, in
+  points that drift each on its own (held round the camera, in a band of heights, or `at` one
+  place); a flock wants a few instanced shapes that keep together, in
   a page's `Scene`, moved from the scene's clock.
 - **Waves that move the surface**: the water's waves are in its light only, and the sheet stays
   flat. A swell that lifts boats needs the boats moved with it.

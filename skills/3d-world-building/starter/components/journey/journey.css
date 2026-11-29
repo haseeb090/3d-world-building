@@ -2,6 +2,11 @@
    footer over the world. Every colour here is a theme variable (--j-*, written out from
    theme.js by app/layout.js), and the fonts are the theme's.
 
+   The page layer is a placeholder for the site's own design: plain panels, plain type and one
+   neutral set of colour roles, in which only links and the primary button take the accent.
+   Design it for the subject; keep the beats' heights, the panels' widths and the sticky top,
+   which pace the ride.
+
    Registered so the tone swap can transition the tokens themselves. */
 @property --journey-sheet { syntax: "<color>"; inherits: true; initial-value: #808080; }
 @property --journey-text { syntax: "<color>"; inherits: true; initial-value: #808080; }
@@ -11,10 +16,9 @@
 @property --journey-line { syntax: "<color>"; inherits: true; initial-value: #808080; }
 @property --journey-bare { syntax: "<color>"; inherits: true; initial-value: #808080; }
 @property --journey-mark { syntax: "<color>"; inherits: true; initial-value: #808080; }
-@property --journey-pin { syntax: "<color>"; inherits: true; initial-value: #808080; }
 @property --journey-pen { syntax: "<color>"; inherits: true; initial-value: #808080; }
 
-/* Dark scene behind the copy: paper sheets, paper annotations. */
+/* Dark scene: light panels. */
 .journey-main {
   --journey-sheet: var(--j-paper);
   --journey-text: var(--j-ink);
@@ -22,35 +26,21 @@
   --journey-muted: var(--j-ink-muted);
   --journey-link: var(--j-accent-deep);
   --journey-line: rgb(var(--j-ink-rgb) / 0.14);
-  --journey-line-strong: rgb(var(--j-ink-rgb) / 0.5);
-  --journey-danger: #b3261e;
-  --journey-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+  --journey-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   --journey-bare: var(--j-paper);
   --journey-bare-shadow: 0 2px 28px rgb(var(--j-night-rgb) / 0.7), 0 1px 3px rgb(var(--j-night-rgb) / 0.45);
-  --journey-bare-line: rgb(var(--j-paper-rgb) / 0.55);
-  --journey-display: var(--j-accent);
-  --journey-display-band: transparent;
-  --journey-sheet-display: var(--j-ink);
-  --journey-sheet-band: var(--j-accent);
-  --journey-date-bg: var(--j-accent);
-  --journey-date-fg: var(--j-ink);
-  --journey-date-pad: 0.3rem 0.5rem;
-  --journey-btn-bg: var(--j-ink);
-  --journey-btn-fg: var(--j-accent);
   --journey-mark: var(--j-paper);
-  --journey-pin: var(--j-accent);
-  --journey-pen: var(--j-accent);
+  --journey-pen: rgb(var(--j-soft-rgb));
   --journey-halo: 0 0 14px rgb(var(--j-night-rgb) / 0.9), 0 1px 3px rgb(var(--j-night-rgb) / 0.8);
   --journey-beat: 135vh;
   position: relative;
   transition:
     --journey-sheet 500ms var(--ease-out), --journey-text 500ms var(--ease-out), --journey-text-2 500ms var(--ease-out),
     --journey-muted 500ms var(--ease-out), --journey-link 500ms var(--ease-out), --journey-line 500ms var(--ease-out),
-    --journey-bare 500ms var(--ease-out), --journey-mark 500ms var(--ease-out), --journey-pin 500ms var(--ease-out),
-    --journey-pen 500ms var(--ease-out);
+    --journey-bare 500ms var(--ease-out), --journey-mark 500ms var(--ease-out), --journey-pen 500ms var(--ease-out);
 }
 
-/* Light scene: charcoal-olive sheets, charcoal annotations. */
+/* Light scene: dark panels. */
 .journey-main[data-ui="light"] {
   --journey-sheet: var(--j-ink-2);
   --journey-text: var(--j-paper);
@@ -58,30 +48,16 @@
   --journey-muted: var(--j-paper-muted);
   --journey-link: var(--j-accent);
   --journey-line: rgb(var(--j-paper-rgb) / 0.16);
-  --journey-line-strong: rgb(var(--j-paper-rgb) / 0.5);
-  --journey-danger: #ff9283;
-  --journey-shadow: 0 24px 60px rgb(var(--j-ink-2-rgb) / 0.22);
+  --journey-shadow: 0 10px 30px rgb(var(--j-ink-2-rgb) / 0.12);
   --journey-bare: var(--j-ink-2);
   --journey-bare-shadow: 0 0 2px var(--j-paper-2), 0 0 8px var(--j-paper-2), 0 0 20px rgb(var(--j-paper-2-rgb) / 0.9);
-  --journey-bare-line: rgb(var(--j-ink-2-rgb) / 0.55);
-  --journey-display: var(--j-ink-2);
-  --journey-display-band: var(--j-accent);
-  --journey-sheet-display: var(--j-accent);
-  --journey-sheet-band: transparent;
-  --journey-date-bg: transparent;
-  --journey-date-fg: var(--j-accent);
-  --journey-date-pad: 0;
-  --journey-btn-bg: var(--j-accent);
-  --journey-btn-fg: var(--j-ink);
   --journey-mark: var(--j-ink-2);
-  --journey-pin: var(--j-ink-2);
   --journey-pen: var(--j-main);
   --journey-halo: 0 0 1px var(--j-paper-2), 0 0 3px var(--j-paper-2), 0 0 7px var(--j-paper-2), 0 0 14px rgb(var(--j-paper-2-rgb) / 0.95);
 }
 
-/* The site header sits over the scene, so it takes the scene's tone: dark glass over the
-   night, paper with ink type once the scene behind it is light. Only the bar itself changes;
-   the phone menu that drops from it keeps the site's own colours. */
+/* The site header sits over the scene, so it takes the scene's tone: dark glass over a dark
+   scene, a light bar with ink type once the scene behind it is light. */
 body:has(.journey-main) .site-header .nav-shell {
   border-color: rgb(var(--j-soft-rgb) / 0.22);
   background: rgb(var(--j-night-rgb) / 0.9);
@@ -89,35 +65,31 @@ body:has(.journey-main) .site-header .nav-shell {
 }
 
 body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
-  --paper: var(--j-ink);
-  --paper-dim: var(--j-ink-3);
-  --accent: var(--j-main-deep);
   border-color: rgb(var(--j-ink-2-rgb) / 0.14);
   background: rgb(var(--j-paper-2-rgb) / 0.95);
   color: var(--j-ink);
 }
 
-/* Literal values: selection styles do not reliably see custom properties. */
 .journey-main ::selection {
-  background: var(--j-accent);
+  background: rgb(var(--j-soft-rgb));
   color: var(--j-ink);
 }
 
-/* The stage is the shell's, behind every page. Until the scene has drawn, and for a
-   moment each time it cuts to another page's journey, it shows the sky of the
-   hour as a plain gradient: the theme's night, or its day. */
+/* The stage is the shell's, behind every page. Until the scene has drawn, and for a moment each
+   time it cuts to another page's journey, it shows a veil: the sky of the theme's first light,
+   or of its last once the scene behind the copy is light, as a plain gradient. */
 .journey-root {
-  --journey-cloud: linear-gradient(var(--j-veil-0) 0%, var(--j-veil-0) 26%, var(--j-veil-1) 62%, var(--j-veil-2) 100%);
+  --journey-veil: linear-gradient(var(--j-veil-0) 0%, var(--j-veil-0) 26%, var(--j-veil-1) 62%, var(--j-veil-2) 100%);
 }
 
 .journey-root:has(.journey-main[data-ui="light"]) {
-  --journey-cloud: linear-gradient(var(--j-veil-day-0) 0%, var(--j-veil-day-1) 48%, var(--j-veil-day-2) 100%);
+  --journey-veil: linear-gradient(var(--j-veil-day-0) 0%, var(--j-veil-day-1) 48%, var(--j-veil-day-2) 100%);
 }
 
 .journey-root .journey-stage {
   position: fixed;
   z-index: -1;
-  background: var(--journey-cloud);
+  background: var(--journey-veil);
   inset: 0;
 }
 
@@ -159,12 +131,6 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   padding-top: 5rem;
 }
 
-.journey-main .journey-beat--contact {
-  min-height: 100svh;
-  justify-content: center;
-  padding-block: 8rem 6rem;
-}
-
 /* Every page but home opens on a beat called "intro": one screen, its title set on the scene. */
 .journey-main .journey-beat--intro {
   min-height: 100svh;
@@ -186,8 +152,6 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
 
 /* Bare display text sits straight on the scene. */
 .journey-main .journey-panel--bare {
-  --paper: var(--journey-bare);
-  --line-strong: var(--journey-bare-line);
   color: var(--journey-bare);
   text-shadow: var(--journey-bare-shadow);
 }
@@ -204,58 +168,49 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   line-height: 0.92;
 }
 
-/* The hero arrives once, on load: the headline a word at a time, then the rest of it. */
+/* The first screen arrives once, on load: a short rise and a fade, a step apart. */
 @keyframes journey-arrive {
   from {
-    filter: blur(6px);
     opacity: 0;
-    transform: translateY(0.4em);
+    transform: translateY(0.6rem);
   }
 }
 
-.journey-main .journey-panel--hero h1 span {
-  display: inline-block;
-  animation: journey-arrive 900ms var(--ease-out) calc(160ms + var(--i) * 55ms) both;
+@keyframes journey-fade {
+  from {
+    opacity: 0;
+  }
 }
 
-.journey-main .journey-panel--hero .journey-lede {
-  animation: journey-arrive 900ms var(--ease-out) 800ms both;
+.journey-main .journey-panel--hero h1,
+.journey-main .journey-panel--title h1 {
+  animation: journey-arrive 600ms var(--ease-out) both;
+}
+
+.journey-main .journey-panel--hero .journey-lede,
+.journey-main .journey-panel--title > :not(h1) {
+  animation: journey-arrive 600ms var(--ease-out) 80ms both;
 }
 
 .journey-main .journey-panel--hero .journey-actions {
-  animation: journey-arrive 900ms var(--ease-out) 940ms both;
+  animation: journey-arrive 600ms var(--ease-out) 160ms both;
 }
 
-/* A note at the foot of the first screen, in the hand the scene's notes are written in. It goes
-   as soon as the visitor has started down. */
-/* It bobs twice and then rests: a thing that moves without end has the browser put the whole page
-   together again on every frame the display shows, for as long as the first screen is up. */
-@keyframes journey-bob {
-  0%,
-  15%,
-  30%,
-  100% {
-    transform: translateY(0);
-  }
-
-  7.5%,
-  22.5% {
-    transform: translateY(7px);
-  }
-}
-
+/* A word and a chevron at the foot of the first screen. It fades in once and then holds still
+   (nothing keeps running), and goes as soon as the visitor has started down. */
 .journey-main .journey-cue {
   position: absolute;
   bottom: clamp(1.2rem, 4.5vh, 2.4rem);
   left: 50%;
   display: grid;
   margin: 0;
-  animation: journey-arrive 900ms var(--ease-out) 1500ms both;
+  animation: journey-fade 600ms var(--ease-out) 240ms both;
   color: var(--journey-mark);
   font-family: var(--j-note-font);
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 600;
   justify-items: center;
+  letter-spacing: 0.04em;
   line-height: 1;
   opacity: clamp(0, calc(1 - var(--journey-progress, 0) * 90), 1);
   pointer-events: none;
@@ -266,7 +221,6 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
 
 .journey-main .journey-cue svg {
   overflow: visible;
-  animation: journey-bob 12s ease-in-out 2400ms infinite;
 }
 
 .journey-main .journey-cue path {
@@ -274,25 +228,20 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   stroke: var(--journey-pen);
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 3;
+  stroke-width: 2;
 }
 
-/* A page's title: like the home hero, a size down. It arrives the same way, in two steps. */
+/* A page's title: like the home hero, a size down. */
 .journey-main .journey-panel--title {
   max-width: 42rem;
 }
 
 .journey-main .journey-panel--title h1 {
   margin: 0 0 1.4rem;
-  animation: journey-arrive 900ms var(--ease-out) 160ms both;
   color: inherit;
   font-size: clamp(2.5rem, 4.8vw, 4.6rem);
   letter-spacing: -0.04em;
   line-height: 0.96;
-}
-
-.journey-main .journey-panel--title > :not(h1) {
-  animation: journey-arrive 900ms var(--ease-out) 420ms both;
 }
 
 .journey-main .journey-lede {
@@ -319,25 +268,15 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   background: var(--j-accent);
 }
 
-/* Sheets: solid, never glass. Site tokens remap so links, tags and fields follow. */
+/* Panels: plain and solid, with a soft shadow. A placeholder for the site's own design. */
 .journey-main .journey-panel--sheet {
-  --paper: var(--journey-text);
-  --paper-dim: var(--journey-text-2);
-  --muted: var(--journey-muted);
-  --accent: var(--journey-link);
-  --danger: var(--journey-danger);
-  --line: var(--journey-line);
-  --line-strong: var(--journey-line-strong);
-  border-radius: 14px;
+  max-width: 31rem;
+  padding: clamp(1.5rem, 2.4vw, 2.2rem);
+  border-radius: 10px;
   background: var(--journey-sheet);
   box-shadow: var(--journey-shadow);
   color: var(--journey-text);
   transition: box-shadow 500ms var(--ease-out);
-}
-
-.journey-main .journey-panel--sheet {
-  max-width: 31rem;
-  padding: clamp(1.5rem, 2.4vw, 2.2rem);
 }
 
 .journey-main .journey-panel--wide {
@@ -385,14 +324,9 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   display: block;
   width: fit-content;
   margin: 0 0 1rem;
-  padding: var(--journey-date-pad);
-  border-radius: 3px;
-  background: var(--journey-date-bg);
-  color: var(--journey-date-fg);
-  font-family: var(--mono);
-  font-size: 0.78rem;
+  color: var(--journey-muted);
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
 }
 
 .journey-main .journey-tags {
@@ -409,9 +343,7 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   border: 1px solid var(--journey-line);
   border-radius: 999px;
   color: var(--journey-text-2);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
+  font-size: 0.78rem;
 }
 
 .journey-main .journey-panel--sheet .text-link {
@@ -435,7 +367,7 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   max-width: 25rem;
 }
 
-/* Facts: a term in small capitals, what it comes to beside it. */
+/* Facts: a term, and what it comes to beside it. */
 .journey-main .journey-facts {
   display: grid;
   margin: 0 0 1.4rem;
@@ -451,11 +383,8 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
 
 .journey-main .journey-facts dt {
   color: var(--journey-muted);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  font-size: 0.85rem;
   line-height: 1.5;
-  text-transform: uppercase;
 }
 
 .journey-main .journey-facts dd {
@@ -465,25 +394,22 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   line-height: 1.45;
 }
 
-/* A plain list: a dash, then the thing. */
 /* A small heading over a list inside a sheet, set off by a rule. */
 .journey-main .journey-panel--sheet .journey-panel__label {
   margin: 1.3rem 0 0.7rem;
   padding-top: 1rem;
   border-top: 1px solid var(--journey-line);
   color: var(--journey-muted);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  font-weight: 600;
   line-height: 1.4;
-  text-transform: uppercase;
 }
 
 .journey-main .journey-panel--sheet > .journey-list:last-child {
   margin-bottom: 0;
 }
 
+/* A plain list: a dash, then the thing. */
 .journey-main .journey-list {
   display: grid;
   margin: 0 0 1.4rem;
@@ -506,7 +432,7 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   left: 0;
   width: 0.5rem;
   height: 2px;
-  background: var(--journey-link);
+  background: var(--journey-muted);
   content: "";
 }
 
@@ -585,10 +511,7 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
 
 .journey-main .journey-next span {
   color: var(--journey-muted);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
 }
 
 .journey-main .journey-next:hover {
@@ -614,34 +537,24 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   object-fit: cover;
 }
 
-/* The footer, under every page of the ride: lean, as wide as the header bar and in its material,
-   so the two close the page between them. Dark glass over the night; paper with ink type once
-   the scene behind it is light. */
+/* The footer, under every page: lean, as wide as the header bar and in its material (the same
+   glass and blur), so the two close the page between them. Dark glass over a dark scene; a
+   light bar with ink type once the scene behind it is light. */
 body:has(.journey-main) .site-footer {
-  width: min(calc(100% - (var(--gutter) * 2)), 1520px);
+  width: min(calc(100% - (var(--gutter) * 2)), 90rem);
   margin: clamp(1rem, 2vw, 1.5rem) auto 1rem;
   padding-inline: clamp(1.1rem, 2vw, 1.75rem);
   border-color: rgb(var(--j-soft-rgb) / 0.22);
   background: rgb(var(--j-night-rgb) / 0.9);
-  -webkit-backdrop-filter: blur(18px) saturate(125%);
-  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   transition: background-color 500ms var(--ease-out), border-color 500ms var(--ease-out), color 500ms var(--ease-out);
 }
 
 body:has(.journey-main[data-ui="light"]) .site-footer {
-  --paper: var(--j-ink);
-  --paper-dim: var(--j-ink-3);
-  --muted: var(--j-ink-muted);
-  --steel: var(--j-ink-muted);
-  --accent: var(--j-main-deep);
-  --line: rgb(var(--j-ink-2-rgb) / 0.14);
   border-color: rgb(var(--j-ink-2-rgb) / 0.14);
   background: rgb(var(--j-paper-2-rgb) / 0.95);
   color: var(--j-ink);
-}
-
-body:has(.journey-main) .site-footer::before {
-  content: none;
 }
 
 body:has(.journey-main) .site-footer .footer-base {
@@ -651,37 +564,24 @@ body:has(.journey-main) .site-footer .footer-base {
 
 /* With a mouse the links can stand a line apart; a finger keeps the full target. */
 @media (hover: hover) and (pointer: fine) {
-  
-
-  
-
-  
-
   body:has(.journey-main) .site-footer .footer-base a {
     min-height: 2rem;
   }
 }
 
 @media (max-width: 767px) {
-  
-
-  
-
-  
-
-  
-
-  
-
   body:has(.journey-main) .site-footer .footer-base {
     padding-block: 0.5rem 0.8rem;
     gap: 0.2rem 1rem;
   }
 }
 
-/* Notes: pinned to the scene. They sit over the scene and under the copy. The
-   scene moves each one to its point and sets --draw from 0 to 1 as the visitor scrolls into it: the arrow is drawn first, then its head, then the
-   words are written, then the stroke under them. The element's origin is the point. */
+/* Notes: pinned to the scene. They sit over the scene and under the copy. The scene moves each
+   one to its point and sets --draw from 0 to 1 as the visitor scrolls into it: the leader is
+   drawn first, then the ring round the point, then the words are written, then the rule under
+   them. The element's origin is the point. The marks are plain (notes.js draws them) and
+   the words are in the theme's note font: a site that wants its notes drawn another way changes
+   these and that file. */
 .journey-main .journey-notes {
   pointer-events: none;
 }
@@ -712,25 +612,25 @@ body:has(.journey-main) .site-footer .footer-base {
   stroke-dasharray: 1 1;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 3.2;
+  stroke-width: 1.5;
 }
 
 .journey-main .journey-note--lead .journey-note__marks path {
-  stroke-width: 4.4;
+  stroke-width: 2;
 }
 
 /* Each stroke has its own stretch of --draw. Nothing shows before its turn. */
-.journey-main .journey-note__arrow {
+.journey-main .journey-note__leader {
   opacity: clamp(0, var(--draw) * 60, 1);
   stroke-dashoffset: calc(1 - clamp(0, var(--draw) / 0.34, 1));
 }
 
-.journey-main .journey-note__head {
+.journey-main .journey-note__ring {
   opacity: clamp(0, (var(--draw) - 0.3) * 60, 1);
   stroke-dashoffset: calc(1 - clamp(0, (var(--draw) - 0.3) / 0.12, 1));
 }
 
-.journey-main .journey-note__flourish {
+.journey-main .journey-note__rule {
   opacity: clamp(0, (var(--draw) - 0.74) * 60, 1);
   stroke-dashoffset: calc(1 - clamp(0, (var(--draw) - 0.74) / 0.26, 1));
 }
@@ -743,21 +643,20 @@ body:has(.journey-main) .site-footer .footer-base {
   width: max-content;
   max-width: 19rem;
   font-family: var(--j-note-font);
-  line-height: 1;
+  line-height: 1.15;
   text-shadow: var(--journey-halo);
 }
 
 /* The words are written from left to right: a wipe that follows the pen. */
 .journey-main .journey-note__text b {
   clip-path: inset(-30% calc((1 - clamp(0, (var(--draw) - 0.4) / 0.3, 1)) * 106% - 6%) -30% -4%);
-  font-size: 1.62rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-size: 1.05rem;
+  font-weight: 650;
   white-space: nowrap;
 }
 
 .journey-main .journey-note--lead .journey-note__text b {
-  font-size: 2.3rem;
+  font-size: 1.2rem;
 }
 
 /* A long title is written on two lines, so it still fits beside its point. */
@@ -769,11 +668,11 @@ body:has(.journey-main) .site-footer .footer-base {
 .journey-main .journey-note__text em {
   margin-top: 0.34rem;
   clip-path: inset(-30% calc((1 - clamp(0, (var(--draw) - 0.6) / 0.36, 1)) * 106% - 6%) -30% -4%);
-  font-size: 1.3rem;
+  font-size: 0.84rem;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.08;
-  opacity: 0.92;
+  opacity: 0.85;
 }
 
 /* Words to the left of the point: the marks are mirrored, the words keep reading left to right. */
@@ -798,7 +697,7 @@ body:has(.journey-main) .site-footer .footer-base {
   bottom: auto;
 }
 
-.journey-main .journey-note[data-side="below"] .journey-note__flourish {
+.journey-main .journey-note[data-side="below"] .journey-note__rule {
   display: none;
 }
 
@@ -825,10 +724,7 @@ body:has(.journey-main) .site-footer .footer-base {
   align-items: center;
   gap: 1.1rem;
   color: var(--journey-mark);
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
 }
 
 .journey-main .journey-rail a::after {
@@ -838,11 +734,10 @@ body:has(.journey-main) .site-footer .footer-base {
   border: 1px solid currentColor;
   border-radius: 50%;
   content: "";
-  transition: background-color 300ms var(--ease-out), border-color 300ms var(--ease-out), transform 300ms var(--ease-out);
+  transition: background-color 300ms var(--ease-out), transform 300ms var(--ease-out);
 }
 
 .journey-main .journey-rail a:hover::after {
-  border-color: var(--journey-pin);
   transform: scale(1.4);
 }
 
@@ -851,8 +746,7 @@ body:has(.journey-main) .site-footer .footer-base {
 }
 
 .journey-main .journey-rail a[aria-current]::after {
-  border-color: var(--journey-pin);
-  background: var(--journey-pin);
+  background: currentColor;
 }
 
 /* Only the current chapter shows its name; the others keep it for screen readers. */
@@ -874,7 +768,7 @@ body:has(.journey-main) .site-footer .footer-base {
 }
 
 .journey-main .journey-rail a:focus-visible {
-  outline: 2px solid var(--j-accent);
+  outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 
@@ -906,39 +800,16 @@ body:has(.journey-main) .site-footer .footer-base {
   }
 
   .journey-main .journey-panel--bare {
-    --paper: var(--journey-text);
-    --line-strong: var(--journey-line-strong);
-    --journey-display: var(--journey-sheet-display);
-    --journey-display-band: var(--journey-sheet-band);
     padding: 1.5rem;
-    border-radius: 14px;
+    border-radius: 10px;
     background: var(--journey-sheet);
     box-shadow: var(--journey-shadow);
     color: var(--journey-text);
     text-shadow: none;
   }
 
-  
-
-  
-
-  
-
-  .journey-main .journey-beat--contact {
-    padding-top: 6rem;
-  }
-
-  
-
-  
-
   .journey-main .journey-note__text em {
     display: none;
-  }
-
-  .journey-main .journey-note__text b,
-  .journey-main .journey-note--lead .journey-note__text b {
-    font-size: 1.5rem;
   }
 
   .journey-main .journey-rail {
@@ -959,7 +830,7 @@ body:has(.journey-main) .site-footer .footer-base {
   .journey-main .journey-rail::after {
     position: absolute;
     inset: 0;
-    background: var(--j-accent);
+    background: var(--journey-mark);
     content: "";
     transform: scaleX(var(--journey-progress, 0));
     transform-origin: left center;
@@ -992,44 +863,4 @@ body:has(.journey-main) .site-footer .footer-base {
   .journey-main[data-ui="light"] .journey-panel--bare::before {
     content: none;
   }
-}
-
-
-/* ---------------------------------------------------------------- the starter's own
-   Plain marks for the notes (notes.js draws a leader, a ring and a rule), in the page's
-   own type. A site that wants its notes drawn another way changes these and that file. */
-.journey-main .journey-note__marks path {
-  stroke-width: 1.5;
-}
-
-.journey-main .journey-note--lead .journey-note__marks path {
-  stroke-width: 2;
-}
-
-.journey-main .journey-note__text {
-  font-family: var(--j-note-font);
-  line-height: 1.15;
-}
-
-.journey-main .journey-note__text b {
-  font-size: 1.05rem;
-  font-weight: 650;
-  letter-spacing: 0;
-}
-
-.journey-main .journey-note--lead .journey-note__text b {
-  font-size: 1.2rem;
-}
-
-.journey-main .journey-note__text em {
-  font-size: 0.84rem;
-  font-style: normal;
-  font-weight: 500;
-  opacity: 0.85;
-}
-
-.journey-main .journey-cue {
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
 }

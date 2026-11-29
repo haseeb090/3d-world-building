@@ -1,11 +1,11 @@
 // What differs from site to site and machine to machine, kept in one place. Every script in this
 // folder reads it. Run the scripts from the project's root:
 //
-//   node <skill>/scripts/finalcheck.cjs http://localhost:3007
+//   node <skill>/scripts/finalcheck.cjs http://localhost:3000
 //
 // An optional journey.check.json in the project's root says what this site and machine are:
 //
-//   { "routes": ["", "about", "work/one"],        every page, without the leading slash ("" is home)
+//   { "routes": ["", "about"],                    every page, without the leading slash ("" is home)
 //     "live": "https://example.com",              the deployed site, for before/after comparisons
 //     "weak": "0,12345", "strong": "0,67890",     graphics adapters by LUID (references/measuring.md)
 //     "stage": "components/journey/Stage.js" }     where the scene's frame loop lives (hook.cjs)

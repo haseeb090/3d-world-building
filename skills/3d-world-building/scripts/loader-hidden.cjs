@@ -2,7 +2,7 @@
 // animation frame back for a while, as a hidden tab does, then let them go, and report the
 // loader's phase throughout: it must end "off", not come back up.
 //
-//   node <skill>/scripts/loader-hidden.cjs [route] [--port 3005] [--hold 9500]
+//   node <skill>/scripts/loader-hidden.cjs [route] [--port 3000] [--hold 9500]
 const { chromium } = require("./site.cjs")
 
 const args = process.argv.slice(2)
@@ -11,7 +11,7 @@ const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name
 // or "home" for the front page.
 const named = args[0] && !args[0].startsWith("--") ? args[0] : "home"
 const route = "/" + (named === "home" ? "" : named.replace(/^\/+/, ""))
-const port = option("--port", 3005)
+const port = option("--port", 3000)
 const hold = Number(option("--hold", 9500))
 
 ;(async () => {

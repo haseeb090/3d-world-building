@@ -1,6 +1,8 @@
 // Starting to move again after a stop: how the first frames come, when the scene had been resting
 // at sixty pictures a second, at thirty, or had not rested at all. And a smoke check of the rates.
-//   node resume.cjs [--base http://localhost:3007] [--luid <adapter luid>] [--size 1920x1080] [--dpr 1] [--rounds 4]
+//   node resume.cjs [--base http://localhost:3000] [--luid <adapter luid>] [--size 1920x1080] [--dpr 1] [--rounds 4] [--bar text]
+// --bar  words of a trial switch on the page (a pattern): warn when they are there, as such a bar
+//        can change what is drawn
 const { chromium } = require("./site.cjs")
 const args = {}
 for (let index = 2; index < process.argv.length; index++) {
@@ -9,7 +11,7 @@ for (let index = 2; index < process.argv.length; index++) {
   const next = process.argv[index + 1]
   args[word.slice(2)] = next && !next.startsWith("--") ? process.argv[++index] : true
 }
-const base = args.base || "http://localhost:3007"
+const base = args.base || "http://localhost:3000"
 const [width, height] = (args.size || "1920x1080").split("x").map(Number)
 const rounds = Number(args.rounds || 4)
 ;(async () => {
@@ -58,7 +60,7 @@ const rounds = Number(args.rounds || 4)
   const early = await rate(1500)
   await page.waitForTimeout(7000)
   const late = await rate(1500)
-  const bar = await page.evaluate(() => /Scene drawn while|Clouds computed/.test(document.body.innerText))
+  const bar = typeof args.bar === "string" && (await page.evaluate((words) => new RegExp(words).test(document.body.innerText), args.bar))
   console.log(`at rest: ${early} pictures a second 4 s after stopping, ${late} after 12.5 s${bar ? "  TRIAL BAR PRESENT" : ""}`)
 
   const tell = (stamps) => {

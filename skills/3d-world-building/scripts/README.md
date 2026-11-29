@@ -8,7 +8,7 @@ brings) in the project, or in a git-ignored tools folder:
 
 ```bash
 npm i --prefix .journey-check/tools playwright-core     # once; git-ignore the folder
-node <skill>/scripts/finalcheck.cjs http://localhost:3007
+node <skill>/scripts/finalcheck.cjs http://localhost:3000
 ```
 
 What differs between sites and machines is read from `journey.check.json` in the project's root
@@ -34,7 +34,7 @@ by platform, and the parts that read the GPU's load (`gpu.cjs`) are Windows only
 
 | Script | What it tells you |
 |---|---|
-| `shoot.cjs` | Frames of a page at chosen points of its beats (`--points all` for every beat), tiled into contact sheets. `--size`, `--reduced`, `--base` or `--port`, and `--script` for clicks. |
+| `shoot.cjs` | Frames of a page at chosen points of its beats (`--points all` for every beat), tiled into contact sheets. `--size`, `--reduced`, `--base` or `--port`, `--script` for clicks, and `--clean` to hide the palette picker and the dev badge in pictures to show. |
 | `tour.cjs` | A `--script` for `shoot.cjs` that walks the site by the header's links, back through history and out by the footer, with a frame and a state line at each stop. |
 | `finalcheck.cjs` | Every page comes up with its scene ready and no page or console error, and the scene is drawn at rest and on the move. Leaves a picture of each page's first screen. Run before a push and against the live site after. |
 | `loader-hidden.cjs` | Holds animation frames back as a background tab does: the loader must still end "off". |
@@ -46,9 +46,9 @@ by platform, and the parts that read the GPU's load (`gpu.cjs`) are Windows only
 | Script | What it tells you |
 |---|---|
 | `hook.cjs` | Puts three measuring lines (marked `// MEASURE`) into the stage; `hook.cjs off` takes them out. Needed by `frames.cjs` and `perf.cjs --fix`. Never commit with the hook on. Not rerun here. |
-| `frames.cjs` | The scene at every beat of every page with the clock, resolution and clouds pinned, by the strict procedure in `references/measuring.md`. Not rerun here. |
+| `frames.cjs` | The scene at every beat of every page with the clock and resolution pinned and the lighter picture held off, by the strict procedure in `references/measuring.md`. Not rerun here. |
 | `cmp.cjs` | Two folders of frames compared pixel for pixel. Not rerun here. |
-| `layoutcheck.cjs` | Where every beat, box and the footer lie, at three window sizes. Run before and after and diff. Adapt its selectors. |
+| `layoutcheck.cjs` | Where every beat, box and the footer lie, at three window sizes. Run before and after and diff. `--boxes` adds a site's own things. |
 | `styles.cjs` | The computed style of every element on every page, recorded and compared, with a third recording to cancel noise. Not rerun here. |
 
 ## Measuring
@@ -59,7 +59,7 @@ by platform, and the parts that read the GPU's load (`gpu.cjs`) are Windows only
 | `resume.cjs` | The first frames after a stop, from rest at sixty, at thirty, and from no rest. |
 | `present.cjs` | Frames the browser really puts on the display at rest, from a trace: finds a pointer or a CSS animation that keeps the page compositing. |
 | `gpu.cjs` | Pictures a second, draw calls, and the adapter's load at chosen stops, at the real pace. Uses `nvidia-smi` and Windows counters where they exist. |
-| `perf.cjs` | What every beat of every page costs to draw, with parts of the picture switched off in turn (`--split`), on either adapter, with the CPU slowed. Not rerun here. |
+| `perf.cjs` | What every beat of every page costs to draw, with parts of the picture switched off in turn (`--split`, `--kinds`), on either adapter where they are written down, with the CPU slowed. Not rerun here. |
 | `timeline.cjs` | Main-thread time by kind of work while a page loads, and the long tasks with what was in them. `--cpu 6` slows the processor. |
 | `prof.cjs` | Where main-thread time goes by function, on load or (`--ride`) while scrolling. |
 | `load.cjs` | What a first visit costs: bytes by kind, the biggest files, when things happen. |
@@ -69,6 +69,6 @@ by platform, and the parts that read the GPU's load (`gpu.cjs`) are Windows only
 - Timing runs one at a time, on an idle machine, from one orchestrating script
   (`references/measuring.md`). The looking-at and proving scripts can run alongside other work,
   but not several at once while capturing pixels.
-- Pass a route without its leading slash (`about`, `work/one`; `home` or `""` for the front
+- Pass a route without its leading slash (`about`; `home` or `""` for the front
   page). Git Bash turns a leading slash into a Windows path.
 - A live site is checked read only.

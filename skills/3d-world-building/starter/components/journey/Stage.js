@@ -11,8 +11,8 @@ function showStage(stage) {
 }
 
 // Runs before every scene's own frame work, so they all read the same eased timeline. It also
-// watches the frame rate: a machine that cannot keep up gets lighter clouds and then a softer
-// picture, not a slower ride, and both back when the going gets lighter (fitMachine in
+// watches the frame rate: a machine that cannot keep up gets the lighter picture and then a
+// softer one, not a slower ride, and both back when the going gets lighter (fitMachine in
 // store).
 // And it says when a picture is drawn at all: the canvas does not draw of its own accord
 // (`frameloop="never"`), because nothing the visitor is doing needs a new one on every frame a
@@ -131,8 +131,8 @@ function Driver({ stage }) {
   useFrame((state, delta) => {
     const ride = stepRide(delta, state.size.width < state.size.height)
     const watch = pace.current
-    // Another page has taken the scene over: it cuts to that page's rail out of sight, and
-    // comes back up through the cloud a few frames later, once it is drawn there.
+    // Another page has taken the scene over: it cuts to that page's rail out of sight, under the
+    // loader's cover, and shows again a few frames later, once it is drawn there.
     if (watch.riding !== ride.journey) {
       if (watch.riding) {
         stage.current?.removeAttribute("data-ready")
@@ -189,7 +189,7 @@ class StageBoundary extends Component {
 
 export default function Stage({ lite }) {
   const stage = useRef(null)
-  // Leaving the ride takes the scene with it: the next stage starts from nothing to show.
+  // Leaving the journey pages takes the scene with it: the next stage starts from nothing to show.
   useEffect(() => () => setReady(false), [])
   return (
     <div ref={stage} className="journey-stage" aria-hidden="true">

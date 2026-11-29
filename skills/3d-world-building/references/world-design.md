@@ -52,10 +52,34 @@ The example worlds (`worlds/`) are one of each kind below. Start from the neares
 | Land meeting water | `harbour` | One terrain from hills to sea bed, a water sheet over it, a quay wall built where they meet, boats set down by the dozen; drawn in the toon style | Nothing: the defaults suit it |
 | A place at night | `street` | No terrain: road and fronts; windows, signs and lamp heads that give light of their own (`glow`); a handful of real lamps | A dim moon, thicker air, close shadows |
 | No ground at all | `orbit` | A station from three.js's own shapes (a torus, cylinders), a planet painted point by point (`paint`), no terrain or water | No air, one hard sun brought near; a theme with one look written by hand |
+| A structure in open space | `network` | Hubs built in code, devices set down by the hundred, links as tubes along curves, one route laid in short pieces that each grow in on their own moment (`b.at`) | Deep haze, no sun (`sunSize: 0`), lamps inside the hubs; the phone has its own rail |
+| Under water | `reef` | A terrain for the bed with a drop-off, coral, fans and kelp scattered by rules, a wreck from one parametric surface, a lit diving bell | No sky: a theme with one look, the sun overhead; the scatter keeps off the stops and the swim between them |
+| A place of work | `factory` | A long shed (bays, trusses, skylights), a line of machines built from boxes and cylinders, parts and pallets set down by the hundred, a stack that builds as it is reached | Indoors with the sun through the roof: shadows worked out over the hall's length, the hall's lamps burning all day (`glowLife`) |
+| A small world | `desk` | A desk and its things built at ten times life (a lamp, books, a laptop, a notebook whose page writes itself), a window onto the evening | Built large so the near plane, shadows and dust behave; the sun stands in for the lamp at the world's own height (`SETTING.sunY`) |
 
 Others follow from these: a cave is an interior with a terrain for a floor; a model on a table
-is a small place of buildings in a room; underwater is open country with thick coloured air and
-no sky; a city at night is the street with more of it.
+is the desk with a town on it; a lake bed is the reef in green water; a city at night is the
+street with more of it; a warehouse is the factory without the line.
+
+What each kind asked of the engine, learnt building them:
+
+- **Small worlds are built large.** The near plane, the shadows and the air are tuned for
+  things a metre to a few hundred metres off. Build a desk or a model at ten times life and say
+  so in the world file; the camera can then stand among the pencils.
+- **Under a roof, the shadows must cover the hall.** Outside the sun's shadow box everything
+  counts as lit, so `shadow[0]` must reach the far end of what the view shows under the roof. A
+  phone or a slow machine draws no shadows at all: an interior lit through its roof reads evenly
+  lit there, so give it lamps of its own that carry the room without the sun.
+- **A hall's lamps burn all day.** Light of a thing's own shows by the hour's `glowLife`, which
+  daylight turns down; a theme for a hall holds it up (the factory's `shift` theme shows how).
+- **A sun overhead lights twice as hard** as a low one. Under water or beneath a skylight, turn
+  `light` down against the presets.
+- **Under water, the air is even** (`SETTING.evenFog`), and a bed below 0 tells the shadows where
+  to fall (`SETTING.floor`).
+- **Not in a world file:** light shafts, caustics and the underside of a water surface need a
+  page `Scene` or a style of their own in `style.js`; everything built is one opaque material.
+- **One tone a look:** the light's `ui` turns the bare copy, the panels and the notes together.
+  A scene that is pale below and dark above cannot have both; choose by where the copy sits.
 
 ## Chapters and beats
 
@@ -74,7 +98,10 @@ no sky; a city at night is the street with more of it.
 - Hold one view while the visitor reads, and turn between stops. Two rail keys with the same
   view make a stop; the sampler keeps the view exactly still between them.
 - Never take the camera through its subject or close past it: the view swings round in a few
-  frames. To reach the far side of something, walk round it.
+  frames. To reach the far side of something, walk round it. The move between two stops runs
+  nearly straight, so look along it as well as at the stops: one example's second page once flew
+  through its own lighthouse between two good views. The tests hold every rail, the phone's too,
+  clear of what is built: nothing built comes nearer the lens than its near plane.
 - Keep stops clear of things. An object a metre from the lens fills the view; a tree between
   the camera and the subject hides it. Place the stops first, then keep the scatter off them.
 - The engine plays every move as a pan (about 70 degrees of view a second at most, eased at
@@ -105,8 +132,9 @@ Four decisions, each made for the site in hand, each shown to the owner as real 
    words first: palettes are judged by looking.
 4. Recommend one and say why. Where the owner would rather not choose, take the recommendation,
    tell them which it is, and leave the others in until they have seen it.
-5. Check it: `npm test` holds every theme to readable contrast (dark ink on the accent, copy on
-   panels and on the bare page). The accent must be a light, bright colour for that reason.
+5. Check it: `npm test` holds every theme to readable contrast (the button's text on the
+   accent, the accent on the dark, copy on panels and on the bare page). The button's text is
+   ink or paper, whichever reads better on the accent (`onAccent` in `theme.js`).
 6. When one is chosen, delete the rest and the picker.
 
 A theme is the page's colours and the journey's light (sky, sun, haze). Things in the world
@@ -133,7 +161,8 @@ lightest and the darkest ground the ride crosses.
   three.js geometry. Nothing is downloaded, everything matches, and all of it is one draw call.
   This is the default, and it suits a clear, designed, stylised look.
 - **Scattered** (`SCATTER`): anything there is a lot of. Build it once, set it down by the
-  hundred, vary size, turn and tint.
+  hundred, vary size, turn and tint. A spot turns about the vertical by default; give `turn` as
+  `[x, y, z]` to tilt it too (devices round a tilted ring, rocks on a slope, coral on a wall).
 - **From models**, where the brief needs a likeness code cannot give (a product, a character, a
   landmark): load glTF with three.js's `GLTFLoader` in a page's `Scene`. Keep them few and
   small, compress them, check their licence, and give them the theme's light. The starter does
@@ -143,12 +172,17 @@ lightest and the darkest ground the ride crosses.
   must fall on the ground, add a real lamp (`LAMPS`) as well, and keep those few.
 - **Colour point by point** (`paint` on a part): stripes on a lighthouse, a hull below the
   waterline, continents on a planet, a gradient up a wall.
+- **Something that travels as the page scrolls** (a message along a link, a train along its
+  track, a path drawn across a map): lay it as short straight pieces along the curve, each with
+  its own `b.at` moment a little later than the last. `b.at` grows a part from its pivot by
+  scaling it, so one long curved part would grow as a shrunken copy of itself, off its curve.
 - **A world that is alive** (`AIR`, and `waves` on water): dust in a shaft of light, seed on a
   meadow, rain on a street at night, leaves over a temple path, snow, embers over a forge,
   bubbles under water, fireflies that come out as night falls. A world that moves a little while
   the visitor reads feels like a place; one that holds dead still feels like a model. Keep it to
   one set, quiet, and in the world's own colours: it is weather, not confetti. It holds still for
-  reduced motion with everything else.
+  reduced motion with everything else. A dot or a bubble that drifts up to the lens fades before
+  it is drawn larger than `maxPx` (20 and 28 CSS pixels by default), so none can blot the view.
 - **Detail is what separates a place from a diagram.** A room is known by its cups and
   cushions; a temple by its lanterns. Plain boxes with nothing on them read as unfinished.
 - **Scale honestly.** Metres throughout. A door is 2.1 m, a table 0.74, a storey about 3.
@@ -166,8 +200,8 @@ lightest and the darkest ground the ride crosses.
 ## The last screen
 
 End the home page on the visitor's next step, in one view: the closing words, the thing in the
-world that stands for that step, and the way to take it (a form, a button), with the footer
-beneath. The engine can frame a thing of the scene into a box the page keeps free for it
+world that stands for that step, and the way to take it, whichever suits the step (a button, a
+booking, a download, a contact form), with the footer beneath. The engine can frame a thing of the scene into a box the page keeps free for it
 (`stand` in the journey API).
 
 ## The concept stage

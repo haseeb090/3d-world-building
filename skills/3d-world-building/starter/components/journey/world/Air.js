@@ -14,6 +14,8 @@ import { GLOW } from "./style"
 // A world lists its sets in AIR (world.js): a `kind` from KINDS, and any of these to change:
 //   count   points in the box (half of them on a machine that cannot keep up)
 //   box     [w, h, d]: the metres round the camera they fill
+//   at      [x, y, z]: hold the box at one place instead of round the camera (sparks over a
+//           weld, steam over a cup); the box then shows only where it stands
 //   band    [low, high]: hold them between two heights instead of round the camera
 //           (fireflies over a meadow, mist over water)
 //   color   their colour: theirs, like everything in the world; the light tints it
@@ -24,6 +26,9 @@ import { GLOW } from "./style"
 //   night   1: they show only as night falls (the hour's glowLife)
 //   shape   "dot", "streak" (rain), "flake" (a leaf or petal that turns) or "ring" (a bubble)
 //   opacity how much they show, 0..1
+//   maxPx   the largest a point may be drawn, in CSS pixels, before it fades: one that drifts
+//           up to the lens would otherwise be a soft blot across the view (dots 20, rings 28;
+//           streaks and flakes are not held, they are meant to pass close)
 // The colours here are placeholders like everything else in KINDS: set the world's own.
 export const KINDS = {
   dust: { count: 260, box: [26, 12, 26], color: "#fff3da", size: 0.05, fall: -0.03, drift: 0.4, glow: 0.4, shape: "dot", opacity: 0.7 },
@@ -35,6 +40,7 @@ export const KINDS = {
   bubbles: { count: 240, box: [26, 18, 26], color: "#e2f6ff", size: 0.12, fall: -0.8, drift: 0.35, shape: "ring", opacity: 0.8 },
 }
 const SHAPES = { dot: 0, streak: 1, flake: 2, ring: 3 }
+const MAX_PX = { dot: 20, ring: 28, streak: 1000, flake: 1000 }
 
 const VERTEX = /* glsl */ `
   attribute vec4 aSeed;
@@ -43,6 +49,7 @@ const VERTEX = /* glsl */ `
   uniform float uDrift;
   uniform float uSize;
   uniform float uScale;
+  uniform float uMaxPx;
   uniform vec3 uCentre;
   uniform vec3 uBox;
   varying float vFade;
@@ -61,9 +68,12 @@ const VERTEX = /* glsl */ `
     // Thin out at the box's walls, so none blinks in or out, and close to the eye, where one would
     // be drawn as a blot across the view (the larger the thing, the further off it goes).
     vFade = (1.0 - smoothstep(0.72, 1.0, max(max(edge.x, edge.y), edge.z))) * smoothstep(uSize * 6.0, uSize * 18.0, depth);
+    // And by the size it would be drawn: past its largest it fades, whatever its size in metres.
+    float px = uSize * uScale / max(depth, 0.001);
+    vFade *= 1.0 - smoothstep(uMaxPx * 0.6, uMaxPx, px);
     vPhase = phase * 7.0 + uTime * (1.1 + aSeed.y * 1.4);
     gl_Position = projectionMatrix * view;
-    gl_PointSize = min(uSize * uScale / max(depth, 0.001), 48.0);
+    gl_PointSize = min(px, 48.0);
   }
 `
 
@@ -138,6 +148,7 @@ export default function Air({ set, look, lite, index = 0 }) {
         uDrift: { value: kind.drift },
         uSize: { value: kind.size },
         uScale: { value: 600 },
+        uMaxPx: { value: kind.maxPx ?? MAX_PX[kind.shape] ?? 20 },
         uCentre: { value: new THREE.Vector3() },
         uBox: { value: new THREE.Vector3(...kind.box) },
         uColor: { value: new THREE.Color(kind.color) },
@@ -168,9 +179,11 @@ export default function Air({ set, look, lite, index = 0 }) {
     const tall = kind.band ? kind.band[1] - kind.band[0] : kind.box[1]
     uniforms.uFallen.value = (kind.fall * time) % tall
     uniforms.uBox.value.y = tall
-    uniforms.uCentre.value.copy(camera.position)
+    if (kind.at) uniforms.uCentre.value.set(kind.at[0], kind.at[1], kind.at[2])
+    else uniforms.uCentre.value.copy(camera.position)
     if (kind.band) uniforms.uCentre.value.y = (kind.band[0] + kind.band[1]) / 2
     uniforms.uScale.value = (state.size.height * state.viewport.dpr) / (2 * Math.tan((camera.fov * Math.PI) / 360))
+    uniforms.uMaxPx.value = (kind.maxPx ?? MAX_PX[kind.shape] ?? 20) * state.viewport.dpr
     const from = look.current
     uniforms.uLit.value = THREE.MathUtils.clamp(from.light * 0.42 + from.ambient * 0.45, 0.12, 1.3)
     uniforms.uOpacity.value = (kind.opacity ?? 1) * (kind.night ? THREE.MathUtils.smoothstep(GLOW.value, 0.35, 0.9) : 1)

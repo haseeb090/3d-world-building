@@ -8,10 +8,10 @@ import Loader from "./Loader" // after journey.css: its stylesheet comes after t
 
 const Stage = dynamic(() => import("./Stage"), { ssr: false })
 
-// What every page of the ride stands in: the one scene, kept running from page to page, and the
-// cloud (Loader) it comes up through on first load and that closes over it while the next page
+// What every journey page stands in: the one scene, kept running from page to page, and the
+// loader (Loader), a plain cover over it while the scene loads and again while the next page
 // is fetched. Each page then hands the scene its own journey (JourneyPage), and the scene cuts to
-// it under the cloud.
+// it under the cover.
 // A browser drawing WebGL without a graphics card (no driver, a blocked one, a remote desktop, a
 // page-speed test) does every pixel on the processor: it gets the light scene from the start.
 function drawsInSoftware() {

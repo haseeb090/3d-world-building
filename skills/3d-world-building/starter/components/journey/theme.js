@@ -28,37 +28,41 @@ export function contrast(one, other) {
   return (high + 0.05) / (low + 0.05)
 }
 
-// The light of a journey from night to day, built from seven colours. Each stop is a "look": the
-// sky, the sun, the fill light, the haze and the ink of the model's edges at one hour. A look
-// never holds the colour of a thing: things keep their own paint and only the light changes.
-// A journey's `daylight` says where along these stops a page stands (0 night, 0.38 before dawn,
-// 0.66 dawn, 1 day). A site that never sees night simply never goes below 0.66.
+// A theme's light is a run of stops, each at a point u from 0 to 1, and each stop a "look": the
+// sky, the sun, the fill light and the haze at one hour. A look never holds the colour of a
+// thing: things keep their own paint and only the light changes. A journey's `daylight` says
+// where along the theme's stops a page stands, and the page's tone follows the look's `ui`.
+//
+// daybreak() is a helper that writes such a run from seven colours. Its four stops (night at 0,
+// first light at 0.38, dawn at 0.66, day at 1) and the numbers in them are this helper's
+// starting curve, not what the stops mean: a theme may pass its colours through it, replace it
+// with stops of its own, or write its looks by hand (as `void` does, below).
 //   night, dusk   the top of the night sky, and its horizon
 //   glow          first light on the horizon
 //   sky, haze     the top of the day sky, and its horizon
-//   ink           the model's edges by day (by night they are drawn light)
+//   ink           accepted and not used: no look carries an edge colour any more
 //   shade         what colours the shadows by day
 export function daybreak({ night, dusk, glow, sky, haze, ink, shade }) {
   const white = "#ffffff"
   return [
     [0, {
       skyTop: night, skyHorizon: dusk, glow: mix(dusk, glow, 0.25), sun: mix(white, dusk, 0.1), sunSize: 0.0011, stars: 1,
-      key: mix(dusk, white, 0.25), bounce: mix(night, dusk, 0.3), fog: mix(night, dusk, 0.55), cloudLight: mix(dusk, white, 0.45), cloudShadow: mix(night, dusk, 0.5), ink: mix(white, dusk, 0.2),
+      key: mix(dusk, white, 0.25), bounce: mix(night, dusk, 0.3), fog: mix(night, dusk, 0.55),
       light: 1.5, ambient: 1, glowLife: 1, ui: 0, sunY: 0.5,
     }],
     [0.38, {
       skyTop: mix(night, dusk, 0.5), skyHorizon: mix(dusk, sky, 0.45), glow, sun: mix(white, glow, 0.25), sunSize: 0.0016, stars: 0.45,
-      key: mix(dusk, white, 0.5), bounce: mix(night, dusk, 0.7), fog: mix(dusk, sky, 0.25), cloudLight: mix(dusk, white, 0.65), cloudShadow: mix(night, dusk, 0.8), ink: mix(white, dusk, 0.1),
+      key: mix(dusk, white, 0.5), bounce: mix(night, dusk, 0.7), fog: mix(dusk, sky, 0.25),
       light: 1, ambient: 0.9, glowLife: 0.7, ui: 0, sunY: 0.04,
     }],
     [0.66, {
       skyTop: mix(sky, dusk, 0.2), skyHorizon: mix(haze, glow, 0.25), glow: mix(glow, white, 0.4), sun: mix(white, glow, 0.1), sunSize: 0.0026, stars: 0,
-      key: mix(white, glow, 0.08), bounce: mix(sky, shade, 0.5), fog: mix(haze, sky, 0.15), cloudLight: white, cloudShadow: mix(sky, shade, 0.4), ink,
+      key: mix(white, glow, 0.08), bounce: mix(sky, shade, 0.5), fog: mix(haze, sky, 0.15),
       light: 2.1, ambient: 0.56, glowLife: 0.25, ui: 1, sunY: 0.15,
     }],
     [1, {
       skyTop: sky, skyHorizon: haze, glow: mix(haze, white, 0.5), sun: white, sunSize: 0.0018, stars: 0,
-      key: white, bounce: mix(sky, shade, 0.35), fog: haze, cloudLight: white, cloudShadow: mix(sky, shade, 0.3), ink,
+      key: white, bounce: mix(sky, shade, 0.35), fog: haze,
       light: 1.7, ambient: 0.56, glowLife: 0.12, ui: 1, sunY: 0.3,
     }],
   ]
@@ -68,12 +72,15 @@ const SYSTEM = { display: 'system-ui, "Segoe UI", "Helvetica Neue", sans-serif',
 
 // A theme:
 //   style    how things in the world are shaded: "matte", "faceted" or "toon" (world/style.js)
-//   accent   the signal colour: buttons, links, the marks of the notes. It must be a light,
-//            bright colour, because dark ink is set on it (a test checks).
-//   main, deep, soft, tint, glass, card, city, ground
-//            paints a world may build with where it wants the brand's own colours on things.
-//            A world of real places (a valley, a temple, a cafe) mostly has colours of its
-//            own (world.js), and takes only a few of these.
+//   accent   the signal colour, for links and the primary button. The button's text is ink or
+//            paper, whichever reads better on it (onAccent, below; a test holds it to 4.5:1).
+//   main, deep, soft, tint
+//            the brand's own colours, strong to pale: the page's quieter marks (the notes'
+//            pen is main by day, soft by night), and paints for a world.
+//   card, city, glass, ground
+//            paints a world may build with: the surfaces of built things, structures seen
+//            together or far off, glazing, and the ground. A world of real places (a valley,
+//            a temple, a cafe) mostly has colours of its own (world.js), and takes only a few.
 //   ink, paper   the page's dark and light: copy, panels, the header
 //   night    the page's background before the scene is up, and where WebGL is not to be had
 //   light    the journey's light (daybreak, above, or stops written by hand)
@@ -85,7 +92,7 @@ export const THEMES = {
     why: "Neutral graphite with one amber signal. Takes no side: a placeholder until the brief has a palette.",
     style: "matte",
     accent: "#ffc14a", main: "#5b7083", deep: "#34434f", soft: "#c8d3dc", tint: "#f3e3c0", glass: "#6f8ea6",
-    card: "#f7f6f1", city: "#dedfda", ground: "#e6e6df", ink: "#15191d", paper: "#f1f0ea", night: "#0b0f13",
+    card: "#e6ecf2", city: "#c3ccd5", ground: "#e6e6df", ink: "#15191d", paper: "#dce4ed", night: "#0b0f13",
     light: daybreak({ night: "#070a0d", dusk: "#22303c", glow: "#ffcf87", sky: "#b9cadb", haze: "#eceff0", ink: "#1b2126", shade: "#7f8fa3" }),
     fonts: { ...SYSTEM, note: SYSTEM.display },
   },
@@ -144,10 +151,76 @@ export const THEMES = {
     card: "#f2f3f5", city: "#c9cdd4", ground: "#1a1d24", ink: "#0b0f16", paper: "#eef2f6", night: "#000000",
     light: [[0, {
       skyTop: "#000000", skyHorizon: "#03050b", glow: "#0d1626", sun: "#ffffff", sunSize: 0.0012, stars: 1,
-      key: "#ffffff", bounce: "#06080e", fog: "#000000", cloudLight: "#ffffff", cloudShadow: "#05070c", ink: "#dfe6f0",
+      key: "#ffffff", bounce: "#06080e", fog: "#000000",
       light: 2.4, ambient: 0.22, glowLife: 0.85, ui: 0, sunY: 0.32,
     }]],
     fonts: { ...SYSTEM, note: SYSTEM.display },
+  },
+  // One look, written by hand: a network has no hour. Green-black haze that things fade into
+  // with distance, a pale key light that only shapes the hulls, and the world's own lamps doing
+  // the rest; no sun shows at all (sunSize: 0). The signal is the colour of the message.
+  ember: {
+    label: "Ember",
+    why: "Green-black haze with amber lamps and one coral signal, lit from within. Things that move between parties: data, infrastructure, AI, developer tools.",
+    style: "matte",
+    accent: "#ff9670", main: "#5e7a70", deep: "#2c3d37", soft: "#d3ddd7", tint: "#ffc47a", glass: "#ffb04a",
+    card: "#f3eee5", city: "#c9c4b9", ground: "#141b19", ink: "#0c1110", paper: "#efeae0", night: "#070b0a",
+    light: [[0, {
+      skyTop: "#020504", skyHorizon: "#12221d", glow: "#18201a", sun: "#0a1310", sunSize: 0, stars: 0,
+      key: "#e4ece4", bounce: "#0a1311", fog: "#11201b",
+      light: 2.0, ambient: 0.6, glowLife: 0.9, ui: 0, sunY: 0.42,
+    }]],
+    fonts: { ...SYSTEM, note: SYSTEM.mono },
+  },
+  // One look, written by hand: under water there is no hour and no sky. The light comes from high
+  // overhead and is scattered all round, so the fill is strong and the shadows fall straight down;
+  // the water closes in blue, and above the eye it brightens toward the surface.
+  fathom: {
+    label: "Fathom",
+    why: "Deep sea blues with a coral signal, under light that comes down from the surface. Calm and deep: ocean causes, diving, marine research.",
+    style: "matte",
+    accent: "#ff9e80", main: "#2c6c86", deep: "#163f52", soft: "#c4dde2", tint: "#ffd3b0", glass: "#6fb0c0",
+    card: "#f3f6f4", city: "#d5dedd", ground: "#d8ccaa", ink: "#08161d", paper: "#eef3f2", night: "#04121a",
+    light: [[0, {
+      skyTop: "#4a9cb5", skyHorizon: "#135a76", glow: "#000000", sun: "#d8f2f2", sunSize: 0.012, stars: 0,
+      key: "#e4eef0", bounce: "#24585f", fog: "#135a76",
+      light: 1.1, ambient: 1, glowLife: 0.85, ui: 0, sunY: 1.4,
+    }]],
+    fonts: { ...SYSTEM, note: SYSTEM.display },
+  },
+  // Daylight through a roof, and a hall whose own lamps burn all day: by day a thing's own light
+  // keeps more than half its strength (glowLife), where daybreak() alone would fade it to a tenth.
+  shift: {
+    label: "Shift",
+    why: "Concrete and painted steel with a signal-orange accent, in high daylight through the roof, the hall's own lamps burning all day. Made and moved: manufacturing, logistics, hardware, software for operations.",
+    style: "matte",
+    accent: "#ff8f45", main: "#4d6070", deep: "#2b3843", soft: "#cdd5da", tint: "#ffd7ae", glass: "#9db4c2",
+    card: "#f5f5f2", city: "#d8dad6", ground: "#c9c8c2", ink: "#121619", paper: "#eef0ee", night: "#0c1013",
+    light: daybreak({ night: "#090d11", dusk: "#26313b", glow: "#ffc08a", sky: "#b4c3cf", haze: "#ebe4d7", ink: "#1a1f23", shade: "#8a8f96" }).map(([u, look]) => [u, { ...look, glowLife: Math.max(look.glowLife, 0.55) }]),
+    fonts: { ...SYSTEM, note: SYSTEM.mono },
+  },
+  // Two looks written by hand: the blue hour, and the night it turns into. Either way the sun is
+  // the lamp's light (warm, high, from the lamp's side of the desk), the sky shows only in the
+  // window, and what fills the shadows is the evening's blue.
+  walnut: {
+    label: "Walnut",
+    why: "Walnut, paper and brass under a warm lamp, with a blue evening in the window. Close and personal: a writer, a designer, a consultant, a personal site.",
+    style: "matte",
+    accent: "#f2c46f", main: "#6e4a32", deep: "#3d2a1e", soft: "#e6d8c3", tint: "#f6e3bd", glass: "#7f9bbd",
+    card: "#f7f1e6", city: "#d9cfbf", ground: "#4a3527", ink: "#161921", paper: "#f5eee2", night: "#0b111c",
+    light: [
+      [0, {
+        skyTop: "#060b16", skyHorizon: "#17243b", glow: "#2b2a2a", sun: "#0a1120", sunSize: 0.00002, stars: 0.7,
+        key: "#ffc684", bounce: "#3a2416", fog: "#0c1422",
+        light: 0.95, ambient: 0.32, glowLife: 1, ui: 0, sunY: 1.35,
+      }],
+      [1, {
+        skyTop: "#1a2f55", skyHorizon: "#7b93b5", glow: "#c98d62", sun: "#2b4572", sunSize: 0.00002, stars: 0.1,
+        key: "#ffca8c", bounce: "#3c2818", fog: "#1f2d45",
+        light: 0.95, ambient: 0.5, glowLife: 0.9, ui: 0, sunY: 1.35,
+      }],
+    ],
+    fonts: { display: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif', mono: SYSTEM.mono, note: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif' },
   },
 }
 
@@ -172,6 +245,9 @@ export const THEME = THEMES[THEME_ID]
 // The theme's paints, for a world that builds with the brand's own colours: import { PAINT }.
 export const PAINT = (({ card, city, accent, ink, main, deep, soft, tint, glass, ground }) => ({ card, city, accent, ink, main, deep, soft, tint, glass, ground }))(THEME)
 
+// The text set on the accent (the primary button): ink or paper, whichever reads better on it.
+export const onAccent = ({ accent, ink, paper }) => (contrast(ink, accent) >= contrast(paper, accent) ? ink : paper)
+
 // A theme as CSS variables, for the page: the stylesheets hold no colour of their own.
 const triplet = (hex) => channels(hex).join(" ")
 // A colour taken toward another until it reads against a ground.
@@ -189,6 +265,7 @@ export function themeCss(theme) {
   const set = {
     "--j-accent": accent,
     "--j-accent-rgb": triplet(accent),
+    "--j-on-accent": onAccent(theme),
     "--j-accent-deep": readable(mix(accent, ink, 0.45), ink, paper),
     "--j-main": main,
     "--j-main-rgb": triplet(main),

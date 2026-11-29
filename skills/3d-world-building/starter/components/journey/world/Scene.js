@@ -41,6 +41,11 @@ const SETTING = {
   // shadows are worked out over the room's depth and not a landscape's
   bias: [-0.0004, 0.5], // shadow bias and normal bias: both far smaller indoors (-0.0003, 0.02)
   near: 0.3, // the nearest the camera sees, in metres; 0.05 where it passes close to things
+  floor: 0, // the height of the ground the shadows are worked out round (a sea bed below 0, say)
+  sunY: null, // the sun's height, where it belongs to the world and not the palette (a desk lamp
+  // overhead): every palette tried then keeps it. Otherwise the theme's light says it.
+  evenFog: false, // true: the air is as thick high up as low down (under water, inside a hall);
+  // otherwise it thins with height, so open country reads from the air
   ...world.SETTING,
 }
 
@@ -151,14 +156,14 @@ export default function Scene({ lite }) {
     // Light: the sun behind the visitor's left shoulder, so the faces they see are the lit ones
     // and the shadows run away ahead of them. The sky fills those shadows. A page that travels
     // the other way takes the sun round with it (`sunSpin`, radians about the vertical).
-    sunDir.current.set(-0.5, from.sunY * 1.6 + 0.03, 0.62).normalize()
+    sunDir.current.set(-0.5, (SETTING.sunY ?? from.sunY) * 1.6 + 0.03, 0.62).normalize()
     if (journey.sunSpin) sunDir.current.applyAxisAngle(UP, journey.sunSpin(t))
     // The shadows are worked out round the patch of ground the camera is looking at.
-    const reach0 = Math.min(1, camera.position.y / Math.max(camera.position.y - aim.current[1], 1))
+    const reach0 = THREE.MathUtils.clamp((camera.position.y - SETTING.floor) / Math.max(camera.position.y - aim.current[1], 1), 0, 1)
     const focusX = camera.position.x + (aim.current[0] - camera.position.x) * reach0
     const focusZ = camera.position.z + (aim.current[2] - camera.position.z) * reach0
-    sun.current.position.set(focusX + sunDir.current.x * SETTING.sunAt, sunDir.current.y * SETTING.sunAt, focusZ + sunDir.current.z * SETTING.sunAt)
-    sunTarget.current.position.set(focusX, 0, focusZ)
+    sun.current.position.set(focusX + sunDir.current.x * SETTING.sunAt, SETTING.floor + sunDir.current.y * SETTING.sunAt, focusZ + sunDir.current.z * SETTING.sunAt)
+    sunTarget.current.position.set(focusX, SETTING.floor, focusZ)
     sunTarget.current.updateMatrixWorld()
     sun.current.color.copy(from.key)
     sun.current.intensity = from.light * 2.7 * SETTING.sun
@@ -192,7 +197,7 @@ export default function Scene({ lite }) {
     sky.current.intensity = from.ambient * 1.6 * SETTING.ambient
 
     // Air: thin from altitude so the whole place reads, thicker near the ground.
-    fogDensity.current = THREE.MathUtils.lerp(0.0016, 0.00042, THREE.MathUtils.smoothstep(camera.position.y, 20, 420)) * SETTING.fog
+    fogDensity.current = (SETTING.evenFog ? 0.0016 : THREE.MathUtils.lerp(0.0016, 0.00042, THREE.MathUtils.smoothstep(camera.position.y - SETTING.floor, 20, 420))) * SETTING.fog
     fog.current.color.copy(from.fog)
     fog.current.density = fogDensity.current
 
@@ -254,7 +259,10 @@ export default function Scene({ lite }) {
       let top = (-point.y * 0.5 + 0.5) * height
       if (side !== "below") top = Math.max(top, ride.clear[0] + size[1] + 10)
       element.style.transform = `translate3d(${placed.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
-      element.style.opacity = (fade * clear * (1 - (label.stay ? 0 : ride.held)) * (1 - smooth(0.7, 1.1, above))).toFixed(2)
+      // A note slides whole, its ring and leader with its words: slid far on a phone it would point
+      // at nothing, so there it fades out instead of standing beside the wrong thing.
+      const astray = portrait ? 1 - smooth(24, 64, Math.abs(placed - left)) : 1
+      element.style.opacity = (fade * clear * astray * (1 - smooth(0.7, 1.1, above))).toFixed(2)
       if (element.dataset.side !== side) element.dataset.side = side
       if (written !== before) {
         pens.current.set(label.id, written)

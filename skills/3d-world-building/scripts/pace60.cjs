@@ -1,6 +1,6 @@
 // Sixty pictures a second on the move: are they evenly spaced, how soon does the first one come
 // after the page starts to scroll, and what does the scene rest at before and after.
-//   node pace60.cjs [--base http://localhost:3007] [--luid <adapter luid>] [--size 2560x1440] [--dpr 1.5]
+//   node pace60.cjs [--base http://localhost:3000] [--luid <adapter luid>] [--size 2560x1440] [--dpr 1.5]
 const { chromium } = require("./site.cjs")
 const args = {}
 for (let index = 2; index < process.argv.length; index++) {
@@ -9,7 +9,7 @@ for (let index = 2; index < process.argv.length; index++) {
   const next = process.argv[index + 1]
   args[word.slice(2)] = next && !next.startsWith("--") ? process.argv[++index] : true
 }
-const base = args.base || "http://localhost:3007"
+const base = args.base || "http://localhost:3000"
 const [width, height] = (args.size || "1920x1080").split("x").map(Number)
 ;(async () => {
   const flags = ["--ignore-gpu-blocklist", "--enable-gpu", ...require("./site.cjs").angle, "--hide-scrollbars"]

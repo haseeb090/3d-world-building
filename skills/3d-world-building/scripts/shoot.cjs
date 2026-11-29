@@ -1,9 +1,9 @@
 // Capture a ride page at chosen points on its journey, in a browser of this process's own, and
 // tile the frames into contact sheets. Several of these can run at once.
 //
-//   node <skill>/scripts/shoot.cjs --route expertise --tag exp --out <dir> \
-//     --points "intro:0,intro:0.6,cap-ai:0.3,cap-ai:0.8" [--size 1440x900] [--wait 2300]
-//     [--settle 8000] [--port 3005 | --base https://example.com] [--script file.cjs] [--full] [--reduced]
+//   node <skill>/scripts/shoot.cjs --route about --tag about --out <dir> \
+//     --points "intro:0,intro:0.6,more:0.3,more:0.8" [--size 1440x900] [--wait 2300]
+//     [--settle 8000] [--port 3000 | --base https://example.com] [--script file.cjs] [--full] [--reduced]
 //
 // --points  beat:fraction pairs. The page is scrolled so that point of the beat is at the middle
 //           of the window (the top of the page for the very first screen), then given --wait ms.
@@ -11,6 +11,8 @@
 // --script  a module exporting async (page, { shot, scrollTo, out, tag }) => {} run after the
 //           points, for clicks, hovers and anything else. shot(name) saves <tag>-<name>.jpg.
 // --full    also save each frame as a full-size PNG-quality JPEG (q92) next to the sheet frames.
+// --clean   hide the tools that are not the site: the palette picker and the dev server's badge
+//           (for pictures to show; a production server, `next start`, has no badge at all).
 // Prints JSON: { frames, sheets, errors } where errors are page errors and console errors.
 const fs = require("fs")
 const path = require("path")
@@ -25,14 +27,14 @@ for (let index = 2; index < process.argv.length; index++) {
   args[word.slice(2)] = next && !next.startsWith("--") ? process.argv[++index] : true
 }
 // Git Bash rewrites an argument that starts with a slash into a Windows path: undo that, and take
-// the route without its leading slash too ("work/one").
+// the route without its leading slash too ("about").
 const route = "/" + String(!args.route || args.route === true || args.route === "home" ? "" : args.route).replace(/\\/g, "/").replace(/^\/+/, "")
 const tag = args.tag || "shot"
 const out = path.resolve(args.out || require("./site.cjs").out("shots"))
 const [width, height] = (args.size || "1440x900").split("x").map(Number)
 const wait = Number(args.wait || 2300)
 const settle = Number(args.settle || 8000)
-const origin = typeof args.base === "string" ? args.base.replace(/\/$/, "") : `http://localhost:${args.port || 3005}`
+const origin = typeof args.base === "string" ? args.base.replace(/\/$/, "") : `http://localhost:${args.port || 3000}`
 
 async function main() {
   fs.mkdirSync(out, { recursive: true })
@@ -53,6 +55,7 @@ async function main() {
   page.on("console", (message) => { if (message.type() === "error") errors.push("CONSOLE " + message.text().slice(0, 300)) })
   const response = await page.goto(origin + route, { waitUntil: "load", timeout: 180000 })
   if (!response || response.status() >= 400) errors.push("STATUS " + (response && response.status()))
+  if (args.clean) await page.addStyleTag({ content: ".theme-picker, nextjs-portal { display: none !important; }" })
   await page.waitForTimeout(settle)
   await page.mouse.move(width / 2, height - 30)
 

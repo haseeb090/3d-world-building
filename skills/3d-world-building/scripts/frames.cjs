@@ -1,6 +1,6 @@
 // The scene's picture at every beat of every page, with the scene's clock pinned so that two runs
 // of the same code give the same pixels. Needs the temporary window.__freeze hook.
-//   node frames.cjs --base http://localhost:3006 --out dir [--routes all|home,...] [--frac 0.5] [--size 1600x900]
+//   node frames.cjs --base http://localhost:3000 --out dir [--routes all|home,...] [--frac 0.5] [--size 1600x900]
 const fs = require("fs")
 const path = require("path")
 const { chromium } = require("./site.cjs")
@@ -13,7 +13,7 @@ for (let index = 2; index < process.argv.length; index++) {
 }
 const ALL = require("./site.cjs").routes("home")
 const routes = !args.routes || args.routes === "all" ? ALL : String(args.routes).split(",")
-const base = args.base || "http://localhost:3006"
+const base = args.base || "http://localhost:3000"
 const [width, height] = (args.size || "1600x900").split("x").map(Number)
 const fracs = String(args.frac || "0.5").split(",").map(Number)
 const out = path.resolve(args.out || "frames")
@@ -27,7 +27,7 @@ const out = path.resolve(args.out || "frames")
     const timer = setInterval(() => {
       if (!window.__three || !window.__pace) return
       window.__three.set({ setDpr() {} })
-      // Nor may a busy machine be given the lighter clouds while its picture is taken.
+      // Nor may a busy machine be given the lighter picture while its picture is taken.
       Object.defineProperty(window.__pace, "light", { get: () => false, set() {} })
       clearInterval(timer)
     }, 4)

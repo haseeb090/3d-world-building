@@ -1,6 +1,6 @@
 // What the main thread does while a page loads, from the browser's own timeline: time by kind of
 // work (scripts run, compiled, layout, paint, garbage) and the long tasks with what was in them.
-//   node timeline.cjs [--base http://localhost:3007] [--route home] [--cpu 6] [--mobile] [--luid <adapter luid>]
+//   node timeline.cjs [--base http://localhost:3000] [--route home] [--cpu 6] [--mobile] [--luid <adapter luid>]
 const { chromium } = require("./site.cjs")
 const args = {}
 for (let index = 2; index < process.argv.length; index++) {
@@ -9,7 +9,7 @@ for (let index = 2; index < process.argv.length; index++) {
   const next = process.argv[index + 1]
   args[word.slice(2)] = next && !next.startsWith("--") ? process.argv[++index] : true
 }
-const base = args.base || "http://localhost:3007"
+const base = args.base || "http://localhost:3000"
 const route = !args.route || args.route === "home" ? "" : args.route
 ;(async () => {
   const flags = ["--ignore-gpu-blocklist", "--enable-gpu", ...require("./site.cjs").angle, "--hide-scrollbars"]

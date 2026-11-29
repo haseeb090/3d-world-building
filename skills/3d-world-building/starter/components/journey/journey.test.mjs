@@ -7,7 +7,7 @@ import test from "node:test"
 
 import { pacePath, samplePath } from "./path.js"
 import { atPace, drawDue, drawEvery, drawGap, fitMachine, framePeriod, getRide, holdsStill, newFrames, paceOf, setFlags, setTarget } from "./store.js"
-import { THEMES, contrast, themeCss } from "./theme.js"
+import { THEMES, contrast, onAccent, themeCss } from "./theme.js"
 import * as world from "./world/world.js"
 
 const journeys = []
@@ -63,16 +63,46 @@ test("the camera holds its bearing through every stop", () => {
     return Math.atan2(look[0] - position[0], -(look[2] - position[2]))
   }
   for (const journey of journeys) {
-    journey.camera.forEach((key, index) => {
-      const next = journey.camera[index + 1]
-      if (!next) return
-      const same = (a, b) => Math.abs(a - b) < 1e-6
-      const held = [0, 1, 2].every((axis) => same(key.look[axis] - key.pos[axis], next.look[axis] - next.pos[axis]))
-      if (!held || Math.hypot(next.pos[0] - key.pos[0], next.pos[2] - key.pos[2]) > 20) return
-      const from = bearingAt(journey.camera, key.t)
-      for (let step = 1; step <= 4; step++) assert.ok(Math.abs(bearingAt(journey.camera, key.t + ((next.t - key.t) * step) / 4) - from) < 0.002, `${journey.id}: the view does not turn between keys ${index} and ${index + 1}`)
-    })
-    assert.ok(pacePath(journey.camera).rate(0.5) >= 0, `${journey.id}: the rail can be paced`)
+    // The phone's own rail, where a page has one, is held to the same.
+    for (const rail of [journey.camera, journey.cameraPortrait].filter(Boolean)) {
+      rail.forEach((key, index) => {
+        const next = rail[index + 1]
+        if (!next) return
+        const same = (a, b) => Math.abs(a - b) < 1e-6
+        const held = [0, 1, 2].every((axis) => same(key.look[axis] - key.pos[axis], next.look[axis] - next.pos[axis]))
+        if (!held || Math.hypot(next.pos[0] - key.pos[0], next.pos[2] - key.pos[2]) > 20) return
+        const from = bearingAt(rail, key.t)
+        for (let step = 1; step <= 4; step++) assert.ok(Math.abs(bearingAt(rail, key.t + ((next.t - key.t) * step) / 4) - from) < 0.002, `${journey.id}: the view does not turn between keys ${index} and ${index + 1}`)
+      })
+      assert.ok(pacePath(rail).rate(0.5) >= 0, `${journey.id}: the rail can be paced`)
+    }
+  }
+})
+
+test("the camera keeps clear of what is built", () => {
+  // Anything built nearer the camera than its near plane is cut open on screen. The ground is
+  // held above; this holds the rest, on every rail, for worlds with no ground as much as any.
+  // (It tests the corners of what is built, so a broad face passing close is not caught.)
+  if (!world.BUILT) return
+  const points = world.BUILT.attributes.position.array
+  const position = [0, 0, 0]
+  const look = [0, 0, 0]
+  for (const journey of journeys) {
+    for (const rail of [journey.camera, journey.cameraPortrait].filter(Boolean)) {
+      const end = rail[rail.length - 1].t
+      for (let step = 0; step <= 160; step++) {
+        const t = rail[0].t + ((end - rail[0].t) * step) / 160
+        samplePath(rail, t, position, look)
+        // As the scene sets it: nearer the higher the camera, never under the world's own.
+        const near = Math.min(Math.max(position[1] * 0.04, world.SETTING?.near ?? 0.3), 24)
+        let nearest = Infinity
+        for (let at = 0; at < points.length; at += 3) {
+          const d = (points[at] - position[0]) ** 2 + (points[at + 1] - position[1]) ** 2 + (points[at + 2] - position[2]) ** 2
+          if (d < nearest) nearest = d
+        }
+        assert.ok(Math.sqrt(nearest) > near, `${journey.id}: the camera at ${t.toFixed(2)} comes within its near plane (${near.toFixed(2)} m) of something built`)
+      }
+    }
   }
 })
 
@@ -97,6 +127,7 @@ test("what moves in the air and the water is well formed", () => {
     if (set.count !== undefined) assert.ok(set.count > 0 && set.count <= 5000, `air ${index}: a count the GPU will not notice`)
     if (set.box) assert.ok(set.box.length === 3 && set.box.every((side) => side > 0), `air ${index}: a box with three sides`)
     if (set.band) assert.ok(set.band[1] > set.band[0], `air ${index}: a band from low to high`)
+    if (set.at) assert.ok(set.at.length === 3 && set.at.every(Number.isFinite), `air ${index}: held at a real place`)
   }
   for (const [index, sheet] of (world.WATER || []).entries()) {
     assert.ok(sheet.at.length === 3 && sheet.size.length === 2, `water ${index}: a place and a size`)
@@ -106,7 +137,7 @@ test("what moves in the air and the water is well formed", () => {
 
 test("every theme can be read", () => {
   for (const [id, theme] of Object.entries(THEMES)) {
-    assert.ok(contrast(theme.ink, theme.accent) >= 4.5, `${id}: dark ink reads on the accent (buttons, bands)`)
+    assert.ok(contrast(onAccent(theme), theme.accent) >= 4.5, `${id}: the primary button's text reads on the accent`)
     assert.ok(contrast(theme.ink, theme.paper) >= 7, `${id}: copy reads on a light panel`)
     assert.ok(contrast(theme.paper, theme.night) >= 7, `${id}: copy reads on the page's own background`)
     assert.ok(contrast(theme.accent, theme.night) >= 4.5, `${id}: the accent reads on the dark`)
@@ -160,7 +191,7 @@ test("the display's pace is the least gap seen, and a slow machine is given less
 test("a display held to thirty a second is not taken for a slow machine", () => {
   const watch = { dpr: 1.5, top: 1.5, light: false, calm: 0, hold: 4, tried: false }
   for (let second = 0; second < 6; second++) fitMachine(watch, 1 / 30, 1 / 30, second % 2 === 0)
-  assert.ok(!watch.light, "the clouds kept")
+  assert.ok(!watch.light, "the full picture kept")
   assert.equal(watch.dpr, 1.5, "and the canvas")
   // Slower than its own pace is slow, at thirty as at sixty.
   fitMachine(watch, 1 / 18, 1 / 30, false)

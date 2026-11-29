@@ -1,7 +1,7 @@
 // Record the computed style of every element on a set of pages, so two states of the stylesheets
 // can be proved to draw the same thing.
 //
-//   node <skill>/scripts/styles.cjs <out.json> [--port 3005]
+//   node <skill>/scripts/styles.cjs <out.json> [--port 3000]
 //   node <skill>/scripts/styles.cjs --compare <a.json> <b.json> [<noise.json>]
 //
 // A third file given to --compare is a second recording of the first state: whatever differs
@@ -24,7 +24,7 @@ async function record(out, port) {
   const states = {}
   const read = () => {
     const rows = []
-    const skip = "canvas, script, style, nextjs-portal, .journey-notes, .journey-notes *, .journey-loader, .journey-loader *, .signal-cursor, .signal-cursor *"
+    const skip = "canvas, script, style, nextjs-portal, .journey-notes, .journey-notes *, .journey-loader, .journey-loader *"
     for (const element of document.querySelectorAll("body, body *")) {
       if (element.matches(skip) || element.closest("nextjs-portal")) continue
       const id = `${element.tagName.toLowerCase()}.${String(element.className.baseVal ?? element.className).trim().replace(/\s+/g, ".")}`
@@ -105,7 +105,7 @@ function compare(fileA, fileB, fileNoise) {
 
 const args = process.argv.slice(2)
 if (args[0] === "--compare") compare(args[1], args[2], args[3])
-else record(path.resolve(args[0]), args.includes("--port") ? args[args.indexOf("--port") + 1] : 3005).catch((error) => {
+else record(path.resolve(args[0]), args.includes("--port") ? args[args.indexOf("--port") + 1] : 3000).catch((error) => {
   console.error(error)
   process.exit(1)
 })

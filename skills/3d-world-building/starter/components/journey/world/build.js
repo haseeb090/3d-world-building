@@ -10,6 +10,10 @@
 //     paint: (x, y, z) => "#rrggbb" to colour it point by point (stripes, a planet, a gradient),
 //     glow: 0 to 1 for light of its own (a lit window, a lantern, a sign): strongest at night }
 //
+// Which way a face looks decides which side is seen. A lathe profile listed from bottom to top
+// faces outward. Any three.js geometry handed to `add` faces the way its own winding says: a
+// surface made from (u, v) can come out inside-out, so look at it before building on it.
+//
 // Uses three.js only for geometry, so a world file can be loaded in Node by the tests.
 import * as THREE from "three"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
@@ -136,13 +140,14 @@ export function createBuilder() {
 
     // A wall from one [x, z] to another, with holes left for doors and windows:
     //   openings: [{ at: metres from the start, width, sill: 0 for a door, head }]
+    // `paint(x, y, z)` sees the wall's own measure: x along it from the start, y up from its base.
     wall(from, to, height, options = {}) {
       const { thick = 0.2, openings = [] } = options
       const length = Math.hypot(to[0] - from[0], to[1] - from[1])
       const turn = -Math.atan2(to[1] - from[1], to[0] - from[0])
       api.group({ at: [from[0], options.base || 0, from[1]], turn }, () => {
         const piece = (start, end, bottom, top) => {
-          if (end - start > 0.001 && top - bottom > 0.001) add(new THREE.BoxGeometry(end - start, top - bottom, thick).translate((start + end) / 2, (bottom + top) / 2, 0), { color: options.color, flat: options.flat })
+          if (end - start > 0.001 && top - bottom > 0.001) add(new THREE.BoxGeometry(end - start, top - bottom, thick).translate((start + end) / 2, (bottom + top) / 2, 0), { color: options.color, flat: options.flat, glow: options.glow, paint: options.paint })
         }
         let along = 0
         for (const { at, width, sill = 0, head = height } of [...openings].sort((a, b) => a.at - b.at)) {

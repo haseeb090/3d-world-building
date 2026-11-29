@@ -22,5 +22,21 @@
   "orbit": {
     "theme": "void",
     "is": "no ground at all: a station in orbit over a planet painted point by point, one hard sun"
+  },
+  "network": {
+    "theme": "ember",
+    "is": "no ground at all: a network in deep haze, hubs built in code, devices set down by the hundred, one message's route built as the page scrolls"
+  },
+  "reef": {
+    "theme": "fathom",
+    "is": "under the sea: a reef by a drop-off, coral and kelp by the hundred, a wreck on the sand, a diving bell lit from within, no sky"
+  },
+  "factory": {
+    "theme": "shift",
+    "is": "a place of work: a steel shed with skylights, a line of presses, robots and conveyors, parts by the hundred, a loading dock open to the yard"
+  },
+  "desk": {
+    "theme": "walnut",
+    "is": "a small world: a desk at ten times life under a lamp, a notebook, books, a laptop, the evening in the window"
   }
 }

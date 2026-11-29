@@ -4,7 +4,7 @@
 //   node wake.cjs [base] [which: lost,frozen,held]
 const { chromium } = require("./site.cjs")
 const { sharp } = require("./site.cjs")
-const base = process.argv[2] || "http://localhost:3007"
+const base = process.argv[2] || "http://localhost:3000"
 const which = (process.argv[3] || "lost,frozen,held").split(",")
 ;(async () => {
   for (const test of which) {

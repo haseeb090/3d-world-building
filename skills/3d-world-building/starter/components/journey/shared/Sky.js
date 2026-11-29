@@ -42,7 +42,8 @@ const FRAGMENT = /* glsl */ `
     float band = exp(-abs(height - uSunDir.y * 0.35) * 7.0);
     color += uGlow * band * (0.18 + 0.62 * pow(toSun, 2.5));
     color += uGlow * pow(toSun, 24.0) * 0.5;
-    color = mix(color, uSun, smoothstep(1.0 - uSunSize, 1.0 - uSunSize * 0.55, toSun));
+    // A sunSize of 0 is no disc at all (smoothstep is undefined when its two edges meet).
+    if (uSunSize > 0.0) color = mix(color, uSun, smoothstep(1.0 - uSunSize, 1.0 - uSunSize * 0.55, toSun));
     // Stars: round points of differing size and brightness, each with its own slow shimmer,
     // gone by daylight.
     vec3 grid = dir * 150.0;

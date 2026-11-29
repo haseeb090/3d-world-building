@@ -7,21 +7,20 @@ import { getReady, watchJourney, watchReady } from "./store"
 import "./loader.css"
 
 const FLOOR = 650 // ms: once up, it stays this long, so a quick page never blinks
-const DAWN = 240 // ms of first light before the cloud parts
-const CLEAR = 720 // ms the parting takes (loader.css)
+const HOLD = 240 // ms it holds once the scene is ready, before it lifts
+const CLEAR = 720 // ms the lifting takes (loader.css)
 // It can never stay up: if the scene never says it is ready, it clears anyway.
 const GIVE_UP_FIRST = 7000 // from hydration
 const GIVE_UP_ROUTE = 10000 // a page that never arrives
 const GIVE_UP_SCENE = 3000 // the page has arrived; the scene has not come back up
 
-// The cloud the journey comes down through, at night, warming to first light as the scene gets
-// ready, then parting. It is in the server markup, so it is there from the first paint; a click to
-// another page of the ride closes it in again until that page's journey has the scene. Decorative
-// status only: it never locks the document, focus, pointer or navigation.
-// Phases: night (shown), rise (warming while it waits), dawn (ready), clear (parting), off.
+// A plain cover over the page while the scene loads, lifted once the scene has a picture. It is in
+// the server markup, so it is there from the first paint; a click to another journey page puts it
+// back until that page's journey has the scene. Decorative status only: it never locks the
+// document, focus, pointer or navigation. How it looks is the site's (loader.css).
+// Phases: cover (shown), wait (shown, waiting on the scene), ready, clear (lifting), off.
 export default function Loader({ root }) {
-  const [phase, setPhase] = useState("night")
-  const [run, setRun] = useState(0)
+  const [phase, setPhase] = useState("cover")
 
   useEffect(() => {
     const shell = root.current
@@ -32,7 +31,7 @@ export default function Loader({ root }) {
       timers.forEach((id) => window.clearTimeout(id))
       timers.clear()
     }
-    let current = "night"
+    let current = "cover"
     const go = (next) => {
       current = next
       setPhase(next)
@@ -46,26 +45,26 @@ export default function Loader({ root }) {
       if (!waiting) return
       waiting = null
       cancel()
-      // A tab in the background draws no frames, but its timers run: the warming below may still
-      // be waiting for its frame when the loader clears. It must not arrive afterwards and bring
-      // the cloud back up with nothing left to clear it.
+      // A tab in the background draws no frames, but its timers run: the wait below may still be
+      // waiting for its frame when the loader clears. It must not arrive afterwards and bring the
+      // cover back up with nothing left to clear it.
       cancelAnimationFrame(frame)
       later(() => {
-        go("dawn")
+        go("ready")
         later(() => {
           go("clear")
           delete shell.dataset.leaving
-        }, DAWN)
-        later(() => go("off"), DAWN + CLEAR)
+        }, HOLD)
+        later(() => go("off"), HOLD + CLEAR)
       }, Math.max(0, shownAt + FLOOR - performance.now()))
     }
 
-    const rise = () => {
+    const wait = () => {
       cancelAnimationFrame(frame)
-      // Two frames: night is drawn first, so the warming is a transition from it.
+      // Two frames: the cover is drawn first, so a loader that styles the wait can transition to it.
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
-          if (waiting) go("rise")
+          if (waiting) go("wait")
         })
       })
     }
@@ -75,13 +74,9 @@ export default function Loader({ root }) {
       shownAt = performance.now()
       waiting = "journey"
       shell.dataset.leaving = ""
-      // From nothing it starts again at night; caught while still up, it warms back from where it
-      // is, with nothing restarted.
-      if (current === "off") {
-        setRun((value) => value + 1)
-        go("night")
-      }
-      rise()
+      // From nothing it covers again; caught while still up, it carries on from where it is.
+      if (current === "off") go("cover")
+      wait()
       later(finish, GIVE_UP_ROUTE)
     }
 
@@ -110,7 +105,7 @@ export default function Loader({ root }) {
       if (ready && waiting === "ready") finish()
     })
 
-    rise()
+    wait()
     if (getReady()) finish()
     else later(finish, GIVE_UP_FIRST)
     document.addEventListener("click", onClick)
@@ -129,12 +124,8 @@ export default function Loader({ root }) {
   return (
     <div className="journey-loader" data-phase={phase} aria-hidden="true">
       <div className="journey-loader__air">
-        <div className="journey-loader__stars" />
-        <div className="journey-loader__bank journey-loader__bank--high" />
-        <div className="journey-loader__bank journey-loader__bank--sea" />
-        <div key={run} className="journey-loader__bank journey-loader__bank--near" />
         <div className="journey-loader__status">
-          <Mark key={run} className="journey-loader__mark" animated locked={phase === "dawn" || phase === "clear"} />
+          <Mark className="journey-loader__mark" />
           <span>{site.loader}</span>
         </div>
       </div>

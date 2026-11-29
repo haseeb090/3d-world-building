@@ -1,5 +1,6 @@
 // What a first visit to a page costs: bytes by kind, the biggest files, and when things happen.
-//   node load.cjs [--base https://example.com] [--routes home,about] [--cpu 4] [--mobile] [--top 12] [--gpu amd]
+//   node load.cjs [--base https://example.com] [--routes home,about] [--cpu 4] [--mobile] [--top 12] [--gpu weak|strong]
+// --gpu  optional: draw on one of the adapters written in journey.check.json; without it Chrome chooses
 const { chromium } = require("./site.cjs")
 
 const args = {}
@@ -9,13 +10,12 @@ for (let index = 2; index < process.argv.length; index++) {
   const next = process.argv[index + 1]
   args[word.slice(2)] = next && !next.startsWith("--") ? process.argv[++index] : true
 }
-const base = args.base || (require("./site.cjs").live || "http://localhost:3007")
+const base = args.base || (require("./site.cjs").live || "http://localhost:3000")
 const routes = String(args.routes || "home").split(",")
-const LUID = (({ weak, strong }) => ({ amd: weak, nv: strong, weak, strong }))(require("./site.cjs").luid)
 
 async function main() {
   const flags = ["--ignore-gpu-blocklist", "--enable-gpu", ...require("./site.cjs").angle, "--enable-webgl", "--hide-scrollbars"]
-  if (args.gpu) flags.push("--use-adapter-luid=" + LUID[args.gpu])
+  if (args.gpu) flags.push(...require("./site.cjs").adapter(args.gpu))
   const browser = await chromium.launch({ channel: "chrome", headless: true, args: flags })
   for (const route of routes) {
     // A new visitor each time: nothing cached.

@@ -59,8 +59,8 @@ which is what the owner actually notices.
   test the out-of-focus path. With another tab in front, a headless page still says "visible"
   and gets about one frame a second.
 - Tracing itself slows the display to about 75 frames a second: compare counts, not rates.
-- Several headless browsers at once are slow enough to set off the lighter clouds, which
-  changes the picture.
+- Several headless browsers at once are slow enough to set off the lighter picture
+  (`ride.light`: in the starter the air draws half its points), which changes the picture.
 
 ## Comparing pictures, pixel for pixel
 
@@ -70,7 +70,7 @@ To prove a change draws the same thing, both captures must follow the same stric
 1. Put the measuring hook in (`node scripts/hook.cjs`); it adds three lines marked `// MEASURE`
    to the stage. Take it out again before committing (`node scripts/hook.cjs off`).
 2. Pin the scene's clock (`window.__freeze`, only ever increasing).
-3. Pin the canvas resolution from the first frame, and pin the lighter clouds off.
+3. Pin the canvas resolution from the first frame, and pin the lighter picture off.
 4. Wait until the camera **and the light** have stopped, not for a fixed time. On a stop the
    camera stands still while the daylight is still easing.
 5. Knock the lens and the shadow's reach off their resting values and let them settle again.
@@ -100,16 +100,17 @@ port of its own. Never delete that folder recursively while the junction is in i
 
 ## Running the runs
 
-- **One script, one orchestrator.** Run a night's sweeps from one node script that starts each
+- **One script, one orchestrator.** Run a batch of sweeps from one node script that starts each
   step and awaits it. Stopping a chain of shell commands does not stop what it started, and the
   rest of the chain carries on: two sweeps then share the GPU and every number is wrong. Never
   chain timing runs after a command that waits for something.
 - **Before a timed run, look for leftovers**: stray node processes and headless Chromes (their
   command line holds `playwright`).
-- **Do not time on a busy machine.** A game skews timings even on the other GPU. Code work and
-  pixel comparisons are unaffected; timings wait until the owner says the machine is idle.
+- **Do not time on a busy machine.** Before a long timing run, ask whether the machine is
+  otherwise idle: a game or a video running skews timings, even on another GPU. Code work and
+  pixel comparisons are unaffected.
 - **Keep the browser in the background.** Headless Chrome renders WebGL on the real GPU. Never
-  raise a window over what the owner is doing; reuse one browser and open and close tabs.
+  raise a window over what someone is working on; reuse one browser and open and close tabs.
 - **Write scripts to files.** A shell expands backticks and `$` inside `node -e "..."`, and a
   PowerShell command loses its variables the same way.
 - **Close what you started**, over the protocol or by process id, never by process name.

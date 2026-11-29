@@ -1,7 +1,8 @@
 // How many frames the browser puts on the display each second with the page at rest: the scene's
-// own pictures, and whatever else makes it put the page together again (the pointer orb, a CSS
-// animation). Counted from the browser's own trace.
-//   node present.cjs --base http://localhost:3005 [--luid <adapter luid>] [--size 1600x900]
+// own pictures, and whatever else makes it put the page together again (a pointer drawn on a
+// canvas, a CSS animation). Counted from the browser's own trace.
+//   node present.cjs --base http://localhost:3000 [--luid <adapter luid>] [--size 1600x900] [--beat key]
+// --beat  the beat to rest at after the first screen (default: the page's second beat)
 const { chromium } = require("./site.cjs")
 const args = {}
 for (let index = 2; index < process.argv.length; index++) {
@@ -10,7 +11,7 @@ for (let index = 2; index < process.argv.length; index++) {
   const next = process.argv[index + 1]
   args[word.slice(2)] = next && !next.startsWith("--") ? process.argv[++index] : true
 }
-const base = args.base || "http://localhost:3005"
+const base = args.base || "http://localhost:3000"
 const [width, height] = (args.size || "1600x900").split("x").map(Number)
 ;(async () => {
   const flags = ["--ignore-gpu-blocklist", "--enable-gpu", ...require("./site.cjs").angle, "--hide-scrollbars"]
@@ -60,13 +61,14 @@ const [width, height] = (args.size || "1600x900").split("x").map(Number)
   console.log("first screen, pointer just moved, 0.6 s:     ", await count(600))
   await page.waitForTimeout(1500)
   console.log("first screen, pointer left still, 12.5 s:    ", await count(12500))
-  await stop("thesis")
+  const beat = typeof args.beat === "string" ? args.beat : await page.evaluate(() => document.querySelectorAll("[data-journey-beat]")[1]?.dataset.journeyBeat)
+  await stop(beat)
   await page.waitForTimeout(13000)
-  console.log("thesis, pointer still, at rest 13 s on, 4 s: ", await count(4000))
+  console.log(`${beat}, pointer still, at rest 13 s on, 4 s:`.padEnd(46), await count(4000))
   const link = await page.evaluate(() => { const rect = document.querySelector("header a, .site-header a").getBoundingClientRect(); return [rect.left + rect.width / 2, rect.top + rect.height / 2] })
   await page.mouse.move(link[0], link[1])
   await page.waitForTimeout(13000)
-  console.log("thesis, pointer resting on a link, 4 s:      ", await count(4000))
+  console.log(`${beat}, pointer resting on a link, 4 s:`.padEnd(46), await count(4000))
   console.log(errors.length ? [...new Set(errors)].join("\n") : "no page errors")
   await browser.close()
 })().catch((error) => { console.error(error); process.exit(1) })

@@ -39,8 +39,8 @@ text at rest, a headline flipping twice, state not restored on scrolling back, a
   again each time.
 - Measure how fast the view changes through each new camera move.
 
-Do this yourself. A report or a contact sheet from a helper is not a review, and for the
-flagship screens the owner wanted the work itself done directly, not handed on.
+Do this yourself. A report or a contact sheet from a helper is not a review, and the screens a
+site turns on are best worked on directly, not handed on.
 
 ## Showing work
 
@@ -54,6 +54,13 @@ flagship screens the owner wanted the work itself done directly, not handed on.
 - When something looks wrong in a picture or a clip, change the source. Two rounds of layering
   fixes were rejected before a re-made asset solved it at once.
 - State an opinion when asked for one, and build what the owner chooses when they overrule it.
+- A choice picked from a list in chat is not the owner trying the options. Before deleting the
+  ones not chosen, check they have seen them on the page; they may want two combined.
+- Pictures meant to be shown (a README, a deck) come from a production server (`next start`) or
+  `scripts/shoot.cjs --clean`: the dev server's badge sits in a corner of every frame, and the
+  palette picker is a tool, not the site.
+- On Windows, stopping `npm run dev` can leave Next's child process holding the port. End it by
+  its process id, once you have checked it is this site's.
 
 ## Before a push
 
@@ -90,7 +97,7 @@ a change. The next session starts from those notes, not from the code.
 ## Large rounds
 
 When a round has many independent parts: settle names and brand questions with the owner first,
-run at most two helpers at a time on parts that touch different files, review each one's work
-visually yourself, and finish with your own full pass before anything is pushed. One GPU, one
-browser profile and one emulator are shared by every session on a machine, so timing and capture
-go to one of them at a time.
+run only a few helpers at a time, on parts that touch different files, review each one's work
+visually yourself, and finish with your own full pass before anything is pushed. Every session
+on a machine shares its GPU, its browser profile and any emulator, so timing and capture go to
+one of them at a time.

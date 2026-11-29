@@ -12,17 +12,14 @@ const ride = {
   pointer: [0, 0],
   pointerLive: false, // a mouse has moved: there is something to hover with
   click: null, // the last click not yet dealt with, in the same -1..1 frame as the pointer
-  palette: "dawn",
+  palette: "journey",
   clear: [0, 0], // px the page's own furniture takes: under the header bar, and the copy column
   stand: null, // px box [left, top, right, bottom] the page keeps free for a thing of the scene's
-  held: 0, // 0..1: how far a sheet has been pulled out of a work to be read
-  sheet: null, // a sheet of the open stack that the page's own controls have asked for
-  front: -1, // the sheet in front of the open stack; -1 when no stack is open
   lite: false,
   still: false, // reduced motion: time-based animation holds
   ui: 0, // 0 = the scene is dark behind the copy, 1 = it is light
   stirred: 0, // when the page last gave the scene something to do (ms, as performance.now)
-  light: false, // this machine has shown it cannot carry the clouds in full: they take fewer steps
+  light: false, // this machine has shown it cannot carry the full picture: the world draws less (fitMachine)
   labels: new Map(),
 }
 
@@ -52,8 +49,6 @@ export function setJourney(journey) {
   ride.target = 0
   ride.speed = 0
   ride.click = null
-  ride.sheet = null
-  ride.held = 0
   ride.stand = null
   stir()
   watchers.forEach((watcher) => watcher())
@@ -94,31 +89,6 @@ export function setPointer(x, y, live = true) {
 export function setClick(x, y) {
   ride.click = [x, y]
   stir()
-}
-
-export function setHeld(value) {
-  ride.held = value
-}
-
-// A page's own controls bring a sheet of the open stack forward, as a click on the sheet would.
-export function askSheet(depth) {
-  ride.sheet = depth
-  stir()
-}
-
-// Which sheet is in front of the open stack: the scene says, the page's controls listen.
-const frontWatchers = new Set()
-export function setFront(value) {
-  if (ride.front === value) return
-  ride.front = value
-  frontWatchers.forEach((watcher) => watcher())
-}
-
-export const getFront = () => ride.front
-
-export function watchFront(watcher) {
-  frontWatchers.add(watcher)
-  return () => frontWatchers.delete(watcher)
 }
 
 export function setClear(top, left) {
@@ -272,39 +242,16 @@ export function framePeriod(seen, since, drew) {
   return least === Infinity ? 1000 / 60 : least
 }
 
-// The clouds are most of what a picture costs, and at rest nothing changes them but their own
-// slow drift. So once nothing they are worked out from (the camera, the light, the canvas) has
-// changed for a few pictures running, they are kept and pasted in, and each picture works out
-// only one part in `every` of them afresh: any of it is then at most `every` pictures old, and
-// every picture costs the same. (All of it on some pictures and none on others costs as little
-// in all, but a graphics card that slows down when it is let off takes as long over it.) On the
-// move each picture has its own clouds, whole, as ever.
-const SETTLED = 3
-
-// What this picture does about the clouds: 0 works them out on the canvas as ever; 1 pastes in
-// the kept ones, having worked out one part of them afresh (part `turn.age % every`); 2 the same,
-// having worked out all of them, as on coming to rest. `turn`: { calm, age }, kept between
-// pictures. `same`: nothing but the time has changed since the last picture.
-export function cloudTurn(turn, same, every) {
-  turn.calm = same ? turn.calm + 1 : 0
-  if (every < 2 || turn.calm < SETTLED) {
-    turn.age = 0
-    return 0
-  }
-  turn.age += 1
-  return turn.age === 1 ? 2 : 1
-}
-
 // How large the canvas is drawn, as a pixel ratio. A machine that cannot keep up is given fewer
-// pixels to fill, sized to what it has shown it can do, and when the going gets lighter (out of
-// the clouds, on to a quieter page) it is given them back a step at a time.
+// pixels to fill, sized to what it has shown it can do, and when the going gets lighter (on to a
+// quieter page) it is given them back a step at a time.
 const SLOW = 1 / 40 // s a picture: slower than this and the canvas is drawn smaller
 const AIM = 1 / 50 // what the smaller canvas is sized to reach, and a larger one must stay within
 const LEAST = 0.6
 // A picture cannot come sooner than the display shows one. A display held to thirty a second (a
 // phone saving its battery, a browser saving energy) has every picture take 33 ms with the
-// graphics card idle; read against SLOW, that once took the clouds and then the sharpness away
-// from a machine with nothing wrong with it. Slow is later than the display's own pace.
+// graphics card idle; read against SLOW, that once gave a machine with nothing wrong with it the
+// lighter picture and then a softer one. Slow is later than the display's own pace.
 export const slowAt = (period) => Math.max(SLOW, period * 1.25)
 const aimAt = (period) => Math.max(AIM, period * 1.05)
 
@@ -325,12 +272,12 @@ export function fitDpr(dpr, top, mean, period, free) {
   return mean < period * 1.25 || mean * (next / dpr) ** 2 < aimAt(period) ? next : dpr
 }
 
-// What a machine is given, a second or so of pictures at a time. One that cannot keep up has the
-// clouds in fewer steps first (`light`, read by CloudSea): they are most of what a picture costs,
-// and the picture stays sharp. If that is not enough the canvas is drawn smaller. When the going
-// gets lighter it has them back the other way round, the canvas a step at a time and then the
-// clouds, each tried only on the move, where the change does not show, and not again too soon
-// after one that proved too much.
+// What a machine is given, a second or so of pictures at a time. One that cannot keep up is given
+// the lighter picture first (`light`: a flag the world reads to draw less; in the starter the air
+// draws half its points), and the picture stays sharp. If that is not enough the canvas is drawn
+// smaller. When the going gets lighter it has them back the other way round, the canvas a step at
+// a time and then the full picture, each tried only on the move, where the change does not show,
+// and not again too soon after one that proved too much.
 // `watch`: { dpr, top, light, calm, hold, tried }, kept between calls and changed here. `mean`
 // and `period` as for fitDpr. `moving`: the visitor has the scene on the move.
 export function fitMachine(watch, mean, period, moving) {

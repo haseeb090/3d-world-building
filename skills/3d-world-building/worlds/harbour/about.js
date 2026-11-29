@@ -17,6 +17,10 @@ const far = [LIGHTHOUSE.x + 30, 34, LIGHTHOUSE.z - 60]
 const near = [60, 9, -262]
 const BACK = toward(far, [-30, 10, -110])
 const QUAY = toward(near, [-6, 6, -170])
+// On the way in, the camera keeps to the sea side of the lighthouse: the straight line between the
+// two stops runs through it.
+const wide = [LIGHTHOUSE.x + 24, 24, LIGHTHOUSE.z + 6]
+const TURNING = toward(wide, [-20, 8, -150])
 
 export const ABOUT = {
   id: "about",
@@ -25,6 +29,7 @@ export const ABOUT = {
   camera: [
     rail(at("intro", 0), far, BACK, 46),
     rail(at("intro", 0.8), [far[0] - 4, far[1] - 2, far[2] + 6], BACK, 46),
+    rail(at("more", 0.05), wide, TURNING, 48),
     rail(at("more", 0.3), near, QUAY, 50),
     rail(at("more", 0.9), [near[0] - 2, near[1], near[2] + 3], QUAY, 50),
   ],

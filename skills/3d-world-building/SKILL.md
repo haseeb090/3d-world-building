@@ -15,7 +15,7 @@ ride's clock.
 The skill carries no look of its own. The world, its buildings or landscape, its palette, its
 light, how things are shaded and how the notes are drawn are all designed for the site in hand,
 from its own brief. What it does carry is what makes that fast and safe: a builder for any kind
-of world, six example worlds of different kinds, an engine that paces itself, the order of
+of world, ten example worlds of different kinds, an engine that paces itself, the order of
 work, and the lessons of two earlier builds.
 
 ## What is in this folder
@@ -26,7 +26,7 @@ work, and the lessons of two earlier builds.
 | `references/world-ideas.md` | A catalogue of worlds by kind: who each suits, what it is made of, how the ride goes | When proposing worlds |
 | `references/world-design.md` | Turning the brief into a world, rides, a palette and a look | Before the concept stage |
 | `scripts/new-site.cjs` | One command that lays down a new site that already builds and rides | To start a site |
-| `worlds/` | Six example worlds of different kinds: `valley` (open country), `temple` (buildings and gardens), `cafe` (an interior), `harbour` (land meeting water), `street` (a street after dark), `orbit` (no ground at all) | Start from the nearest; read the others for technique |
+| `worlds/` | Ten example worlds of different kinds: `valley` (open country), `temple` (buildings and gardens), `cafe` (an interior), `harbour` (land meeting water), `reef` (under water), `street` (a street after dark), `factory` (a place of work), `desk` (a small world), `orbit` (no ground at all), `network` (a structure in open space) | Start from the nearest; read the others for technique |
 | `starter/` | The new site's own files: the builder, terrain, scatter and shading, the theme, the app | To see what a new site begins as |
 | `starter/components/journey/journeys/README.md` | The journey API: every field a page can set | When writing a page |
 | `references/architecture.md` | How the engine and the world-building layer fit together | Before changing either |
@@ -66,7 +66,7 @@ is off), skip to the reference that covers it.
 ## Starting a new site
 
 ```bash
-node <skill>/scripts/new-site.cjs <folder> --world valley     # or temple, cafe, harbour, street, orbit
+node <skill>/scripts/new-site.cjs <folder> --world valley     # or any in worlds/index.json
 cd <folder> && npm install && npm run dev                      # http://localhost:3000
 npm test                                                       # journeys, world, theme, pacing
 ```
@@ -122,14 +122,16 @@ the reason when a case is not listed.
   which it was.
 - **Never invent a fact.** Dates, numbers, employers, clients and product claims come from a
   source the owner gave or confirmed. The site is read as their word.
-- **Ask what must not appear** before writing any copy or diagram: ventures in stealth, client
-  and vendor names, an email address, a face. Then guard it with a test, because a later edit by
-  someone who did not hear the answer will otherwise put it back.
+- **Ask what must not appear** before writing any copy or diagram: unreleased work, client and
+  supplier names, personal contact details, a face. Then guard it with a test, because a later
+  edit by someone who did not hear the answer will otherwise put it back.
 - **Show it in the world, do not list it.** A section of copy that has no place in the scene
   showing it reads as a slideshow with a 3D wallpaper.
 - **The camera holds one view while the visitor reads** and turns only between stops. Sway,
   chasing a subject and cutting through a subject were each reported as faults.
-- **A palette changes the light, never the colours of things.**
+- **In this engine a palette sets the light and the page.** The paints of things belong to the
+  world and are baked in when the page loads, so a palette that recolours things needs a reload
+  or world paints that read the theme.
 - **Whatever moves takes its time from the scene's clock**, never from a count of frames or a
   timer of its own. The scene is not drawn on every frame the display shows, so frame counts lie.
 - **A performance change that alters a pixel is a design change.** Put it behind a switch on the

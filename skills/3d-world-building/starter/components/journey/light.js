@@ -1,6 +1,6 @@
-// The light along the journey: a run of "looks", each the sky, the sun, the fill, the haze and
-// the model's edge ink at one hour. The stops are the theme's (theme.js). A look never holds the
-// colour of a thing: things keep their own paint and only the light on them changes.
+// The light along the journey: a run of "looks", each the sky, the sun, the fill and the haze at
+// one hour. The stops are the theme's (theme.js). A look never holds the colour of a thing:
+// things keep their own paint and only the light on them changes.
 import { THEME } from "./theme.js"
 
 export const PALETTES = {

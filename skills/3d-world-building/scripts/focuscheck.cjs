@@ -3,7 +3,7 @@
 // when scrolled; and a tab that is hidden is not drawn for at all.
 //   node focuscheck.cjs [base]
 const { chromium } = require("./site.cjs")
-const base = process.argv[2] || "http://localhost:3007"
+const base = process.argv[2] || "http://localhost:3000"
 ;(async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--ignore-gpu-blocklist", "--enable-gpu", ...require("./site.cjs").angle, "--hide-scrollbars"] })
   const context = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 })

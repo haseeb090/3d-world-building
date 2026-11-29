@@ -8,7 +8,7 @@ import { getRide, registerLabel, setClear, setClick, setJourney, setPointer, set
 import "./journey.css"
 
 // The tone the copy takes over the scene at a point on a journey: light where it is day there.
-const toneAt = (journey, t) => (lookNumber("dawn", ramp(journey.daylight, t), "ui") > 0.5 ? "light" : "dark")
+const toneAt = (journey, t) => (lookNumber("journey", ramp(journey.daylight, t), "ui") > 0.5 ? "light" : "dark")
 
 // One page of the ride: a journey's beats as tall sections of copy over the scene the shell keeps
 // running (JourneyShell). `journey` is the ride (see journeys/), `panel(key)` the copy for a beat.
@@ -17,7 +17,7 @@ export default function JourneyPage({ journey, panel }) {
   const chapterRef = useRef(0)
   const [chapter, setChapter] = useState(0)
   const { beats, chapters } = journey
-  // Each note's marks are drawn once: a seeded wobble, the same on the server and in the browser.
+  // Each note's marks are worked out once, the same on the server and in the browser.
   const notes = useMemo(() => (journey.labels || []).map(({ id, title, detail, kind }) => ({ id, title, detail, kind, marks: noteMarks(id, title, kind) })), [journey])
   // The first beat of each chapter is the rail's anchor for it.
   const anchors = useMemo(() => new Set(chapters.map((entry) => beats.find((item) => item.chapter === entry.id)?.key)), [beats, chapters])
@@ -73,9 +73,10 @@ export default function JourneyPage({ journey, panel }) {
       // A box the page keeps free for something standing in the scene, as it will lie once its
       // panel has stuck in place.
       const box = main.querySelector("[data-journey-stand]")
-      // What lies under the page (the footer): the last screen of a page with such a box leaves
-      // room for it. Only such a page is told, and only when it has changed: told to any other
-      // it changed nothing, and had the style of the whole page worked out again to find that.
+      // What lies under the page (the footer), as --journey-foot: part of making room for such a
+      // box, so a site's stylesheet can size the last screen to leave the footer its room (the
+      // starter's reads none). Only such a page is told, and only when it has changed: told to
+      // any other it changed nothing, and had the style of the whole page worked out again.
       if (box) {
         const under = document.documentElement.scrollHeight - (main.getBoundingClientRect().bottom + window.scrollY)
         const now = `${Math.max(0, Math.round(under))}px`
@@ -155,9 +156,9 @@ export default function JourneyPage({ journey, panel }) {
         {notes.map(({ id, title, detail, kind, marks }) => (
           <div key={id} className={`journey-note journey-note--${kind}${title.length > 24 ? " journey-note--long" : ""}`} ref={(el) => registerLabel(id, el)} style={{ "--tx": `${marks.text[0]}px`, "--ty": `${marks.text[1]}px` }}>
             <svg className="journey-note__marks" width="1" height="1" focusable="false">
-              <path className="journey-note__arrow" d={marks.arrow} pathLength="1" />
-              <path className="journey-note__head" d={marks.head} pathLength="1" />
-              <path className="journey-note__flourish" d={marks.flourish} pathLength="1" />
+              <path className="journey-note__leader" d={marks.leader} pathLength="1" />
+              <path className="journey-note__ring" d={marks.ring} pathLength="1" />
+              <path className="journey-note__rule" d={marks.rule} pathLength="1" />
             </svg>
             <span className="journey-note__text"><b>{title}</b>{detail && <em>{detail}</em>}</span>
           </div>
@@ -168,7 +169,7 @@ export default function JourneyPage({ journey, panel }) {
           <ol>
             {chapters.map((entry) => (
               <li key={entry.id}>
-                <a href={entry.id === "contact" ? "#contact" : `#journey-${entry.id}`} aria-current={entry === current ? "step" : undefined}>
+                <a href={`#journey-${entry.id}`} aria-current={entry === current ? "step" : undefined}>
                   <span>{entry.label}</span>
                 </a>
               </li>
@@ -179,7 +180,7 @@ export default function JourneyPage({ journey, panel }) {
       {beats.map((entry) => (
         <section
           key={entry.key}
-          id={entry.key === "contact" ? "contact" : anchors.has(entry.key) ? `journey-${entry.chapter}` : undefined}
+          id={anchors.has(entry.key) ? `journey-${entry.chapter}` : undefined}
           data-journey-beat={entry.key}
           className={`journey-beat journey-beat--${journey.sides?.[entry.key] || "left"} journey-beat--${entry.key}`}
         >
@@ -187,9 +188,8 @@ export default function JourneyPage({ journey, panel }) {
           {journey.cue === entry.key && (
             <p className="journey-cue" aria-hidden="true">
               {journey.cueText || "scroll"}
-              <svg viewBox="0 0 24 34" width="24" height="34" focusable="false">
-                <path d="M12.6 2.4C10.4 9.6 14.2 17.8 11.8 30.6" />
-                <path d="M4.8 22.8 11.8 31.2 19.4 21.6" />
+              <svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
+                <path d="M6 9 12 15 18 9" />
               </svg>
             </p>
           )}

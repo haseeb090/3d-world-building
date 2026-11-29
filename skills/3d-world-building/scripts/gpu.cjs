@@ -1,6 +1,6 @@
 // Measures what the scene costs: frames drawn a second, draw calls a frame, and what the GPU
 // reports (nvidia-smi) while the page sits at a stop.
-//   node gpu.cjs --route home --points "arrival:0.5,proj-1:0.5" [--size 2560x1440] [--dpr 1.5] [--secs 8] [--blur] [--idle 0]
+//   node gpu.cjs --route about --points "intro:0.5,more:0.5" [--size 2560x1440] [--dpr 1.5] [--secs 8] [--blur] [--idle 0]
 const path = require("path")
 const { execFile } = require("child_process")
 const { chromium } = require("./site.cjs")
@@ -17,7 +17,7 @@ const [width, height] = (args.size || "2560x1440").split("x").map(Number)
 const dpr = Number(args.dpr || 1.5)
 const secs = Number(args.secs || 8)
 const idle = Number(args.idle ?? 4) // seconds to sit still before measuring
-const origin = typeof args.base === "string" ? args.base.replace(/\/$/, "") : `http://localhost:${args.port || 3005}`
+const origin = typeof args.base === "string" ? args.base.replace(/\/$/, "") : `http://localhost:${args.port || 3000}`
 
 const smi = () => new Promise((resolve) => {
   execFile("nvidia-smi", ["--query-gpu=utilization.gpu,power.draw", "--format=csv,noheader,nounits"], (error, out) => {
@@ -121,9 +121,8 @@ async function main() {
       requestAnimationFrame(tick)
     }), secs)
     const [load, count, busy] = await Promise.all([gpuFor(secs), frames, adapter(secs)])
-    const kept = await page.evaluate(() => [...document.querySelectorAll(".journey-root span")].some((span) => span.textContent === "reusing the rest now"))
     const drawnAt = await page.evaluate(() => { const element = document.querySelector(".journey-stage canvas"); return element ? element.width + "x" + element.height : "no canvas" })
-    console.log(`${(key || "top").padEnd(14)} ${String(fraction).padEnd(5)} display ${count.ticks.toFixed(0)}/s  drawn ${count.drawn.toFixed(1)}/s  at ${drawnAt}  gpu ${load.use.toFixed(0)}%  ${load.power.toFixed(0)} W${busy == null ? "" : "  this adapter " + busy.toFixed(0) + "% busy"}${kept ? "  reusing" : ""}`)
+    console.log(`${(key || "top").padEnd(14)} ${String(fraction).padEnd(5)} display ${count.ticks.toFixed(0)}/s  drawn ${count.drawn.toFixed(1)}/s  at ${drawnAt}  gpu ${load.use.toFixed(0)}%  ${load.power.toFixed(0)} W${busy == null ? "" : "  this adapter " + busy.toFixed(0) + "% busy"}`)
   }
   if (errors.length) console.log(errors.join("\n"))
   await browser.close()

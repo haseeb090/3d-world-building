@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.3.0
+
+Ten worlds, a cleaner starter, and guards on the camera.
+
+- **Four new example worlds**, each a different kind of place:
+  - `reef`: under water, with coral by the hundred, a wreck and a lit diving bell, and no sky;
+  - `factory`: a place of work, from the roof down a line of presses and robots to the dock;
+  - `desk`: a small world built at ten times life, ending on a page that writes itself;
+  - `network`: a structure in open space, with one message's route built as the page scrolls.
+- **The starter carries no one site's look.** The page layer is plainer and says it is a
+  placeholder. The loader is a plain cover, the notes are drawn as leaders, and dates are plain
+  text. The primary button picks its text colour by contrast, so any accent can be used. Dead
+  code and names from the project it grew out of are gone, and the scripts default to port 3000.
+- **A test that the camera keeps clear of what is built**, on every rail, the phone's included.
+  It found one of the examples flying through its own lighthouse between two stops; that ride
+  now goes round it.
+- **Engine options the new worlds asked for:**
+  - air held `at` one place (sparks over a weld);
+  - points in the air that fade before they blot the lens (`maxPx`);
+  - scatter that tilts as well as turns;
+  - walls that keep their `glow` and `paint`;
+  - `sunSize: 0` for no sun at all;
+  - and in a world's `SETTING`: its own sun height (`sunY`), even fog (`evenFog`) and a `floor`
+    for worlds whose ground lies below 0.
+- **Guides:**
+  - a new one on copy motion, whose marks and tempo come from each world's own hand;
+  - what each new kind of world taught (build small worlds large, cover a hall with its shadows,
+    keep a hall's lamps lit by day);
+  - how to make something travel along a curve as the page scrolls;
+  - review notes on showing work.
+- **The README** shows every world, every ride beat by beat, one world under four themes, and
+  the site on a phone, all from real frames.
+
 ## 0.2.0
 
 Worlds that move, and a faster engine.

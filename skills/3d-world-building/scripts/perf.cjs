@@ -1,9 +1,13 @@
 // What every scene of the site costs to draw, page by page and beat by beat.
-//   node perf.cjs --out file.jsonl [--base http://localhost:3005] [--routes all|home,about,...]
-//     [--size 1920x1080] [--dpr 1] [--gpu amd|nv] [--capped] [--cpu 4] [--lite] [--mobile]
-//     [--split] [--fix] [--secs 1.5] [--settle 3500] [--frac 0.5] [--noride] [--noaa]
-// --gpu amd   the integrated adapter (a low-powered GPU); nv the big one
-// --split     at each beat, also with parts of the frame switched off (cloud, offscreen passes, sky, all)
+//   node perf.cjs --out file.jsonl [--base http://localhost:3000] [--routes all|home,about,...]
+//     [--size 1920x1080] [--dpr 1] [--gpu weak|strong] [--capped] [--cpu 4] [--lite] [--mobile]
+//     [--split] [--kinds sky=uStars] [--query "?x=y"] [--fix] [--secs 1.5] [--settle 3500] [--frac 0.5] [--noride] [--noaa]
+// --gpu       optional: draw on one of the adapters written in journey.check.json ("weak" or
+//             "strong", references/measuring.md); without it Chrome chooses
+// --kinds     shaders to count apart, as name=uniform pairs (sky=uStars,air=uLit): a shader whose
+//             source names the uniform is counted as that kind
+// --split     at each beat, also with parts of the frame switched off (each of --kinds, offscreen passes, all)
+// --query     added to every page's address, for a switch the page reads (?theme=slate)
 // --fix       hold the canvas at its first resolution (needs the temporary window.__three hook)
 // --cpu N     slow the main thread N times
 // Each line of the output is one measurement.
@@ -19,25 +23,25 @@ for (let index = 2; index < process.argv.length; index++) {
 }
 const ALL = require("./site.cjs").routes("home")
 const routes = !args.routes || args.routes === "all" ? ALL : String(args.routes).split(",")
-const base = args.base || "http://localhost:3005"
+const base = args.base || "http://localhost:3000"
 const [width, height] = (args.size || "1920x1080").split("x").map(Number)
 const secs = Number(args.secs || 1.5)
 const settle = Number(args.settle || 3500)
 const fracs = String(args.frac || "0.5").split(",").map(Number)
 const out = args.out || "perf.jsonl"
-const LUID = (({ weak, strong }) => ({ amd: weak, nv: strong, weak, strong }))(require("./site.cjs").luid)
+const KINDS = String(args.kinds || "sky=uStars").split(",").map((pair) => pair.split("="))
 
-function instrument({ lite, still }) {
+function instrument({ lite, still, kinds }) {
   if (lite) Object.defineProperty(Navigator.prototype, "hardwareConcurrency", { get: () => 4 })
-  const S = (window.__perf = { draws: 0, frames: 0, kinds: { cloud: 0, sky: 0, off: 0, main: 0 }, skip: {}, raf: 0, cpu: 0, sync: true, gl: null })
+  const S = (window.__perf = { draws: 0, frames: 0, kinds: { ...Object.fromEntries(kinds.map(([name]) => [name, 0])), off: 0, main: 0 }, skip: {}, raf: 0, cpu: 0, sync: true, gl: null })
   const proto = WebGL2RenderingContext.prototype
   const kindOf = new WeakMap()
   let current = null
   let target = null
   const source = proto.shaderSource
   proto.shaderSource = function (shader, text) {
-    if (text.includes("uNoise")) kindOf.set(shader, "cloud")
-    else if (text.includes("uStars")) kindOf.set(shader, "sky")
+    const kind = kinds.find(([, uniform]) => text.includes(uniform))
+    if (kind) kindOf.set(shader, kind[0])
     return source.call(this, shader, text)
   }
   const attach = proto.attachShader
@@ -129,7 +133,6 @@ function instrument({ lite, still }) {
         cpu: +((S.cpu - cpu) / drawn).toFixed(2),
         slow: +(costs[Math.floor(costs.length * 0.95)] || 0).toFixed(2),
         fast: +(costs[Math.floor(costs.length * 0.2)] || 0).toFixed(2),
-        kept: [...document.querySelectorAll(".journey-root span")].some((span) => span.textContent === "reusing the rest now"),
         worst: +(costs[costs.length - 1] || 0).toFixed(1),
         calls,
         canvas: canvas ? canvas.width + "x" + canvas.height : "none",
@@ -172,10 +175,14 @@ function instrument({ lite, still }) {
 async function main() {
   const flags = ["--ignore-gpu-blocklist", "--enable-gpu", ...require("./site.cjs").angle, "--enable-webgl", "--hide-scrollbars"]
   if (!args.capped) flags.push("--disable-gpu-vsync", "--disable-frame-rate-limit")
-  if (args.gpu) flags.push("--use-adapter-luid=" + LUID[args.gpu])
+  if (args.gpu) {
+    const adapter = require("./site.cjs").adapter(args.gpu)
+    if (!adapter.length) console.error(`no "${args.gpu}" adapter in journey.check.json: Chrome chooses`)
+    flags.push(...adapter)
+  }
   const browser = await chromium.launch({ channel: "chrome", headless: true, args: flags })
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: Number(args.dpr || 1), isMobile: !!args.mobile, hasTouch: !!args.mobile })
-  await context.addInitScript(instrument, { lite: !!args.lite, still: !!args.still })
+  await context.addInitScript(instrument, { lite: !!args.lite, still: !!args.still, kinds: KINDS })
   if (args.noaa) await context.addInitScript(() => {
     const real = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (kind, options) {
@@ -188,7 +195,7 @@ async function main() {
   page.on("pageerror", (error) => errors.push("PAGE " + error.message.slice(0, 200)))
   const write = (row) => fs.appendFileSync(out, JSON.stringify(row) + "\n")
   fs.writeFileSync(out, "")
-  const cases = args.split ? [["as is", {}], ["no cloud", { cloud: true }], ["no offscreen", { off: true }], ["no sky", { sky: true }], ["nothing", { all: true }]] : [["as is", {}]]
+  const cases = args.split ? [["as is", {}], ...KINDS.map(([name]) => ["no " + name, { [name]: true }]), ["no offscreen", { off: true }], ["nothing", { all: true }]] : [["as is", {}]]
   let said = false
   for (const route of routes) {
     if (args.startup) {
@@ -199,7 +206,7 @@ async function main() {
       continue
     }
     const started = Date.now()
-    await page.goto(base + "/" + (route === "home" ? "" : route) + (args.clouds ? "?clouds=" + args.clouds : ""), { waitUntil: "load", timeout: 180000 })
+    await page.goto(base + "/" + (route === "home" ? "" : route) + (typeof args.query === "string" ? args.query : ""), { waitUntil: "load", timeout: 180000 })
     await page.waitForSelector(".journey-stage[data-ready]", { timeout: 120000 }).catch(() => errors.push("NOT READY " + route))
     const ready = Date.now() - started
     if (args.fix) await page.evaluate(() => window.__three?.set({ setDpr() {} }))

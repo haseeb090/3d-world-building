@@ -3,7 +3,8 @@
 Every page of the site is a ride through the same world. The scene (`world/Scene.js`) is mounted
 once, by `JourneyShell`, and stays running from page to page. A page hands it a **journey**: a rail
 for the camera, the light, the notes, and how much of the world stands. When the visitor moves
-to another page the scene cuts to that page's journey under the loader's cloud.
+to another page the scene cuts to that page's journey under the loader, a plain cover while the
+scene loads.
 
 `home.js` is the home journey: it builds the world as it goes. `about.js`, with
 `routes/AboutRoute.js` and `app/(journey)/about/page.js`, is the smallest complete page: copy
@@ -31,13 +32,13 @@ A page may have a stylesheet of its own beside its route, every rule scoped unde
   beats: [{ key: "intro", chapter: "about" }, ...],    // one tall section of scroll each
   chapters: [{ id: "about", label: "About" }, ...],    // the dots of the rail at the side (shown when there are two or more)
   camera: [rail(...), k(...), ...],     // REQUIRED. Keys in order of t, covering the whole page
-  daylight: [[t, u], ...],              // REQUIRED. Where along the palette: 0 night, 0.38 first light, 0.66 dawn, 1 day
+  daylight: [[t, u], ...],              // REQUIRED. Where along the theme's light stops the page stands, u from 0 to 1 (see "Light")
   sides: { intro: "left" },             // where a beat's panel sits: left (default), right, center
-  cue: "intro", cueText: "scroll to walk on",          // a hand-written cue under one beat
+  cue: "intro", cueText: "scroll",      // a cue under one beat: a word and a chevron
   cameraPortrait: [...],                // a rail of its own for a tall window (a phone)
   sunSpin: (t) => radians,              // turn the sun about the vertical (see "Light")
   world: (t) => homeBeats,              // how much of the world stands (see below); the home journey gives none
-  labels: [...],                        // hand-drawn notes pinned to points in the world
+  labels: [...],                        // notes pinned to points in the world
   stand: { amount, eye, foot, height, width },   // frame a standing thing into a box the page keeps
   Scene: Component,                     // attached in the route file, never in journeys/*.js
 }
@@ -46,8 +47,6 @@ A page may have a stylesheet of its own beside its route, every rule scoped unde
 Time `t` is in the page's own beats: `const at = timeline(beats)`, then `at("intro", 0.5)` is half
 way through the beat called `intro`, and throws if there is no such beat. Everything in `rig.js`:
 `k`, `rail`, `bearing`, `timeline`, `ramp`.
-
-A beat whose key is `contact` gets the id `contact`, so `#contact` links to it from anywhere.
 
 ### The camera
 
@@ -75,14 +74,19 @@ A beat whose key is `contact` gets the id `contact`, so `#contact` links to it f
 
 ### Light
 
-The light is the theme's (`light` in `theme.js`): a journey only says where along it the page
-stands (`daylight`). The sun stands behind the left shoulder of someone travelling toward -z, so what
-they face is lit. A page that travels the other way gives `sunSpin`, and the sun comes round
-with it: `Math.PI` for the opposite way.
+The light is the theme's (`light` in `theme.js`): a run of stops from u = 0 to 1, and a journey
+only says where along it the page stands (`daylight`). What the stops hold is the theme's: themes
+made with the `daybreak()` helper start from its curve (0 night, 0.38 first light, 0.66 dawn,
+1 day), and a theme may replace it or write its looks by hand, as `void` does.
+
+The sun stands behind the left shoulder of someone travelling toward -z, so what they face is
+lit. A page that travels the other way gives `sunSpin`, and the sun comes round with it:
+`Math.PI` for the opposite way.
 
 To compare palettes, add each as a theme in `theme.js` and use the picker at the foot of the
-page. A theme changes the light and the air, never the colour of a thing. Indoors the sun is
-where the windows are, so a page that turns round does not bring it with it.
+page. A theme sets the light, the air and the page; the colours of things are the world's,
+baked in when the page loads. Indoors the sun is where the windows are, so a page that turns
+round does not bring it with it.
 
 ### How much of the world stands: `world(t)`
 
@@ -94,7 +98,7 @@ exports `EVERYTHING`, when all of it stands); a ramp lets things arrive as the v
 ### Notes
 
 ```js
-{ id, title, detail, anchor: [x, y, z], from, to, side: "right" | "left" | "below", kind: "lead" | "note", loose, stay, wide }
+{ id, title, detail, anchor: [x, y, z], from, to, side: "right" | "left" | "below", kind: "lead" | "note", loose, wide }
 ```
 
 Written out once `t` passes `from`, gone by `to`. One `lead` a beat at most. A note keeps clear

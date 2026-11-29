@@ -1,5 +1,5 @@
 // Where the main thread's time goes while a page loads (or, with --ride, while it is scrolled).
-//   node prof.cjs [--base http://localhost:3005] [--route home] [--top 30] [--ride] [--mobile]
+//   node prof.cjs [--base http://localhost:3000] [--route home] [--top 30] [--ride] [--mobile]
 const { chromium } = require("./site.cjs")
 const args = {}
 for (let index = 2; index < process.argv.length; index++) {
@@ -8,7 +8,7 @@ for (let index = 2; index < process.argv.length; index++) {
   const next = process.argv[index + 1]
   args[word.slice(2)] = next && !next.startsWith("--") ? process.argv[++index] : true
 }
-const base = args.base || "http://localhost:3005"
+const base = args.base || "http://localhost:3000"
 const route = !args.route || args.route === "home" ? "" : args.route
 ;(async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--ignore-gpu-blocklist", "--enable-gpu", ...require("./site.cjs").angle, "--hide-scrollbars", ...(args.luid ? ["--use-adapter-luid=" + args.luid] : [])] })

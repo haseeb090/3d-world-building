@@ -38,8 +38,8 @@ For any subject:
 
 - Who is the visitor, and what should they do at the end: hire, book, visit, sign up, buy?
 - The one line a visitor should leave with.
-- What must not appear: a venture in stealth, client or vendor names, an email address, a
-  photograph of a face, numbers under an agreement. Ask this outright. It is rarely volunteered.
+- What must not appear: unreleased work, client and supplier names, personal contact details,
+  a face, numbers under an agreement. Ask this outright. It is rarely volunteered.
 - How people get in touch: a form only, an address, a calendar link.
 - Which pages are needed, and whether an existing domain, repository and host are in place.
 - Which devices matter most, and any date it must be ready by.
@@ -70,7 +70,7 @@ For a place (a shop, a venue, a building, a landscape):
 
 For a company or a studio:
 
-- What it makes and for whom, the products or ventures, and which of them are public.
+- What it makes and for whom, its products or projects, and which of them are public.
 - The rules it works by, which make good small scenes.
 
 ## 3. Ask about the world and the look, lightly

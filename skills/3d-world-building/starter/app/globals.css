@@ -2,8 +2,8 @@
    No colour or font is named here: they are the theme's (components/journey/theme.js), written out
    as the --j-* variables by app/layout.js. */
 :root {
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --gutter: clamp(1.25rem, 3vw, 3.5rem);
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --gutter: clamp(1rem, 4vw, 3rem);
 }
 
 *,
@@ -88,7 +88,6 @@ a {
 .wordmark__mark {
   width: 1.5rem;
   height: 1.5rem;
-  color: var(--j-accent);
 }
 
 .desktop-nav {
@@ -130,7 +129,7 @@ a {
   padding: 0.8rem 1.2rem;
   border-radius: 999px;
   background: var(--j-accent);
-  color: var(--j-ink);
+  color: var(--j-on-accent);
   font-weight: 600;
   text-decoration: none;
 }
@@ -180,7 +179,7 @@ a {
 .theme-picker button[aria-pressed="true"] {
   border-color: var(--j-accent);
   background: var(--j-accent);
-  color: var(--j-ink);
+  color: var(--j-on-accent);
 }
 
 /* On a phone the picker keeps to one line and scrolls sideways, so it never covers the copy. */

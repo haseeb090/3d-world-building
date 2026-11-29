@@ -32,7 +32,6 @@ choices to copy; a brief that points elsewhere wins.
 
 | The world's notes are | A key phrase can be | A heading can arrive by |
 |---|---|---|
-| Handwriting and drawn arrows (a field journal, a studio, a valley walk) | underlined, ringed, struck through, given an arrow | rising line by line, or written on |
 | Chalk (a café board, a schoolroom) | chalked under, boxed, ticked | a quick chalk wipe across each line |
 | Brush and ink (a temple approach, a garden, terraces) | one brush sweep under it, a seal stamped beside it | brushed in from one side, slowly |
 | A museum or gallery label (a collection, a history) | a hairline rule drawn, a small numbered tag | settling into place like a label set down |
@@ -41,6 +40,7 @@ choices to copy; a brief that points elsewhere wins.
 | A screen or instrument readout (orbit, a control room, under the sea) | a reticle closing on it, a scan bracket | lit line by line, a short fade |
 | Signs that give light (a street at night, a fairground) | lit behind like a sign coming on | warming up to full, steadily |
 | Pins, string and map marks (a map table, a board game, a route) | pinned, a route line run to it | set down piece by piece |
+| Handwriting and drawn arrows (a field journal, a studio) | underlined, ringed, struck through, given an arrow | rising line by line, or written on |
 | Engraving and etched plates (inside a watch or an engine, a model on a table) | an etched rule, a small plate beside it | etched in from left to right |
 | Nodes and pulses (a network made visible, a cloud of things, islands in the air) | a node lit, a pulse run along a link to it | lit in order along a line |
 | Dates and stamps (a day, a year, a building going up, a lifetime of a product) | a date stamped beside it, a tick on a timeline | set in time order, one after another |
@@ -220,7 +220,7 @@ Measure this way, against the same build with the motion switched off, before sh
 ## Showing it to the owner
 
 Build the focal moment of the home page (the one statement the site turns on) in two or three
-treatments drawn from the world's hand, behind a plainly worded on-page switch, and include "as
-the live site" as one of the settings. The owner chooses by trying them in the page: a click on a
+treatments drawn from the world's hand, behind a plainly worded on-page switch, and include "the
+current version" as one of the settings. The owner chooses by trying them in the page: a click on a
 choice in chat is not that trial, and they may want two treatments combined. Delete the
 treatments not chosen, and the switch, only once they have, and before anything is committed.

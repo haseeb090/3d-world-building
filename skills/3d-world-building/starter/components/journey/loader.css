@@ -1,11 +1,11 @@
-/* The loader (Loader.js): what covers the page on first load, and again each time the scene
-   cuts to another page's ride, until the scene has something to show. This one is plain on
-   purpose: the theme's night, the site's mark and one line. How a site arrives is part of its
-   idea (through cloud, through a door, out of a drawing), so design this for the subject.
+/* The loader (Loader.js): a plain cover over the page on first load, and again each time the
+   scene cuts to another page's ride, until the scene has something to show. This one is plain on
+   purpose, a placeholder for the site's own: the theme's night, the site's mark and one line. How
+   a site arrives is part of its idea (through a door, out of a drawing, a fade from black), so
+   design this for the subject.
 
-   Loader moves it through phases, as data-phase: night (covering), rise and dawn (the scene
-   is nearly ready), clear (lifting), off. It also renders three "bank" layers and a field of
-   stars, which this plain loader does not use. */
+   Loader moves it through phases, as data-phase: cover and wait (covering), ready (the scene
+   has a picture), clear (lifting), off. */
 
 .journey-root .journey-loader {
   position: fixed;
@@ -30,6 +30,12 @@
   transition: opacity 720ms cubic-bezier(0.3, 0, 0.3, 1), visibility 0s linear 720ms;
 }
 
+/* Hidden is not stopped: an animation left running out of sight still has the browser work out
+   the page's style on every frame. Once the cover is off, its mark holds still. */
+.journey-root .journey-loader[data-phase="off"] .journey-loader__mark {
+  animation: none;
+}
+
 .journey-loader__air {
   position: absolute;
   display: grid;
@@ -38,19 +44,11 @@
   place-items: center;
 }
 
-.journey-loader__stars,
-.journey-loader__bank {
-  display: none;
-}
-
 .journey-loader__status {
   display: grid;
   color: var(--j-paper);
-  font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   justify-items: center;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   gap: 1.1rem;
 }
 
@@ -58,7 +56,6 @@
   width: 3.5rem;
   height: 3.5rem;
   animation: journey-loader-breathe 2400ms ease-in-out infinite;
-  color: var(--j-accent);
 }
 
 @keyframes journey-loader-breathe {
