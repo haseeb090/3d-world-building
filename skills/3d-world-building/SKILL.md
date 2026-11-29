@@ -32,7 +32,7 @@ work, and the lessons of two earlier builds.
 | `references/architecture.md` | How the engine and the world-building layer fit together | Before changing either |
 | `references/performance.md` | What makes it cheap to run, in order of payoff, and what was tried and thrown out | Before the performance pass, and before changing the frame loop |
 | `references/measuring.md` | How to measure honestly: weak-GPU stand-in, real pace, pixel comparison | Before any number is quoted |
-| `references/copy-motion.md` | Entrances for the copy over the world: lines rising, lists set down, a pen marking key phrases, all played once and measured | When the copy reads flat next to the journey, before animating any text |
+| `references/copy-motion.md` | Entrances for the copy over the world, in each world's own hand: headings arriving, key phrases marked, all played once and measured | When the copy reads flat next to the journey, before animating any text |
 | `references/review-and-shipping.md` | Auditing frames and motion, showing work, shipping, cleaning up | Before showing anything |
 | `scripts/` | Capture, check and measure tools (`scripts/README.md`) | When checking or measuring |
 

@@ -615,16 +615,14 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
 }
 
 /* The footer, under every page of the ride: lean, as wide as the header bar and in its material,
-   so the two close the page between them. Violet glass over the night; paper with ink type once
+   so the two close the page between them. Dark glass over the night; paper with ink type once
    the scene behind it is light. */
 body:has(.journey-main) .site-footer {
   width: min(calc(100% - (var(--gutter) * 2)), 1520px);
   margin: clamp(1rem, 2vw, 1.5rem) auto 1rem;
   padding-inline: clamp(1.1rem, 2vw, 1.75rem);
   border-color: rgb(var(--j-soft-rgb) / 0.22);
-  border-radius: var(--black-frost-radius-sm);
   background: rgb(var(--j-night-rgb) / 0.9);
-  box-shadow: var(--black-frost-shadow);
   -webkit-backdrop-filter: blur(18px) saturate(125%);
   backdrop-filter: blur(18px) saturate(125%);
   transition: background-color 500ms var(--ease-out), border-color 500ms var(--ease-out), color 500ms var(--ease-out);
