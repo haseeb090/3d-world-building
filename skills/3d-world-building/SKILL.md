@@ -32,6 +32,7 @@ work, and the lessons of two earlier builds.
 | `references/architecture.md` | How the engine and the world-building layer fit together | Before changing either |
 | `references/performance.md` | What makes it cheap to run, in order of payoff, and what was tried and thrown out | Before the performance pass, and before changing the frame loop |
 | `references/measuring.md` | How to measure honestly: weak-GPU stand-in, real pace, pixel comparison | Before any number is quoted |
+| `references/copy-motion.md` | Entrances for the copy over the world: lines rising, lists set down, a pen marking key phrases, all played once and measured | When the copy reads flat next to the journey, before animating any text |
 | `references/review-and-shipping.md` | Auditing frames and motion, showing work, shipping, cleaning up | Before showing anything |
 | `scripts/` | Capture, check and measure tools (`scripts/README.md`) | When checking or measuring |
 
@@ -50,7 +51,8 @@ keeps weeks from going into a direction they then reject (it happened twice on t
    one of each and say why; the owner picks, or takes the recommendation.
    → `references/world-ideas.md`, `references/world-design.md`
 4. **World and pages.** Build the home journey first, then the other pages as rides through the
-   same world. One page at a time, each checked as it lands.
+   same world. One page at a time, each checked as it lands. Give the copy its own entrances in
+   the world's hand, so it holds its own against the scene. → `references/copy-motion.md`
 5. **Audit.** Every beat of every page, at several scroll positions and window sizes, and the
    motion driven by hand. Fix what is off before the owner sees it. → `references/review-and-shipping.md`
 6. **Performance.** The engine already paces itself; measure the new world on a weak GPU and a
