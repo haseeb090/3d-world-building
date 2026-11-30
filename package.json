@@ -12,7 +12,6 @@
   "bugs": {
     "url": "https://github.com/haseeb090/3d-world-building/issues"
   },
-  "private": true,
   "bin": {
     "3d-world-building": "bin/cli.cjs"
   },
@@ -27,6 +26,7 @@
   },
   "keywords": [
     "agent-skill",
+    "agent-skills",
     "claude-code",
     "codex",
     "three.js",
@@ -34,6 +34,7 @@
     "next.js",
     "webgl",
     "scroll",
-    "3d"
+    "3d",
+    "3d-website"
   ]
 }

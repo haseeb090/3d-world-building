@@ -32,6 +32,8 @@ Ten worlds, a cleaner starter, and guards on the camera.
   - review notes on showing work.
 - **The README** shows every world, every ride beat by beat, one world under four themes, and
   the site on a phone, all from real frames.
+- **On npm** as `3d-world-building`: `npx 3d-world-building install` runs the skills installer,
+  and `npx 3d-world-building new my-site --world reef` starts a site without an agent.
 
 ## 0.2.0
 

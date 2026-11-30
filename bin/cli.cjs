@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // A small front door, for starting a site without an agent:
 //
+//   npx 3d-world-building install [flags for the skills installer]
 //   npx 3d-world-building new <folder> [--world name] [--theme name]
 //   npx 3d-world-building worlds
 //
-// Installing the skill into an agent is done by the agents' own installers (see the README).
+// "install" hands over to the open skills installer, which puts the skill where each agent reads it.
 const { spawnSync } = require("child_process")
 const fs = require("fs")
 const path = require("path")
@@ -12,7 +13,14 @@ const path = require("path")
 const skill = path.join(__dirname, "..", "skills", "3d-world-building")
 const [command, ...rest] = process.argv.slice(2)
 
-if (command === "new") {
+if (command === "install") {
+  const args = ["skills", "add", "haseeb090/3d-world-building", ...rest]
+  // shortcut: on Windows npx is a .cmd and needs a shell, so a flag holding a space would split; quote flags if that is ever needed.
+  const run = spawnSync("npx", args, { stdio: "inherit", shell: process.platform === "win32" })
+  // 127 and 9009 are the shells' "command not found".
+  if (run.error || run.status === 127 || run.status === 9009) console.log(`npx was not found. Run this where it is:\n\n  npx ${args.join(" ")}`)
+  process.exit(run.status ?? 1)
+} else if (command === "new") {
   process.exit(spawnSync(process.execPath, [path.join(skill, "scripts", "new-site.cjs"), ...rest], { stdio: "inherit" }).status ?? 1)
 } else if (command === "worlds") {
   const worlds = JSON.parse(fs.readFileSync(path.join(skill, "worlds", "index.json"), "utf8"))
@@ -21,6 +29,9 @@ if (command === "new") {
   const names = Object.keys(JSON.parse(fs.readFileSync(path.join(skill, "worlds", "index.json"), "utf8"))).join("|")
   console.log(`3d-world-building
 
+  install [flags]
+                 add the skill to your agents: runs npx skills add haseeb090/3d-world-building,
+                 passing flags such as -a codex -g on
   new <folder> [--world ${names}] [--theme name]
                  start a site that already builds and rides
   worlds         list the example worlds

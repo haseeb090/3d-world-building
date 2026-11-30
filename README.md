@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.jpg" alt="3D World Building: one continuous world running from a dawn valley past a temple, a cafe, a harbour and a night street up into orbit, with a camera's path threaded through it" width="100%">
+  <img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/banner.jpg" alt="3D World Building: one continuous world running from a dawn valley past a temple, a cafe, a harbour and a night street up into orbit, with a camera's path threaded through it" width="100%">
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@ from a site the skill made, captured in Chrome from the example worlds as they s
 ## A real ride
 
 <p align="center">
-  <img src="docs/ride.gif" alt="Scrolling through four example worlds: down to a harbour, up a temple path under falling leaves, along a street at night in the rain, past a space station over a planet" width="100%">
+  <img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride.gif" alt="Scrolling through four example worlds: down to a harbour, up a temple path under falling leaves, along a street at night in the rain, past a space station over a planet" width="100%">
 </p>
 
 Four of the ten example worlds, each straight out of the scaffolder and scrolled in a real
@@ -44,24 +44,24 @@ show most of what a world can be made of.
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/world-valley.jpg" alt="A river valley in morning light: pine woods on the slopes, a cabin by the water, a small jetty"><br><b><code>valley</code></b> · open country<br><sub>Terrain from two small functions, hundreds of instanced trees and rocks, a river, seed in the morning air.</sub><br><sub><i>Suits a retreat, an outdoor brand, a personal site about a slower life.</i></sub></td>
-    <td width="50%" valign="top"><img src="docs/world-temple.jpg" alt="A temple approach: stone lanterns along a paved path to a hall, maples and a red bridge"><br><b><code>temple</code></b> · buildings and gardens<br><sub>Swept roofs, turned shapes, one stone lantern set down eighteen times, leaves coming down over the path.</sub><br><sub><i>Suits heritage, craft, hospitality, a practice built on care.</i></sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-valley.jpg" alt="A river valley in morning light: pine woods on the slopes, a cabin by the water, a small jetty"><br><b><code>valley</code></b> · open country<br><sub>Terrain from two small functions, hundreds of instanced trees and rocks, a river, seed in the morning air.</sub><br><sub><i>Suits a retreat, an outdoor brand, a personal site about a slower life.</i></sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-temple.jpg" alt="A temple approach: stone lanterns along a paved path to a hall, maples and a red bridge"><br><b><code>temple</code></b> · buildings and gardens<br><sub>Swept roofs, turned shapes, one stone lantern set down eighteen times, leaves coming down over the path.</sub><br><sub><i>Suits heritage, craft, hospitality, a practice built on care.</i></sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/world-cafe.jpg" alt="A coffee shop counter: an espresso machine, shelves of jars and pendant lamps"><br><b><code>cafe</code></b> · an interior<br><sub>Walls with openings, lamps of the room's own, light through the windows, dust turning in it.</sub><br><sub><i>Suits food and drink, a shop, a neighbourhood business.</i></sub></td>
-    <td width="50%" valign="top"><img src="docs/world-harbour.jpg" alt="A harbour town on a green hill above a quay with cranes, boats and a curved breakwater"><br><b><code>harbour</code></b> · land meeting water<br><sub>One terrain from hills to sea bed, a moving sea, jetties, boats, a striped lighthouse. Flat illustrated light.</sub><br><sub><i>Suits trade and logistics, travel, a business on the coast.</i></sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-cafe.jpg" alt="A coffee shop counter: an espresso machine, shelves of jars and pendant lamps"><br><b><code>cafe</code></b> · an interior<br><sub>Walls with openings, lamps of the room's own, light through the windows, dust turning in it.</sub><br><sub><i>Suits food and drink, a shop, a neighbourhood business.</i></sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-harbour.jpg" alt="A harbour town on a green hill above a quay with cranes, boats and a curved breakwater"><br><b><code>harbour</code></b> · land meeting water<br><sub>One terrain from hills to sea bed, a moving sea, jetties, boats, a striped lighthouse. Flat illustrated light.</sub><br><sub><i>Suits trade and logistics, travel, a business on the coast.</i></sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/world-reef.jpg" alt="A sunken wooden ship on pale sand in blue water, its ribs bare and its mast still standing"><br><b><code>reef</code></b> · under water<br><sub>A reef by a drop-off, eight hundred instanced corals, kelp and rocks, a hull from one function, a lit bell, bubbles in blue water.</sub><br><sub><i>Suits an ocean cause, a dive school, a marine research group.</i></sub></td>
-    <td width="50%" valign="top"><img src="docs/world-street.jpg" alt="A street at night: lit shop windows, signs and strings of lights over a wet road"><br><b><code>street</code></b> · a place at night<br><sub>Shopfronts lit from within, glowing signs and lamp heads, real lamps on the road, rain.</sub><br><sub><i>Suits nightlife, music, restaurants, a city's businesses.</i></sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-reef.jpg" alt="A sunken wooden ship on pale sand in blue water, its ribs bare and its mast still standing"><br><b><code>reef</code></b> · under water<br><sub>A reef by a drop-off, eight hundred instanced corals, kelp and rocks, a hull from one function, a lit bell, bubbles in blue water.</sub><br><sub><i>Suits an ocean cause, a dive school, a marine research group.</i></sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-street.jpg" alt="A street at night: lit shop windows, signs and strings of lights over a wet road"><br><b><code>street</code></b> · a place at night<br><sub>Shopfronts lit from within, glowing signs and lamp heads, real lamps on the road, rain.</sub><br><sub><i>Suits nightlife, music, restaurants, a city's businesses.</i></sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/world-factory.jpg" alt="Two orange robot arms welding in a fenced cell on a factory floor, racking with cartons behind"><br><b><code>factory</code></b> · a place of work<br><sub>Trusses and skylights the sun comes through, presses and robots built in code, hundreds of instanced parts and cartons, warm dust in the air.</sub><br><sub><i>Suits manufacturing, logistics, hardware, software for operations.</i></sub></td>
-    <td width="50%" valign="top"><img src="docs/world-desk.jpg" alt="A walnut desk at evening under a brass lamp: a laptop, an open notebook, pencils and a mug by a window"><br><b><code>desk</code></b> · a small world<br><sub>A desk at ten times life under one real lamp, instanced keys and books, a page written as you arrive, dust in the lamplight.</sub><br><sub><i>Suits a personal site, a writer, a designer, a consultant.</i></sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-factory.jpg" alt="Two orange robot arms welding in a fenced cell on a factory floor, racking with cartons behind"><br><b><code>factory</code></b> · a place of work<br><sub>Trusses and skylights the sun comes through, presses and robots built in code, hundreds of instanced parts and cartons, warm dust in the air.</sub><br><sub><i>Suits manufacturing, logistics, hardware, software for operations.</i></sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-desk.jpg" alt="A walnut desk at evening under a brass lamp: a laptop, an open notebook, pencils and a mug by a window"><br><b><code>desk</code></b> · a small world<br><sub>A desk at ten times life under one real lamp, instanced keys and books, a page written as you arrive, dust in the lamplight.</sub><br><sub><i>Suits a personal site, a writer, a designer, a consultant.</i></sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/world-orbit.jpg" alt="A space station's solar panels and hull over the curve of a planet against a black sky"><br><b><code>orbit</code></b> · no ground at all<br><sub>A station from three.js's own shapes, a planet painted point by point, one hard sun.</sub><br><sub><i>Suits space, satellites, deep technology, research.</i></sub></td>
-    <td width="50%" valign="top"><img src="docs/world-network.jpg" alt="Glowing network hubs in green-black haze, a coral route running through a cage of struts"><br><b><code>network</code></b> · a structure in open space<br><sub>A network in deep haze: hubs built in code, hundreds of instanced devices, one message's route lit piece by piece as you scroll.</sub><br><sub><i>Suits AI, data, infrastructure, developer tools.</i></sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-orbit.jpg" alt="A space station's solar panels and hull over the curve of a planet against a black sky"><br><b><code>orbit</code></b> · no ground at all<br><sub>A station from three.js's own shapes, a planet painted point by point, one hard sun.</sub><br><sub><i>Suits space, satellites, deep technology, research.</i></sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-network.jpg" alt="Glowing network hubs in green-black haze, a coral route running through a cage of struts"><br><b><code>network</code></b> · a structure in open space<br><sub>A network in deep haze: hubs built in code, hundreds of instanced devices, one message's route lit piece by piece as you scroll.</sub><br><sub><i>Suits AI, data, infrastructure, developer tools.</i></sub></td>
   </tr>
 </table>
 
@@ -70,16 +70,16 @@ show most of what a world can be made of.
 Each home page is four beats: an opening, two stops that each show something the builder can do,
 and an ending that stands for the visitor's next step.
 
-<details><summary><b>valley</b>: down the river to a cabin</summary><br><img src="docs/ride-valley.jpg" alt="The valley ride in four frames: from the air, the river, a bridge built as you arrive, the cabin" width="100%"></details>
-<details><summary><b>temple</b>: through the gate to the hall</summary><br><img src="docs/ride-temple.jpg" alt="The temple ride in four frames: the gate, the lantern path, the bridge, the hall" width="100%"></details>
-<details><summary><b>cafe</b>: from the door to the counter</summary><br><img src="docs/ride-cafe.jpg" alt="The cafe ride in four frames: the room from the door, the counter, the window seats, the shelves" width="100%"></details>
-<details><summary><b>harbour</b>: from the hill to the lighthouse</summary><br><img src="docs/ride-harbour.jpg" alt="The harbour ride in four frames: the town from the hill, the quay, the moorings, the lighthouse" width="100%"></details>
-<details><summary><b>reef</b>: down onto the reef, past the wreck, to a diving bell</summary><br><img src="docs/ride-reef.jpg" alt="The reef ride in four frames: the reef garden from above, corals close to, the wreck, the lit diving bell" width="100%"></details>
-<details><summary><b>street</b>: down the street at night to a lit doorway</summary><br><img src="docs/ride-street.jpg" alt="The street ride in four frames: the street from above, lit shopfronts, lamps on the road, the doorway" width="100%"></details>
-<details><summary><b>factory</b>: from the roof, along the line, to the loading dock</summary><br><img src="docs/ride-factory.jpg" alt="The factory ride in four frames: the hall from the roof walkway, the line, the weld cell, the loading dock" width="100%"></details>
-<details><summary><b>desk</b>: from the lamp, across the desk, to a notebook</summary><br><img src="docs/ride-desk.jpg" alt="The desk ride in four frames: the whole desk under the lamp, the books and the plant, the laptop, the open notebook" width="100%"></details>
-<details><summary><b>orbit</b>: in to a station and round to the dock</summary><br><img src="docs/ride-orbit.jpg" alt="The orbit ride in four frames: the station over the planet, the ring, the solar panels, the docking capsule" width="100%"></details>
-<details><summary><b>network</b>: one message, from a device to its answer</summary><br><img src="docs/ride-network.jpg" alt="The network ride in four frames: the whole network, the first hop, the hubs, the answering node" width="100%"></details>
+<details><summary><b>valley</b>: down the river to a cabin</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-valley.jpg" alt="The valley ride in four frames: from the air, the river, a bridge built as you arrive, the cabin" width="100%"></details>
+<details><summary><b>temple</b>: through the gate to the hall</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-temple.jpg" alt="The temple ride in four frames: the gate, the lantern path, the bridge, the hall" width="100%"></details>
+<details><summary><b>cafe</b>: from the door to the counter</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-cafe.jpg" alt="The cafe ride in four frames: the room from the door, the counter, the window seats, the shelves" width="100%"></details>
+<details><summary><b>harbour</b>: from the hill to the lighthouse</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-harbour.jpg" alt="The harbour ride in four frames: the town from the hill, the quay, the moorings, the lighthouse" width="100%"></details>
+<details><summary><b>reef</b>: down onto the reef, past the wreck, to a diving bell</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-reef.jpg" alt="The reef ride in four frames: the reef garden from above, corals close to, the wreck, the lit diving bell" width="100%"></details>
+<details><summary><b>street</b>: down the street at night to a lit doorway</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-street.jpg" alt="The street ride in four frames: the street from above, lit shopfronts, lamps on the road, the doorway" width="100%"></details>
+<details><summary><b>factory</b>: from the roof, along the line, to the loading dock</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-factory.jpg" alt="The factory ride in four frames: the hall from the roof walkway, the line, the weld cell, the loading dock" width="100%"></details>
+<details><summary><b>desk</b>: from the lamp, across the desk, to a notebook</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-desk.jpg" alt="The desk ride in four frames: the whole desk under the lamp, the books and the plant, the laptop, the open notebook" width="100%"></details>
+<details><summary><b>orbit</b>: in to a station and round to the dock</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-orbit.jpg" alt="The orbit ride in four frames: the station over the planet, the ring, the solar panels, the docking capsule" width="100%"></details>
+<details><summary><b>network</b>: one message, from a device to its answer</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-network.jpg" alt="The network ride in four frames: the whole network, the first hop, the hubs, the answering node" width="100%"></details>
 
 ## One world, any look
 
@@ -89,12 +89,12 @@ four of the starter's placeholder themes:
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/look-cedar.jpg" alt="The temple path in late afternoon light, shaded in facets"><br><sub><code>cedar</code>: late afternoon, faceted</sub></td>
-    <td width="50%"><img src="docs/look-tide.jpg" alt="The temple path in bright, flat illustrated light"><br><sub><code>tide</code>: bright, flat illustrated light</sub></td>
+    <td width="50%"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/look-cedar.jpg" alt="The temple path in late afternoon light, shaded in facets"><br><sub><code>cedar</code>: late afternoon, faceted</sub></td>
+    <td width="50%"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/look-tide.jpg" alt="The temple path in bright, flat illustrated light"><br><sub><code>tide</code>: bright, flat illustrated light</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/look-lamplight.jpg" alt="The temple path under a lilac evening sky"><br><sub><code>lamplight</code>: a lilac evening</sub></td>
-    <td width="50%"><img src="docs/look-walnut.jpg" alt="The temple path at night with its lanterns lit"><br><sub><code>walnut</code>: night, the lanterns lit</sub></td>
+    <td width="50%"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/look-lamplight.jpg" alt="The temple path under a lilac evening sky"><br><sub><code>lamplight</code>: a lilac evening</sub></td>
+    <td width="50%"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/look-walnut.jpg" alt="The temple path at night with its lanterns lit"><br><sub><code>walnut</code>: night, the lanterns lit</sub></td>
   </tr>
 </table>
 
@@ -106,10 +106,10 @@ recommends one.
 
 <table>
   <tr>
-    <td width="25%"><img src="docs/phone-desk.jpg" alt="The desk world on a phone: the desk above, the copy on a sheet below"></td>
-    <td width="25%"><img src="docs/phone-reef.jpg" alt="The reef world on a phone"></td>
-    <td width="25%"><img src="docs/phone-street.jpg" alt="The street world on a phone"></td>
-    <td width="25%"><img src="docs/phone-network.jpg" alt="The network world on a phone"></td>
+    <td width="25%"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/phone-desk.jpg" alt="The desk world on a phone: the desk above, the copy on a sheet below"></td>
+    <td width="25%"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/phone-reef.jpg" alt="The reef world on a phone"></td>
+    <td width="25%"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/phone-street.jpg" alt="The street world on a phone"></td>
+    <td width="25%"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/phone-network.jpg" alt="The network world on a phone"></td>
   </tr>
 </table>
 
@@ -225,6 +225,13 @@ npx skills add haseeb090/3d-world-building                         # asks which 
 npx skills add haseeb090/3d-world-building -a claude-code -a codex -g  # or say so
 ```
 
+From npm, which runs that same installer and passes your flags on:
+
+```bash
+npx 3d-world-building install                                         # asks which agents
+npx 3d-world-building install -a claude-code -a codex -g              # or say so
+```
+
 As a Claude Code plugin:
 
 ```
@@ -249,8 +256,7 @@ npx skills add pbakaus/impeccable
 ## Start a site without an agent
 
 ```bash
-git clone https://github.com/haseeb090/3d-world-building
-node 3d-world-building/bin/cli.cjs new my-site --world reef   # cli.cjs worlds lists all ten
+npx 3d-world-building new my-site --world reef               # npx 3d-world-building worlds lists all ten
 cd my-site
 npm install
 npm run dev                                                   # http://localhost:3000
@@ -300,8 +306,8 @@ Version 0.3.0. Say what you find.
 ## Made by
 
 <p align="center">
-  <a href="https://www.haseebkhizar.com"><img src="docs/brand/haseeb-khizar.png" alt="Made by Haseeb Khizar, Software Architect and AI Consultant" width="49%"></a>
-  <a href="https://hirubix.com"><img src="docs/brand/rubix-labs.png" alt="Sponsored by Rubix Labs" width="49%"></a>
+  <a href="https://www.haseebkhizar.com"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/brand/haseeb-khizar.png" alt="Made by Haseeb Khizar, Software Architect and AI Consultant" width="49%"></a>
+  <a href="https://hirubix.com"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/brand/rubix-labs.png" alt="Sponsored by Rubix Labs" width="49%"></a>
 </p>
 
 3D World Building is made by [Haseeb Khizar](https://www.haseebkhizar.com), and grew out of
