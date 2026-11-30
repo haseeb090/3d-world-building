@@ -4,7 +4,7 @@
   "description": "An agent skill that builds websites which are 3D worlds travelled by scrolling: any world, made in code, with a palette designed from the brief.",
   "license": "MIT",
   "author": "Haseeb Khizar (https://github.com/haseeb090)",
-  "homepage": "https://github.com/haseeb090/3d-world-building",
+  "homepage": "https://haseeb090.github.io/3d-world-building/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/haseeb090/3d-world-building.git"

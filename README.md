@@ -22,6 +22,8 @@
 npx skills add haseeb090/3d-world-building
 ```
 
+<p align="center"><b><a href="https://haseeb090.github.io/3d-world-building/">See it live: all ten worlds in your browser</a></b></p>
+
 <sub>The banner is an illustration of the idea. Every other picture on this page is a real frame
 from a site the skill made, captured in Chrome from the example worlds as they ship.</sub>
 
@@ -40,7 +42,8 @@ the scroll position is the ride's clock.
 Every site starts from the example world nearest its subject, already riding in the first minute.
 Then the agent designs the site's own world, palette and light from its brief. The examples are
 placeholders that prove the machinery; each is a different kind of place, so between them they
-show most of what a world can be made of.
+show most of what a world can be made of. [See them live](https://haseeb090.github.io/3d-world-building/)
+and scroll through each one.
 
 <table>
   <tr>
