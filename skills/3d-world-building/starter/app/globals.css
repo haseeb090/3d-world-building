@@ -182,8 +182,9 @@ a {
   color: var(--j-on-accent);
 }
 
-/* On a phone the picker keeps to one line and scrolls sideways, so it never covers the copy. */
-@media (max-width: 640px) {
+/* On a phone, or any screen short of height (a phone held sideways), the picker keeps to one line
+   and scrolls sideways, so it never covers the copy. */
+@media (max-width: 640px), (max-height: 600px) {
   .theme-picker {
     flex-wrap: nowrap;
     justify-content: flex-start;

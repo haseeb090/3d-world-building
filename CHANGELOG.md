@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.1
+
+Short screens.
+
+- **Copy that fits a phone held sideways**, or any screen under 600px tall. The type steps down,
+  the copy keeps to the room between the header and the palette picker, and a sheet that still
+  does not fit scrolls within itself. The scroll cue is left out there, as on phones. Before, the
+  network world's second page ran under the picker.
+- **The palette picker keeps to one line** on short screens as well as narrow ones.
+- **On a desktop the scroll cue stands above the picker** while palettes are on trial. The
+  picker's two lines covered it in every world.
+
 ## 0.3.0
 
 Ten worlds, a cleaner starter, and guards on the camera.

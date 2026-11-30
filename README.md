@@ -295,7 +295,7 @@ skills/3d-world-building/
 
 ## Status
 
-Version 0.3.0. Say what you find.
+Version 0.3.1. Say what you find.
 
 - Built and checked on Windows 11 with Chrome. On Linux (Ubuntu, under WSL) a new site installs
   and passes its tests. Not yet run on macOS, and sites made with it have not been checked in

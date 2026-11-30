@@ -837,6 +837,90 @@ body:has(.journey-main) .site-footer .footer-base {
   }
 }
 
+/* Short screens (a phone held sideways, a small window): the copy keeps to the room between the
+   header and the foot, where the picker and the progress bar are. Smaller type first; a sheet that
+   still does not fit scrolls within itself rather than go under either. The scroll cue is left out,
+   as on phones: under the opening copy there is no room for it. */
+@media (max-height: 600px) {
+  .journey-main {
+    --journey-room-top: 4rem;
+    --journey-room-foot: 4.2rem;
+  }
+
+  .journey-main .journey-beat--hero,
+  .journey-main .journey-beat--intro {
+    padding-top: var(--journey-room-top);
+    padding-bottom: var(--journey-room-foot);
+  }
+
+  .journey-main .journey-panel--hero h1 {
+    margin-bottom: 0.7rem;
+    font-size: clamp(1.75rem, 9svh, 6rem);
+  }
+
+  .journey-main .journey-panel--title h1 {
+    margin-bottom: 0.7rem;
+    font-size: clamp(1.8rem, 9svh, 4.6rem);
+  }
+
+  .journey-main .journey-lede {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .journey-main .journey-panel--sheet {
+    max-height: calc(100svh - var(--journey-room-top) - var(--journey-room-foot));
+    padding: 1rem 1.25rem;
+    overflow-y: auto;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.3rem, 6svh, 3rem);
+  }
+
+  .journey-main .journey-panel--sheet h3 {
+    font-size: clamp(1.2rem, 5svh, 2.4rem);
+  }
+
+  .journey-main .journey-panel--sheet p {
+    margin-bottom: 0.7rem;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+
+  .journey-main .journey-cue {
+    display: none;
+  }
+}
+
+/* Wider than a phone, so the panels hang from the top, just under the header, and the foot holds
+   only the picker's one line (the progress rail is at the side). */
+@media (max-height: 600px) and (min-width: 768px) {
+  .journey-main {
+    --journey-room-foot: 3.75rem;
+  }
+
+  .journey-main .journey-panel {
+    top: var(--journey-room-top);
+  }
+
+  /* The opening panels are not sticky: an offset would only push them down. */
+  .journey-main .journey-panel--hero,
+  .journey-main .journey-panel--title {
+    top: auto;
+  }
+}
+
+/* While palettes are on trial, the picker's two lines at the foot would cover the scroll cue: it
+   stands above them. (The picker goes once a theme is chosen, and the cue drops back.) */
+@media (min-height: 601px) and (min-width: 768px) {
+  body:has(.theme-picker) .journey-main .journey-cue {
+    bottom: 7rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .journey-root .journey-stage canvas,
   .journey-main,
