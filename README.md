@@ -294,8 +294,9 @@ skills/3d-world-building/
 
 Version 0.3.0. Say what you find.
 
-- Built and checked on Windows 11 with Chrome. Not yet run on macOS or Linux, and sites made
-  with it have not been checked in Safari, Firefox or on real phones.
+- Built and checked on Windows 11 with Chrome. On Linux (Ubuntu, under WSL) a new site installs
+  and passes its tests. Not yet run on macOS, and sites made with it have not been checked in
+  Safari, Firefox or on real phones.
 - All ten example worlds are scaffolded, tested, built and pictured page by page. The skill has
   not yet been used to build a whole site from interview to launch, and the four newest worlds
   have not been timed on a weak graphics card.

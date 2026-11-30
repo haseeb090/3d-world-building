@@ -17,8 +17,8 @@ if (command === "install") {
   const args = ["skills", "add", "haseeb090/3d-world-building", ...rest]
   // shortcut: on Windows npx is a .cmd and needs a shell, so a flag holding a space would split; quote flags if that is ever needed.
   const run = spawnSync("npx", args, { stdio: "inherit", shell: process.platform === "win32" })
-  // 127 and 9009 are the shells' "command not found".
-  if (run.error || run.status === 127 || run.status === 9009) console.log(`npx was not found. Run this where it is:\n\n  npx ${args.join(" ")}`)
+  // A missing npx gives no one exit code across shells, so any failure prints the command.
+  if (run.status !== 0) console.log(`\nThat did not finish. If npx is missing here, run this where it is:\n\n  npx ${args.join(" ")}`)
   process.exit(run.status ?? 1)
 } else if (command === "new") {
   process.exit(spawnSync(process.execPath, [path.join(skill, "scripts", "new-site.cjs"), ...rest], { stdio: "inherit" }).status ?? 1)
