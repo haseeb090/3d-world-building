@@ -61,6 +61,11 @@ for (const [file, to] of Object.entries(WORLD)) {
   count++
 }
 
+// Each example has a name in the header and tab until the owner supplies their own.
+const siteFile = path.join(target, "data/site.js")
+const exampleName = world.charAt(0).toUpperCase() + world.slice(1)
+fs.writeFileSync(siteFile, fs.readFileSync(siteFile, "utf8").replace('name: "Journey Site"', 'name: ' + JSON.stringify(exampleName)))
+
 // The theme the site ships with.
 const themeFile = path.join(target, "components/journey/theme.js")
 const theme = option("--theme") || worlds[world].theme

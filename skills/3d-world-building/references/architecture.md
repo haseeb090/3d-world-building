@@ -30,7 +30,7 @@ app/(journey)/layout.js
     Stage  (ssr: false)            <Canvas frameloop="never"> + Driver, which owns the frame loop
       Scene (components/journey/Scene.js) each picture: camera from the rail, the light, then the world
         sky, terrain, what is built, what is scattered, water, lamps, the page's own Scene
-    Loader                         the cover over first load and every change of page
+    Loader                         the warm-up mark over the canvas, behind the HTML
     {children}                        the page
       <XRoute>  ->  <JourneyPage journey={...} panel={...}>
                                       beats as tall <section>s of real HTML, the chapter rail,
@@ -43,6 +43,8 @@ app/(journey)/layout.js
 - **One store, outside React** (`store.js`). The page and the scene are separate React trees,
   and values that change sixty times a second must not pass through React state. React is told
   only of rare events (a new page, the scene ready).
+- The opening title usually sits over the scene. In `routes/copy.js`, set `sheet: true` on
+  `hero` or `intro` when a bright sign or a detailed landscape crosses the lettering.
 - **Time is measured in beats.** `ride.target` is where the scroll is; `ride.t` follows it on a
   critically damped spring (`stepRide`), so a mouse wheel's steps do not shudder the camera, and
   is also held to a pan speed through a move. Every journey has a timeline of its own:
@@ -53,12 +55,12 @@ app/(journey)/layout.js
 - **The scene is drawn only when a picture is due.** `frameloop="never"` hands the loop to the
   `Driver` in `Stage.js`, which asks `drawGap` how long the scene may wait, steps the store
   and draws. Everything in `performance.md` hangs on this.
-- **The loader** covers first load and every internal link or history move, and the scene cuts
-  to the new journey beneath it. Shaders of whatever the new page mounts are compiled in the
-  background before it lifts.
-- **Devices.** `lite` (a narrow window, or four cores or fewer) drops shadows, antialiasing and
-  the top resolution. `still` (reduced motion) holds time-based animation. With no WebGL, or a
-  lost context that does not come back, the copy stays readable over the page's own background.
+- **The loader** sits over the canvas while its shaders compile. The page and its links are
+  already visible over the theme’s background. The mark starts only after a WebGL 2 context
+  is found. A failed renderer returns to the HTML view.
+- **Devices.** A software renderer, narrow window or machine with four cores or fewer starts
+  in `lite`. Reduced motion cuts the scene to each beat’s midpoint and holds its clock and
+  pointer lean. The page’s reading position and progress still follow the scroll.
 
 ## What a world file is
 

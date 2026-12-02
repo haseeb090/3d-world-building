@@ -15,14 +15,14 @@
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000">
   <img alt="three.js r170" src="https://img.shields.io/badge/three.js-r170-049EF4">
   <img alt="React Three Fiber 9" src="https://img.shields.io/badge/React_Three_Fiber-9-2D2D2D">
-  <img alt="Example worlds: 10" src="https://img.shields.io/badge/example_worlds-10-2F6F8F">
+  <img alt="Example worlds: 13" src="https://img.shields.io/badge/example_worlds-13-2F6F8F">
 </p>
 
 ```bash
 npx skills add haseeb090/3d-world-building
 ```
 
-<p align="center"><b><a href="https://haseeb090.github.io/3d-world-building/">See it live: all ten worlds in your browser</a></b></p>
+<p align="center"><b><a href="https://haseeb090.github.io/3d-world-building/">Explore the live world gallery</a></b></p>
 
 <sub>The banner is an illustration of the idea. Every other picture on this page is a real frame
 from a site the skill made, captured in Chrome from the example worlds as they ship.</sub>
@@ -33,17 +33,24 @@ from a site the skill made, captured in Chrome from the example worlds as they s
   <img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride.gif" alt="Scrolling through four example worlds: down to a harbour, up a temple path under falling leaves, along a street at night in the rain, past a space station over a planet" width="100%">
 </p>
 
-Four of the ten example worlds, each straight out of the scaffolder and scrolled in a real
+Four example worlds, each straight out of the scaffolder and scrolled in a real
 browser. The copy is ordinary HTML riding over one 3D scene that keeps running from page to page:
 the scroll position is the ride's clock.
 
-## Ten worlds to start from
+## Thirteen worlds to start from
 
 Every site starts from the example world nearest its subject, already riding in the first minute.
 Then the agent designs the site's own world, palette and light from its brief. The examples are
 placeholders that prove the machinery; each is a different kind of place, so between them they
-show most of what a world can be made of. [See them live](https://haseeb090.github.io/3d-world-building/)
-and scroll through each one.
+show how to build landscapes, interiors, mechanisms and abstract spaces.
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-glasshouse.jpg" alt="Arched ironwork and planting beds inside a botanical glasshouse"><br><b><a href="https://haseeb090.github.io/3d-world-building/glasshouse/">Glasshouse</a></b> · botanical architecture<br><sub>Repeated iron bays frame a lily pond, a propagation bench and a palm canopy.</sub><br><sub><i>Suits a garden, a botanical collection or a museum.</i></sub></td>
+    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-railway.jpg" alt="A red alpine train on a stone viaduct above a wooded gorge"><br><b><a href="https://haseeb090.github.io/3d-world-building/railway/">Alpine Railway</a></b> · mountain transport<br><sub>Follow a red passenger train from the open arches above a mountain river to the station platform.</sub><br><sub><i>Suits a railway, a walking holiday or a transport museum.</i></sub></td>
+    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-cinema.jpg" alt="Velvet seats, a gilded proscenium and the screen of an Art Deco cinema"><br><b><a href="https://haseeb090.github.io/3d-world-building/cinema/">Picture Palace</a></b> · Art Deco cinema<br><sub>Step beneath the marquee into ruby velvet seats, jade plasterwork and opal lamps, with a moonlit skyline on the screen.</sub><br><sub><i>Suits an independent cinema, a film festival or a performing arts venue.</i></sub></td>
+  </tr>
+</table>
 
 <table>
   <tr>
@@ -72,6 +79,10 @@ and scroll through each one.
 
 Each home page is four beats: an opening, two stops that each show something the builder can do,
 and an ending that stands for the visitor's next step.
+
+<details><summary><b>glasshouse</b> · from the iron entrance to the palm canopy</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-glasshouse.jpg" alt="The entrance, lily pond, propagation bench and canopy" width="100%"></details>
+<details><summary><b>railway</b> · across the gorge</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-railway.jpg" alt="Four stops along the railway, from the viaduct to the carriage and platform" width="100%"></details>
+<details><summary><b>cinema</b> · an evening at the picture palace</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-cinema.jpg" alt="Four views of the picture palace, including its marquee, auditorium and screen" width="100%"></details>
 
 <details><summary><b>valley</b>: down the river to a cabin</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-valley.jpg" alt="The valley ride in four frames: from the air, the river, a bridge built as you arrive, the cabin" width="100%"></details>
 <details><summary><b>temple</b>: through the gate to the hall</summary><br><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/ride-temple.jpg" alt="The temple ride in four frames: the gate, the lantern path, the bridge, the hall" width="100%"></details>
@@ -120,19 +131,27 @@ On a phone the copy docks as a sheet over the lower half and the world fills the
 give the phone a camera rail of its own, so the subject sits where it is seen. Phones that cannot
 keep up get a lighter picture first, then fewer pixels.
 
+<details><summary>Glasshouse, Railway and Cinema on a phone</summary>
+<table><tr>
+  <td width="33%"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/phone-glasshouse.jpg" alt="Lily pond and planting beds above the glasshouse reading panel"></td>
+  <td width="33%"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/phone-railway.jpg" alt="The alpine railway framed for a portrait screen"></td>
+  <td width="33%"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/phone-cinema.jpg" alt="The picture palace framed for a portrait screen"></td>
+</tr></table>
+</details>
+
 ## Worlds it can build
 
-The examples are ten points in a wider catalogue. `references/world-ideas.md` in the skill has
+The examples are thirteen points in a wider catalogue. `references/world-ideas.md` in the skill has
 nearly fifty, by kind: who each suits, what it is made of, how the ride goes, and which example to
 start from.
 
 | Kind | Ideas | Start from |
 |---|---|---|
-| Open country | a valley walk, a mountain ascent, a coastline, a vineyard through a day, a desert road, a forest floor, terraces | `valley` |
+| Open country | a valley walk, a mountain ascent, an alpine railway, a coastline, a vineyard through a day, a desert road, a forest floor, terraces | `valley`, `railway` |
 | Water | a river from source to sea, a harbour, a lake house, under the sea | `harbour`, `reef` |
-| Gardens and sacred places | a temple approach, a cloister, a walled garden through the seasons, a glasshouse, a ruin | `temple` |
+| Gardens and sacred places | a temple approach, a cloister, a walled garden through the seasons, a glasshouse, a ruin | `temple`, `glasshouse` |
 | Streets and towns | a market street, a hill town, a city at night, a station, a festival ground | `street` |
-| Interiors | a coffee shop, a workshop, a gallery, a library, a home room by room, a restaurant, a shop, a theatre | `cafe` |
+| Interiors | a coffee shop, a workshop, a gallery, a library, a home room by room, a restaurant, a shop, a cinema | `cafe`, `cinema` |
 | Places of work | a factory line, a laboratory, a construction site, a control room, a warehouse, a data centre | `factory` |
 | Small worlds | a model on a table, a desk, a map table, inside a watch or an engine, a terrarium | `desk` |
 | No ground at all | orbit, islands in the air, a cloud of things, a network made visible | `orbit`, `network` |
@@ -209,7 +228,8 @@ is open". Everything that fixed that is in the engine every new site starts with
   is instanced, what drifts in the air is moved on the GPU, and shadows are kept while nothing
   moves.
 - **It is a real website.** The copy is HTML, so search engines, AI assistants and screen
-  readers read the same page the visitor rides through. Reduced motion holds it still.
+  readers read the same page the visitor rides through. Text and links are visible from first
+  paint. Reduced motion holds a still view in each section and cuts when the reader enters the next.
 - **Its tests guard the ride**: every journey well formed, the view held still at every stop,
   the camera above the ground and clear of everything built on every rail, every theme
   readable, and the pacing rules.
@@ -259,7 +279,7 @@ npx skills add pbakaus/impeccable
 ## Start a site without an agent
 
 ```bash
-npx 3d-world-building new my-site --world reef               # npx 3d-world-building worlds lists all ten
+npx 3d-world-building new my-site --world reef               # npx 3d-world-building worlds lists the catalogue
 cd my-site
 npm install
 npm run dev                                                   # http://localhost:3000
@@ -281,29 +301,29 @@ skills/3d-world-building/
   scripts/                 capture, check and measure tools
   starter/                 the app a new site begins as: the engine, the builder,
                            terrain, scatter, air, water, shading, the theme
-  worlds/                  the ten example worlds
+  worlds/                  the example worlds and their index
   agents/openai.yaml       how Codex shows the skill
 ```
 
 ## Requirements
 
 - Node 20.9 or later.
-- A browser with WebGL 2 to view a site.
+- WebGL 2 for the 3D scene. The HTML pages also work with JavaScript or WebGL disabled.
 - For the capture and measuring scripts: Chrome, and `playwright-core` installed in the site
   (`npm i --prefix .journey-check/tools playwright-core`). They drive the Chrome already on the
   machine, headless, download nothing, and send nothing anywhere.
 
 ## Status
 
-Version 0.3.1. Say what you find.
+Version 0.3.2.
 
-- Built and checked on Windows 11 with Chrome. All ten example sites are also checked in Firefox
-  and in WebKit on Windows, at desktop size and with a phone profile. On Linux (Ubuntu, under
+- Built and checked on Windows 11 with Chrome. The original ten examples were also checked in
+  Firefox and WebKit on Windows, at desktop size and with a phone profile. On Linux (Ubuntu, under
   WSL) a new site installs and passes its tests. Not yet run on macOS, and sites made with it
   have not been checked in Safari itself or on real phones.
-- All ten example worlds are scaffolded, tested, built and pictured page by page. The skill has
-  not yet been used to build a whole site from interview to launch, and the four newest worlds
-  have not been timed on a weak graphics card.
+- All thirteen worlds were scaffolded, tested on Node 20.9 and 22.17, and built for production.
+  The new worlds have desktop and phone-sized Chrome captures. Weak-GPU timings and physical
+  phone testing for these three are still open.
 - Not built yet: flocks and shoals, people and animals, sound. Loaded 3D models are covered in
   the guides but not exercised by an example. `references/world-ideas.md` says how each would
   be added.

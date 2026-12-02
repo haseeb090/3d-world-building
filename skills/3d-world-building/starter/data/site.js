@@ -15,7 +15,7 @@ export const navigation = [
 
 export function createPageMetadata({ title, description = site.description, path = "/" }) {
   return {
-    title,
+    title: path === "/" ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
     openGraph: { title, description, url: path, siteName: site.name, type: "website" },

@@ -5,9 +5,8 @@ through, who it suits, what it is made of with this skill's tools, and how the r
 two or three that fit the brief, as rough rides (`world-design.md`), and prefer a world invented
 for the subject to anything here.
 
-"Start from" names the example world in `worlds/` whose structure is nearest:
-`valley` (open country), `temple` (buildings and gardens), `cafe` (an interior), `harbour` (land
-meeting water), `street` (a street after dark), `orbit` (no ground at all).
+“Start from” points to the example closest in structure. The full list and each example’s
+default palette are in `worlds/index.json`.
 
 ## Contents
 
@@ -33,6 +32,9 @@ Start from `valley`.
   climbs. Suits anything about effort and arrival: a training programme, a fund's record, a
   founder's story. Terrain with a high peak, rock above a tree line, snow by height, a cairn at
   the top. The ride is a climb; each stop looks back at how far down the last one is.
+- **An alpine railway.** Start from `railway` for a railway, a travel story or a transport
+  museum. Let the visitor see the whole viaduct from across the gorge before bringing the
+  camera close to the train and onto the platform.
 - **A coastline.** Along cliffs to a lighthouse or a harbour. Suits travel, shipping, a seaside
   business. Terrain that falls to a water sheet, sand by height, rocks scattered at the foot.
 - **A vineyard or farm through a day.** Rows on a slope, a barn, a table laid at the end. Suits
@@ -71,8 +73,8 @@ Start from `temple`.
 - **A walled garden through the seasons.** One path, four quarters, each a season. Suits a
   florist, a perfumer, a yearly programme. The light and the tints of the scatter change by
   quarter.
-- **A botanical glasshouse.** Iron and glass over palms and pools. Suits science, plants, a
-  museum. An interior with a great deal of sky: start from `cafe` and open the walls.
+- **A botanical glasshouse.** Start from `glasshouse` for a botanical collection or museum.
+  A row of iron bays sets the pace from a lily pond to the propagation bench and palm canopy.
 - **A ruin.** Columns, a broken stair, what the place was drawn faintly over what is left. Suits
   history, restoration, archaeology, a rebuild of anything.
 
@@ -110,8 +112,9 @@ Start from `cafe`.
   restaurants and food brands that want to show how it is made.
 - **A shop.** Shelves, a counter, the thing being sold in the visitor's hand at the end. Suits
   retail and a single hero product.
-- **A theatre.** Foyer, auditorium, stage, backstage. Suits performers, production companies,
-  an agency ("how the show is made").
+- **A picture palace.** Start from `cinema` for a cinema or film festival. Follow the marquee
+  lights into an auditorium, then turn toward the details that frame the screen. For a theatre,
+  carry the ride through the stage door and into the wings.
 
 ## Places of work
 

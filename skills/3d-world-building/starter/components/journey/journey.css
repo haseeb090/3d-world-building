@@ -86,10 +86,15 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   --journey-veil: linear-gradient(var(--j-veil-day-0) 0%, var(--j-veil-day-1) 48%, var(--j-veil-day-2) 100%);
 }
 
-.journey-root .journey-stage {
+.journey-backdrop {
   position: fixed;
   z-index: -1;
   background: var(--journey-veil);
+  inset: 0;
+}
+
+.journey-root .journey-stage {
+  position: absolute;
   inset: 0;
 }
 
@@ -168,10 +173,9 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   line-height: 0.92;
 }
 
-/* The first screen arrives once, on load: a short rise and a fade, a step apart. */
+/* The first screen is readable from first paint. The type lifts gently into place. */
 @keyframes journey-arrive {
   from {
-    opacity: 0;
     transform: translateY(0.6rem);
   }
 }
@@ -939,6 +943,18 @@ body:has(.journey-main) .site-footer .footer-base {
   background: radial-gradient(closest-side, rgb(var(--j-paper-2-rgb) / 0.86), rgb(var(--j-paper-2-rgb) / 0));
   content: "";
   pointer-events: none;
+}
+
+/* A busy opening view can opt into the same solid programme panel as its later stops. */
+@media (min-width: 768px) {
+  .journey-main :is(.journey-panel--hero, .journey-panel--title).journey-panel--sheet {
+    max-width: clamp(19rem, 31vw, 28rem);
+  }
+  .journey-main .journey-panel--sheet h1 {
+    margin-bottom: 1rem;
+    font-size: clamp(2.35rem, 3.7vw, 3.6rem);
+    line-height: 0.99;
+  }
 }
 
 /* On a phone bare copy stands on a sheet of its own, and the glow would reach past the screen's

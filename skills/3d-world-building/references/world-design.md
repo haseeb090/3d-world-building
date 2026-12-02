@@ -40,6 +40,19 @@ it to propose candidates; a world invented for the subject beats any of them.
 Avoid a world that is only scenery. Things in the periphery should mean something for the
 subject, or be the place's own nature (trees in a valley, cups in a cafe), not filler.
 
+### A close-up that explains a process
+
+Choose the moment a viewer could most easily mistake for something else. Use the owner's photo,
+a maker's diagram or an observation of the actual object to identify the visible relationship.
+Where do the parts touch? Which part passes behind, bears weight or changes shape? What nearby
+edge gives the fine part its scale? A theatre curtain, for example, narrows at the tie and its
+folds open out below. A row of red cylinders can have the right colour and still miss the cloth.
+
+Block out just those parts in the real camera view. Keep a recognisable bit of the surrounding
+object in frame. If a detail disappears on a phone, move the camera or change the light before
+thickening it. Add the surrounding props once the close-up reads. Carry over starter geometry
+only where it has a job in this scene.
+
 ## Kinds of world, and how each is built
 
 The example worlds (`worlds/`) are one of each kind below. Start from the nearest.
@@ -56,6 +69,10 @@ The example worlds (`worlds/`) are one of each kind below. Start from the neares
 | Under water | `reef` | A terrain for the bed with a drop-off, coral, fans and kelp scattered by rules, a wreck from one parametric surface, a lit diving bell | No sky: a theme with one look, the sun overhead; the scatter keeps off the stops and the swim between them |
 | A place of work | `factory` | A long shed (bays, trusses, skylights), a line of machines built from boxes and cylinders, parts and pallets set down by the hundred, a stack that builds as it is reached | Indoors with the sun through the roof: shadows worked out over the hall's length, the hall's lamps burning all day (`glowLife`) |
 | A small world | `desk` | A desk and its things built at ten times life (a lamp, books, a laptop, a notebook whose page writes itself), a window onto the evening | Built large so the near plane, shadows and dust behave; the sun stands in for the lamp at the world's own height (`SETTING.sunY`) |
+
+Three more examples combine those techniques. In `glasshouse`, open iron ribs frame the pond
+and the view into the canopy. The side view in `railway` shows how the stone arches carry the
+train across the gorge. In `cinema`, side lighting and gathered pleats give the curtain its shape.
 
 Others follow from these: a cave is an interior with a terrain for a floor; a model on a table
 is the desk with a town on it; a lake bed is the reef in green water; a city at night is the

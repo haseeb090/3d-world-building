@@ -3,7 +3,6 @@
 import { useFrame } from "@react-three/fiber"
 import { useMemo, useRef } from "react"
 import * as THREE from "three"
-import { getRide } from "../store"
 
 const VERTEX = /* glsl */ `
   varying vec3 vDir;
@@ -89,7 +88,7 @@ export default function Sky({ look, sunDir, veil }) {
     current.uSunSize.value = from.sunSize
     current.uStars.value = from.stars
     current.uSunDir.value.copy(sunDir.current)
-    current.uTime.value = getRide().still ? 0 : clock.elapsedTime
+    current.uTime.value = clock.elapsedTime
     current.uVeil.value = veil ? veil.current : 0
   })
 

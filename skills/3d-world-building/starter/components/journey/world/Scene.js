@@ -137,11 +137,15 @@ export default function Scene({ lite }) {
       wanted += framed * (frameStand(camera, journey.stand, ride.stand, state.size.width, state.size.height) - wanted)
       if (framed < 1) camera.quaternion.slerpQuaternions(rest, set.copy(camera.quaternion), framed)
     }
-    const settle = 1 - Math.exp(-Math.min(delta, 0.1) * 2.5)
-    lean.current[0] += (ride.pointer[0] - lean.current[0]) * settle
-    lean.current[1] += (ride.pointer[1] - lean.current[1]) * settle
-    camera.rotateY(-lean.current[0] * 0.007)
-    camera.rotateX(lean.current[1] * 0.004)
+    if (ride.still) {
+      lean.current[0] = lean.current[1] = 0
+    } else {
+      const settle = 1 - Math.exp(-Math.min(delta, 0.1) * 2.5)
+      lean.current[0] += (ride.pointer[0] - lean.current[0]) * settle
+      lean.current[1] += (ride.pointer[1] - lean.current[1]) * settle
+      camera.rotateY(-lean.current[0] * 0.007)
+      camera.rotateX(lean.current[1] * 0.004)
+    }
     camera.updateMatrixWorld()
     // High up nothing is close, so the near plane moves out and far ground keeps its precision.
     // Both only change past a threshold: a projection made over on every picture costs, and a

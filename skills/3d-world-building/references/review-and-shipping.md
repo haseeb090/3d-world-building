@@ -15,6 +15,22 @@ change to the world, the light or the stylesheet shows up somewhere unexpected.
 - In every palette on offer.
 - With reduced motion (`--reduced`).
 
+Follow the primary action from the rendered home page. Compare the destination URL, browser
+title and visible heading to the page named in the brief. Read what it actually teaches or lets
+the visitor do. If a process page repeats the home summary, show how or why a step works and
+frame the object that demonstrates it. Look closely for inherited props or labels that still
+describe the example world. For each bespoke landmark, show a frame and name the geometry
+its camera or note actually targets. Check the title and subtitle against the lit scene at narrow
+desktop width (about 1040px) and against the phone layout. Include the destination, a concrete
+takeaway and those frames in the handoff.
+
+For a craft or mechanism whose shape carries the explanation, capture its hardest beat with
+`shoot.cjs --scene-only --full`. Look at the desktop and phone frames at their intended sizes
+before reading the caption. Describe the action you can see and the physical detail that tells
+you. If the object suggests a different material or mechanism, revisit its scale, points of
+contact or camera angle and take the same frame again. Restore the normal page for handoff
+and check that its copy leaves that detail visible.
+
 Look for: a note or flag cropped by the header or the copy; the subject behind the copy column;
 anything flickering between two captures of the same moment; text half faded at rest; a roof or
 edge vanishing into cloud or fog; a black level that is not black. Measure black levels from the
@@ -68,7 +84,9 @@ Run everything, not the part that changed:
 
 1. Tests and lint.
 2. A production build, started locally.
-3. `scripts/finalcheck.cjs` on every page: no page or console error, the scene up.
+3. Keep the routes in `journey.check.json` in step with renamed or added pages. Run
+   `scripts/finalcheck.cjs` on every page for working WebGL and `scripts/accesscheck.cjs` on
+   the generated home ride for HTML fallback and reduced motion.
 4. The SEO check, if the project has one (metadata, sitemap, structured data, `llms.txt`).
 5. `grep -rn "MEASURE\|window\.__" components app`: no measuring line left in.
 6. The guards on what must not appear.

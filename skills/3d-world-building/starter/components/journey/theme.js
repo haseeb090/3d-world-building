@@ -222,6 +222,45 @@ export const THEMES = {
     ],
     fonts: { display: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif', mono: SYSTEM.mono, note: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif' },
   },
+  fern: {
+    label: "Fern",
+    why: "Botanical plates on warm paper, with fern-green ink and light filtered through pale glass.",
+    style: "matte",
+    accent: "#d4df85", main: "#355e4b", deep: "#244638", soft: "#d2e1c5", tint: "#f1d3a0", glass: "#a6d4c8",
+    card: "#f7f2df", city: "#c6d7bc", ground: "#bcb59b", ink: "#192e25", paper: "#f5f1dc", night: "#11251e",
+    light: [[0, {
+      skyTop: "#a6cfc7", skyHorizon: "#e3e7c8", glow: "#d9d4a5", sun: "#fff0cc", sunSize: 0.001, stars: 0,
+      key: "#fff0ce", bounce: "#b3c7a4", fog: "#d2dfc7",
+      light: 1.65, ambient: 0.95, glowLife: 0.15, ui: 1, sunY: 0.88,
+    }]],
+    fonts: { ...SYSTEM, display: 'Georgia, "Times New Roman", serif', note: SYSTEM.mono },
+  },
+  alpenglow: {
+    label: "Alpenglow",
+    why: "An alpine railway poster. Vermilion enamel and warm cream stand out against blue rock and spruce.",
+    style: "faceted",
+    accent: "#ff9776", main: "#803b29", deep: "#203a42", soft: "#ebd6af", tint: "#e79a76", glass: "#9cc4c8",
+    card: "#f8edd9", city: "#cba680", ground: "#54765b", ink: "#182e32", paper: "#fff4df", night: "#102a32",
+    light: [[0, {
+      skyTop: "#5898b3", skyHorizon: "#dfded2", glow: "#f4c59c", sun: "#fff1d8", sunSize: 0.0013, stars: 0,
+      key: "#ffe6c2", bounce: "#a9c9dc", fog: "#c5d6d9",
+      light: 1.8, ambient: 0.83, glowLife: 0.24, ui: 1, sunY: 0.58,
+    }]],
+    fonts: { ...SYSTEM, display: 'Bahnschrift, "Franklin Gothic Medium", "Arial Narrow", system-ui, sans-serif', note: SYSTEM.mono },
+  },
+  velvet: {
+    label: "Velvet",
+    why: "Ruby upholstery, jade plaster and opal lamps. Pale programme paper keeps the lettering clear against the evening sky.",
+    style: "matte",
+    accent: "#9ce0d0", main: "#275f61", deep: "#213c48", soft: "#e7e8d7", tint: "#d77d89", glass: "#79b8b2",
+    card: "#e8efe8", city: "#78a19b", ground: "#556675", ink: "#172e36", paper: "#f7f7ed", night: "#102b36",
+    light: [[0, {
+      skyTop: "#326693", skyHorizon: "#96becf", glow: "#bdd4d6", sun: "#ffeedc", sunSize: 0, stars: 0,
+      key: "#fff7ea", bounce: "#d6e2df", fog: "#809fa8",
+      light: 1.38, ambient: 1.23, glowLife: 0.9, ui: 0, sunY: 0.75,
+    }]],
+    fonts: { ...SYSTEM, display: '"Bodoni MT", Didot, Georgia, "Times New Roman", serif', note: SYSTEM.mono },
+  },
 }
 
 // The theme the site ships with. `new-site.cjs --theme name` writes this line.

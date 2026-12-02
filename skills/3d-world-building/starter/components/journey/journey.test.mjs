@@ -6,7 +6,7 @@ import { readdirSync } from "node:fs"
 import test from "node:test"
 
 import { pacePath, samplePath } from "./path.js"
-import { atPace, drawDue, drawEvery, drawGap, fitMachine, framePeriod, getRide, holdsStill, newFrames, paceOf, setFlags, setTarget } from "./store.js"
+import { atPace, drawDue, drawEvery, drawGap, fitMachine, framePeriod, getRide, holdsStill, newFrames, paceOf, setFlags, setJourney, setTarget, stepRide } from "./store.js"
 import { THEMES, contrast, onAccent, themeCss } from "./theme.js"
 import * as world from "./world/world.js"
 
@@ -165,6 +165,35 @@ test("the scene is drawn sixty times a second while anyone is at it, thirty left
   ride.target = 1
   assert.ok(atPace(drawGap(now + 400000, { busy: false, focused: false, seen: now })))
   ride.target = 0
+})
+
+test("reduced motion holds each reading beat and cuts both ways on the next draw", () => {
+  const options = { busy: false, focused: true, seen: performance.now() }
+  const gap = () => drawGap(performance.now(), options)
+  const ride = getRide()
+  setJourney({ world: (t) => t + 4 })
+  setFlags({ still: true })
+  setTarget(0.1)
+  assert.equal(gap(), 0)
+  stepRide(0, false)
+  assert.equal(ride.t, 0.5)
+  setTarget(0.95)
+  assert.ok(holdsStill(gap()))
+  assert.equal(ride.target, 0.95)
+  for (const target of [2.1, 3.999, 0.02]) {
+    setTarget(target)
+    assert.equal(gap(), 0)
+    stepRide(0, true)
+    assert.equal(ride.t, Math.floor(target) + 0.5)
+    assert.equal(ride.world, ride.t + 4)
+    assert.equal(ride.speed, 0)
+    assert.ok(holdsStill(gap()))
+  }
+  setFlags({ still: false })
+  assert.equal(gap(), 0)
+  stepRide(1 / 60, true)
+  assert.ok(ride.t > ride.target && ride.t < 0.5)
+  setJourney(null)
 })
 
 test("a picture falls on a whole number of the display's frames, or is due by the time gone", () => {

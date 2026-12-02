@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { noteMarks } from "./notes"
 import { ramp } from "./journeys/rig"
 import { lookNumber } from "./light"
-import { getRide, registerLabel, setClear, setClick, setJourney, setPointer, setStand, setTarget } from "./store"
+import { getReady, getRide, registerLabel, setClear, setClick, setJourney, setPointer, setStand, setTarget } from "./store"
 import "./journey.css"
 
 // The tone the copy takes over the scene at a point on a journey: light where it is day there.
@@ -68,8 +68,8 @@ export default function JourneyPage({ journey, panel }) {
       // What the scene must keep its notes and flags clear of: the header bar and, on a wide
       // screen, the column the copy scrolls in.
       const bar = document.querySelector(".site-header .nav-shell")
-      const column = window.innerWidth >= 768 ? main.querySelector(".journey-beat--left .journey-panel--sheet:not(.journey-panel--wide)") : null
-      setClear(bar ? bar.getBoundingClientRect().bottom : 0, column ? column.getBoundingClientRect().right : 0)
+      const columns = window.innerWidth >= 768 ? [...main.querySelectorAll(".journey-beat--left .journey-panel--sheet:not(.journey-panel--wide)")] : []
+      setClear(bar ? bar.getBoundingClientRect().bottom : 0, Math.max(0, ...columns.map((panel) => panel.getBoundingClientRect().right)))
       // A box the page keeps free for something standing in the scene, as it will lie once its
       // panel has stuck in place.
       const box = main.querySelector("[data-journey-stand]")
@@ -134,7 +134,7 @@ export default function JourneyPage({ journey, panel }) {
     const tick = () => {
       // For its first few frames the scene may still be showing the page before this one.
       const { ui } = getRide()
-      const tone = frames++ < 4 ? main.dataset.ui : ui > 0.56 ? "light" : ui < 0.44 ? "dark" : main.dataset.ui
+      const tone = !getReady() || frames++ < 4 ? main.dataset.ui : ui > 0.56 ? "light" : ui < 0.44 ? "dark" : main.dataset.ui
       if (main.dataset.ui !== tone) main.dataset.ui = tone
       frame = requestAnimationFrame(tick)
     }

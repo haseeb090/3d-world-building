@@ -1,52 +1,49 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { setFlags } from "./store"
 import "./journey.css"
-import Loader from "./Loader" // after journey.css: its stylesheet comes after the ride's
+import Loader from "./Loader"
 
 const Stage = dynamic(() => import("./Stage"), { ssr: false })
 
-// What every journey page stands in: the one scene, kept running from page to page, and the
-// loader (Loader), a plain cover over it while the scene loads and again while the next page
-// is fetched. Each page then hands the scene its own journey (JourneyPage), and the scene cuts to
-// it under the cover.
-// A browser drawing WebGL without a graphics card (no driver, a blocked one, a remote desktop, a
-// page-speed test) does every pixel on the processor: it gets the light scene from the start.
-function drawsInSoftware() {
+// Check for a context even on small devices. A software renderer can still draw the lite
+// scene. Without a context the server-rendered page already has its themed background.
+function rendererMode() {
   try {
     const gl = document.createElement("canvas").getContext("webgl2")
-    if (!gl) return false
+    if (!gl) return "html"
     const info = gl.getExtension("WEBGL_debug_renderer_info")
     const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))
+    const software = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic|\bwarp\b/i.test(name)
     gl.getExtension("WEBGL_lose_context")?.loseContext()
-    return /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic|\bwarp\b/i.test(name)
+    return software || window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4 ? "lite" : "full"
   } catch {
-    return false
+    return "html"
   }
 }
 
 export default function JourneyShell({ children }) {
-  const root = useRef(null)
-  // null until the device has been looked at: the canvas is made once, and what it is made with
-  // (antialiasing, shadows) cannot be changed after.
-  const [lite, setLite] = useState(null)
+  const [mode, setMode] = useState("html")
+  const fallback = useCallback(() => setMode("html"), [])
 
-  // Device flags, read after hydration so the server markup matches.
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const isLite = window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4 || drawsInSoftware()
-      setFlags({ lite: isLite, still: window.matchMedia("(prefers-reduced-motion: reduce)").matches })
-      setLite(isLite)
-    })
-    return () => cancelAnimationFrame(frame)
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const updateMotion = () => setFlags({ still: motion.matches })
+    const next = rendererMode()
+    setFlags({ lite: next === "lite", still: motion.matches })
+    setMode(next)
+    motion.addEventListener("change", updateMotion)
+    return () => motion.removeEventListener("change", updateMotion)
   }, [])
 
   return (
-    <div ref={root} className="journey-root">
-      {lite !== null && <Stage lite={lite} />}
-      <Loader root={root} />
+    <div className="journey-root" data-renderer={mode}>
+      <div className="journey-backdrop" aria-hidden="true">
+        {mode !== "html" && <Stage lite={mode === "lite"} onFailure={fallback} />}
+        <Loader enabled={mode !== "html"} />
+      </div>
       {children}
     </div>
   )

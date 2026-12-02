@@ -18,7 +18,7 @@ function showStage(stage) {
 // (`frameloop="never"`), because nothing the visitor is doing needs a new one on every frame a
 // fast display shows (see drawGap in store).
 function Driver({ stage }) {
-  const pace = useRef({ warmup: 90, frames: 0, time: 0, dpr: 0, top: 0, light: false, calm: 0, hold: 4, tried: false, period: 1 / 60, riding: null, cut: 0, steady: true })
+  const pace = useRef({ warmup: 90, frames: 0, time: 0, dpr: 0, top: 0, light: false, calm: 0, hold: 4, tried: false, period: 1 / 60, cut: 0, steady: true })
   const get = useThree((state) => state.get)
 
   useEffect(() => {
@@ -68,12 +68,16 @@ function Driver({ stage }) {
       // compiles them in the background and the loader keeps moving. Nothing is drawn meanwhile.
       const journey = getRide().journey
       if (shaders !== journey) {
-        shaders = journey
-        if (watch.riding && watch.riding !== journey) {
-          // The cut to the new page starts here, out of sight; the frame work below finishes it.
+        if (shaders) {
+          // Schedule the reveal as soon as the scene is hidden. Back can interrupt
+          // compilation before the other journey draws even one frame.
           stage.current?.removeAttribute("data-ready")
           setReady(false)
+          watch.cut = 4
+          watch.hold = 4
+          watch.frames = watch.time = 0
         }
+        shaders = journey
         compiled = false
         asked = clear = now
         handed = -Infinity
@@ -106,7 +110,9 @@ function Driver({ stage }) {
       const busy = watch.warmup > 0 || watch.cut > 0 || sized !== state.viewport
       const gap = drawGap(now, { busy, focused, seen })
       if (!drawDue(ticks, now - drawn, gap, period)) return
-      const hold = holdsStill(gap)
+      // Cuts and resize still need a frame in reduced motion. Keep the clock frozen
+      // on those frames too, including for custom journey scenes.
+      const hold = getRide().still || holdsStill(gap)
       clock += hold ? 0 : held ? period / 1000 : Math.min((now - drawn) / 1000, 0.1)
       watch.steady = atPace(gap) && !hold
       held = hold
@@ -131,25 +137,14 @@ function Driver({ stage }) {
   useFrame((state, delta) => {
     const ride = stepRide(delta, state.size.width < state.size.height)
     const watch = pace.current
-    // Another page has taken the scene over: it cuts to that page's rail out of sight, under the
-    // loader's cover, and shows again a few frames later, once it is drawn there.
-    if (watch.riding !== ride.journey) {
-      if (watch.riding) {
-        stage.current?.removeAttribute("data-ready")
-        setReady(false)
-        watch.cut = 4
-        watch.hold = 4 // what the last page could not carry, this one may
-        watch.frames = watch.time = 0 // and the old page's pictures are no measure of the new one
-      }
-      watch.riding = ride.journey
-    }
     if (watch.cut > 0 && --watch.cut === 0) showStage(stage)
     if (watch.warmup > 0) {
       // A few frames in there is a picture: the page lets it come up through the dark.
       if (watch.warmup === 86) showStage(stage)
       // The rest of the warm-up is a second and a half, however few pictures a slow machine
       // draws in it.
-      watch.warmup = watch.warmup > 86 ? watch.warmup - 1 : Math.max(0, watch.warmup - Math.max(1, Math.round(delta * 60)))
+      if (watch.warmup > 86) watch.warmup--
+      else watch.warmup = ride.still ? 0 : Math.max(0, watch.warmup - Math.max(1, Math.round(delta * 60)))
       watch.dpr = watch.top = state.viewport.dpr
       return
     }
@@ -182,18 +177,22 @@ class StageBoundary extends Component {
     return { failed: true }
   }
 
+  componentDidCatch() {
+    this.props.onFailure()
+  }
+
   render() {
     return this.state.failed ? null : this.props.children
   }
 }
 
-export default function Stage({ lite }) {
+export default function Stage({ lite, onFailure }) {
   const stage = useRef(null)
   // Leaving the journey pages takes the scene with it: the next stage starts from nothing to show.
   useEffect(() => () => setReady(false), [])
   return (
     <div ref={stage} className="journey-stage" aria-hidden="true">
-      <StageBoundary>
+      <StageBoundary onFailure={onFailure}>
         <Canvas
           flat
           frameloop="never"

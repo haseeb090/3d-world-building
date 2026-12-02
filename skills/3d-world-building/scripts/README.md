@@ -34,9 +34,10 @@ by platform, and the parts that read the GPU's load (`gpu.cjs`) are Windows only
 
 | Script | What it tells you |
 |---|---|
-| `shoot.cjs` | Frames of a page at chosen points of its beats (`--points all` for every beat), tiled into contact sheets. `--size`, `--reduced`, `--base` or `--port`, `--script` for clicks, and `--clean` to hide the palette picker and the dev badge in pictures to show. |
+| `shoot.cjs` | Frames of a page at chosen points of its beats (`--points all` for every beat), tiled into contact sheets. `--size`, `--reduced`, `--base` or `--port`, `--script` for clicks. Use `--clean` for the finished page or `--scene-only --full` to judge the world with its captions hidden. |
 | `tour.cjs` | A `--script` for `shoot.cjs` that walks the site by the header's links, back through history and out by the footer, with a frame and a state line at each stop. |
 | `finalcheck.cjs` | Every page comes up with its scene ready and no page or console error, and the scene is drawn at rest and on the move. Leaves a picture of each page's first screen. Run before a push and against the live site after. |
+| `accesscheck.cjs` | On a generated site's home route, checks painted headings and links during warm-up and with JavaScript or WebGL unavailable. Exercises Back during a scene change, then compares desktop and phone scene pixels across reduced-motion cuts and live preference changes. Takes the same base URL as `finalcheck.cjs`. |
 | `loader-hidden.cjs` | Holds animation frames back as a background tab does: the loader must still end "off". |
 | `focuscheck.cjs` | Out of focus: thirty a second at once, sixty again when scrolled; a hidden tab is not drawn for. |
 | `wake.cjs` | The scene plays again after the graphics context is lost, the page is frozen, or the window is held still for minutes. Not rerun here. |

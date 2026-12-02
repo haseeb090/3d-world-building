@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.2
+
+- Three new worlds bring the catalogue to thirteen. Walk through a botanical glasshouse,
+  follow an alpine railway across a stone viaduct, or step inside an Art Deco picture palace.
+  Each has two rides, portrait camera positions and its own palette. The new palettes are
+  Fern, Alpenglow and Velvet.
+- The page is readable during shader warm-up and on the first paint with JavaScript or WebGL
+  unavailable. Software WebGL uses the light scene. Pressing Back while a second page is
+  warming up restores the original scene.
+- Reduced motion holds one composition per beat. Chapter links cut directly to the new view,
+  pointer lean and ambient animation hold, and a change to the system preference takes effect live.
+- The generated tests run on Node 20.9. Capture sheets use Sharp and missing frames fail the
+  command. A browser check exercises fallback, navigation and reduced motion on desktop and phone.
+- The handoff follows the primary action and checks the resulting page against the brief.
+  Fresh examples use the world name in their home tab and the second ride’s heading in its tab.
+- For craft and mechanical close-ups, the skill asks Codex to check scale and contact against a
+  reference and judge the rendered action on desktop and phone. `shoot.cjs --scene-only` captures
+  that view with the page copy hidden.
+
 ## 0.3.1
 
 Short screens.

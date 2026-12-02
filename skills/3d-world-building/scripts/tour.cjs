@@ -4,7 +4,7 @@
 //
 //   node <skill>/scripts/shoot.cjs --route home --tag tour --script <skill>/scripts/tour.cjs
 //
-// Read the report as well as the frames: every stop should say ready, not leaving, one canvas.
+// At each stop the scene should be ready, with the loader off and one canvas.
 module.exports = async (page, { shot }) => {
   const report = []
   const settle = async (name) => {
@@ -13,7 +13,7 @@ module.exports = async (page, { shot }) => {
       path: location.pathname,
       journey: document.querySelector(".journey-main")?.dataset.journey,
       ready: document.querySelector(".journey-stage")?.hasAttribute("data-ready"),
-      leaving: document.querySelector(".journey-root")?.hasAttribute("data-leaving"),
+      loader: document.querySelector(".journey-loader")?.dataset.phase,
       canvases: document.querySelectorAll(".journey-stage canvas").length,
       scroll: Math.round(scrollY),
       notes: document.querySelectorAll(".journey-note").length,

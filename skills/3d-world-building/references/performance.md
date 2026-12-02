@@ -35,7 +35,8 @@ of the display's frames asks `drawGap` how long the scene may wait:
 | On the move, or within 2.5 s of the last touch | 60 a second | `CALM`, `TAIL` |
 | At rest, someone there | 60 a second | `CALM` |
 | Untouched for 10 s, or another window has the focus | 30 a second | `AWAY`, `ALONE` |
-| Out of focus and untouched for 3 minutes, or reduced motion at rest | held still (one every 500 ms) | `HELD`, `LEFT` |
+| Out of focus and untouched for 3 minutes, or within one reduced-motion beat | held still (one every 500 ms) | `HELD`, `LEFT` |
+| A new beat or preference change in reduced motion | next frame, with the world clock fixed | `still` |
 | The stage has something to show at once (a cut, a warm-up) | every frame | `busy` |
 | Tab hidden or window minimised | none: the browser stops the frames | |
 

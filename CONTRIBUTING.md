@@ -14,9 +14,11 @@ world, palette, light, shading and notes are designed from that site's own brief
 Every change is checked the way a user meets it: scaffold a site, test it, build it, look at it.
 
 ```bash
-for world in valley temple cafe harbour street orbit; do
-  node bin/cli.cjs new /tmp/site-$world --world $world
-  (cd /tmp/site-$world && npm install && npm test && npx next build)
+set -e
+sites=$(mktemp -d)
+for world in $(node -p "Object.keys(require('./skills/3d-world-building/worlds/index.json')).join(' ')"); do
+  node bin/cli.cjs new "$sites/$world" --world "$world"
+  (cd "$sites/$world" && npm install && npm test && npm run build)
 done
 ```
 
@@ -24,15 +26,34 @@ Then look at the pictures. A build that passes and a log with no errors have, be
 with a scene that drew nothing at all:
 
 ```bash
-cd /tmp/site-valley
+cd "$sites/valley"
 npm i --prefix .journey-check/tools playwright-core
 npx next start -p 3000 &
 node <repo>/skills/3d-world-building/scripts/finalcheck.cjs http://localhost:3000
+node <repo>/skills/3d-world-building/scripts/accesscheck.cjs http://localhost:3000
 node <repo>/skills/3d-world-building/scripts/shoot.cjs --port 3000 --route home --tag home --points all
 ```
 
 `finalcheck.cjs` says whether every page comes up with its scene drawing; `shoot.cjs` leaves
 contact sheets in `.journey-check/shots/`.
+
+### Trying a release in Codex
+
+Open an empty temporary project and install the local candidate there with
+`npx skills add <repo> --skill 3d-world-building -a codex --copy -y`.
+Give a fresh Codex chat the same private brief used for the previous release. A useful brief
+asks for a process with visible steps and a primary action leading to a second page.
+Save the first desktop and phone frames before giving feedback. Follow the action and describe
+what the destination adds. For the hardest step, look at a full-size capture with the captions
+hidden and record what the object actually appears to do. Keep the brief, frames and follow-up
+prompts together in the local test project.
+
+### Checking the public gallery
+
+Run `node gallery/build.cjs <new-output-directory>` to test and export all the rides listed in
+the README. The gallery installs the starter’s dependencies from `gallery/package-lock.json`.
+Serve the output at `/3d-world-building/` to try the same links as GitHub Pages. A push to
+`main` builds and deploys the gallery.
 
 ## Adding an example world
 

@@ -47,7 +47,7 @@ a {
   color: var(--j-ink);
 }
 
-/* The scene's canvas stands behind the page (z-index -1, in components/journey/journey.css). The shell
+/* The scenery stands behind the page (z-index -1, in components/journey/journey.css). The shell
    is given a stacking context of its own, so that "behind" means behind the copy and not behind
    the body's background, which would hide the scene altogether. */
 .journey-root {
@@ -150,6 +150,7 @@ a {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.35rem;
+  width: max-content;
   max-width: calc(100vw - 1.5rem);
   padding: 0.4rem 0.5rem 0.4rem 0.9rem;
   border: 1px solid rgb(var(--j-paper-rgb) / 0.2);

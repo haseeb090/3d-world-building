@@ -15,7 +15,7 @@ ride's clock.
 The skill carries no look of its own. The world, its buildings or landscape, its palette, its
 light, how things are shaded and how the notes are drawn are all designed for the site in hand,
 from its own brief. What it does carry is what makes that fast and safe: a builder for any kind
-of world, ten example worlds of different kinds, an engine that paces itself, the order of
+of world, thirteen example worlds of different kinds, an engine that paces itself, the order of
 work, and the lessons of two earlier builds.
 
 ## What is in this folder
@@ -26,7 +26,7 @@ work, and the lessons of two earlier builds.
 | `references/world-ideas.md` | A catalogue of worlds by kind: who each suits, what it is made of, how the ride goes | When proposing worlds |
 | `references/world-design.md` | Turning the brief into a world, rides, a palette and a look | Before the concept stage |
 | `scripts/new-site.cjs` | One command that lays down a new site that already builds and rides | To start a site |
-| `worlds/` | Ten example worlds of different kinds: `valley` (open country), `temple` (buildings and gardens), `cafe` (an interior), `harbour` (land meeting water), `reef` (under water), `street` (a street after dark), `factory` (a place of work), `desk` (a small world), `orbit` (no ground at all), `network` (a structure in open space) | Start from the nearest; read the others for technique |
+| `worlds/` | Thirteen working examples. `worlds/index.json` describes each, including the glasshouse, alpine railway and picture palace. | Start from the nearest and consult the others for technique |
 | `starter/` | The new site's own files: the builder, terrain, scatter and shading, the theme, the app | To see what a new site begins as |
 | `starter/components/journey/journeys/README.md` | The journey API: every field a page can set | When writing a page |
 | `references/architecture.md` | How the engine and the world-building layer fit together | Before changing either |
@@ -51,10 +51,17 @@ keeps weeks from going into a direction they then reject (it happened twice on t
    one of each and say why; the owner picks, or takes the recommendation.
    → `references/world-ideas.md`, `references/world-design.md`
 4. **World and pages.** Build the home journey first, then the other pages as rides through the
-   same world. One page at a time, each checked as it lands. Give the copy its own entrances in
+   same world. For a bespoke brief, build each named landmark before writing its panel. For a
+   craft or mechanism, rough out the hardest action first and check what a visitor can recognise
+   with its caption hidden. Use the close-up guidance in `references/world-design.md`.
+   Aim its camera and note at that landmark’s actual coordinates in the world file. One page at a
+   time, each checked as it lands. Give the copy its own entrances in
    the world's hand, so it holds its own against the scene. → `references/copy-motion.md`
 5. **Audit.** Every beat of every page, at several scroll positions and window sizes, and the
-   motion driven by hand. Fix what is off before the owner sees it. → `references/review-and-shipping.md`
+   motion driven by hand. Follow the primary link and check its URL, tab title and heading.
+   Match each promised step to an object you can point to in its frame. For a “learn more”
+   destination, name one thing the visitor learns there beyond the home page. Revise any stop
+   or page that misses its promise. → `references/review-and-shipping.md`
 6. **Performance.** The engine already paces itself; measure the new world on a weak GPU and a
    slowed CPU and fix what the numbers show. → `references/performance.md`, `references/measuring.md`
 7. **Ship.** Tests, build, the page checks, push on the owner's word, then open the live site in

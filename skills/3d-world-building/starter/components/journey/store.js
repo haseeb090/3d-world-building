@@ -16,7 +16,7 @@ const ride = {
   clear: [0, 0], // px the page's own furniture takes: under the header bar, and the copy column
   stand: null, // px box [left, top, right, bottom] the page keeps free for a thing of the scene's
   lite: false,
-  still: false, // reduced motion: time-based animation holds
+  still: false, // reduced motion: one fixed composition per reading beat
   ui: 0, // 0 = the scene is dark behind the copy, 1 = it is light
   stirred: 0, // when the page last gave the scene something to do (ms, as performance.now)
   light: false, // this machine has shown it cannot carry the full picture: the world draws less (fitMachine)
@@ -133,7 +133,7 @@ const PAN = 70 // degrees of view a second
 const EASE = 220 // degrees a second, each second
 const CREEP = 12 // a move may always begin and end at this
 const REACH = 0.75 // beats
-export function stepRide(delta, portrait) {
+function followScroll(delta, portrait) {
   const dt = Math.min(delta, 0.1)
   const omega = 2 / SETTLE
   const x = omega * dt
@@ -158,6 +158,19 @@ export function stepRide(delta, portrait) {
       ride.t = from + way * cap
       ride.speed = (way * cap) / dt
     }
+  }
+}
+
+// The page's progress remains continuous. Only the scene cuts to a reading beat's midpoint.
+const stillTarget = () => Math.floor(ride.target) + 0.5
+let lastDrawWasStill = false
+export function stepRide(delta, portrait) {
+  lastDrawWasStill = ride.still
+  if (ride.still) {
+    ride.t = stillTarget()
+    ride.speed = 0
+  } else {
+    followScroll(delta, portrait)
   }
   // The home journey builds the world as it goes. Every other journey says how much of it stands.
   ride.world = ride.journey?.world ? ride.journey.world(ride.t) : ride.t
@@ -184,10 +197,11 @@ const HELD = 500 // ms between pictures while it holds: nothing moves, a late pi
 // shows. `busy`: the stage itself has something to show at once. `seen`: when someone last touched
 // the page in a way the scene is not told of. Reduced motion holds wherever nothing is asked.
 export function drawGap(now, { busy, focused, seen }) {
-  if (busy) return 0
+  if (busy || ride.still !== lastDrawWasStill) return 0
+  if (ride.still) return ride.t === stillTarget() ? HELD : 0
   if (Math.abs(ride.t - ride.target) > 1e-5 || Math.abs(ride.speed) > 1e-4 || now - ride.stirred < TAIL) return CALM
   const quiet = now - Math.max(seen, ride.stirred)
-  if (ride.still || (!focused && quiet > LEFT)) return HELD
+  if (!focused && quiet > LEFT) return HELD
   return !focused || quiet > ALONE ? AWAY : CALM
 }
 

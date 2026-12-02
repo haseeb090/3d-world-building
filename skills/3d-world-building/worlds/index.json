@@ -38,5 +38,17 @@
   "desk": {
     "theme": "walnut",
     "is": "a small world: a desk at ten times life under a lamp, a notebook, books, a laptop, the evening in the window"
+  },
+  "glasshouse": {
+    "theme": "fern",
+    "is": "a botanical glasshouse: iron ribs over a lily pond, planting beds and a propagation bench"
+  },
+  "railway": {
+    "theme": "alpenglow",
+    "is": "an alpine railway: a red passenger train crosses a stone viaduct above a mountain river on its way to a small station"
+  },
+  "cinema": {
+    "theme": "velvet",
+    "is": "an Art Deco picture palace: a lit marquee, an auditorium of velvet seats and a gilded proscenium around the screen"
   }
 }

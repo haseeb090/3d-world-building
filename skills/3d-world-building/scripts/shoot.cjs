@@ -3,7 +3,7 @@
 //
 //   node <skill>/scripts/shoot.cjs --route about --tag about --out <dir> \
 //     --points "intro:0,intro:0.6,more:0.3,more:0.8" [--size 1440x900] [--wait 2300]
-//     [--settle 8000] [--port 3000 | --base https://example.com] [--script file.cjs] [--full] [--reduced]
+//     [--settle 8000] [--port 3000 | --base https://example.com] [--script file.cjs] [--full] [--reduced] [--scene-only]
 //
 // --points  beat:fraction pairs. The page is scrolled so that point of the beat is at the middle
 //           of the window (the top of the page for the very first screen), then given --wait ms.
@@ -13,11 +13,12 @@
 // --full    also save each frame as a full-size PNG-quality JPEG (q92) next to the sheet frames.
 // --clean   hide the tools that are not the site: the palette picker and the dev server's badge
 //           (for pictures to show; a production server, `next start`, has no badge at all).
-// Prints JSON: { frames, sheets, errors } where errors are page errors and console errors.
+// --scene-only  capture the world without page copy or controls, keeping the scroll geometry.
+// Prints { frames, sheets, errors }. A missing frame or browser error sets a failing exit code.
 const fs = require("fs")
 const path = require("path")
-const { execFileSync } = require("child_process")
-const { chromium } = require("./site.cjs")
+const site = require("./site.cjs")
+const { chromium } = site
 
 const args = {}
 for (let index = 2; index < process.argv.length; index++) {
@@ -38,28 +39,40 @@ const origin = typeof args.base === "string" ? args.base.replace(/\/$/, "") : `h
 
 async function main() {
   fs.mkdirSync(out, { recursive: true })
-  let browser
-  const flags = ["--ignore-gpu-blocklist", "--enable-gpu", ...require("./site.cjs").angle, "--enable-webgl", "--hide-scrollbars"]
+  const flags = ["--ignore-gpu-blocklist", "--enable-gpu", ...site.angle, "--enable-webgl", "--hide-scrollbars"]
+  const browser = await chromium.launch({ channel: "chrome", headless: true, args: flags })
+    .catch(() => chromium.launch({ headless: true, args: flags }))
+  const errors = []
+  const frames = []
   try {
-    browser = await chromium.launch({ channel: "chrome", headless: true, args: flags })
-  } catch {
-    const root = path.join(process.env.LOCALAPPDATA || "", "ms-playwright")
-    const build = fs.readdirSync(root).filter((name) => /^chromium-\d+$/.test(name)).sort().pop()
-    const exe = ["chrome-win64", "chrome-win"].map((folder) => path.join(root, build, folder, "chrome.exe")).find((file) => fs.existsSync(file))
-    browser = await chromium.launch({ executablePath: exe, headless: true, args: flags })
+    await capture(browser, frames, errors)
+  } catch (error) {
+    errors.push(error.message)
+  } finally {
+    await browser.close()
   }
+  if (!frames.length) errors.push("No frames captured")
+  const sheets = await makeSheets(frames)
+  console.log(JSON.stringify({ frames: frames.length, sheets, errors: [...new Set(errors)].slice(0, 12) }, null, 1))
+  if (errors.length) process.exitCode = 1
+}
+
+async function capture(browser, frames, errors) {
   // --reduced asks for reduced motion, as a visitor's system setting would.
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: args.reduced ? "reduce" : "no-preference" })
-  const errors = []
   page.on("pageerror", (error) => errors.push("PAGE " + error.message.slice(0, 300)))
   page.on("console", (message) => { if (message.type() === "error") errors.push("CONSOLE " + message.text().slice(0, 300)) })
   const response = await page.goto(origin + route, { waitUntil: "load", timeout: 180000 })
   if (!response || response.status() >= 400) errors.push("STATUS " + (response && response.status()))
-  if (args.clean) await page.addStyleTag({ content: ".theme-picker, nextjs-portal { display: none !important; }" })
+  if (args["scene-only"]) {
+    await page.locator(".journey-stage[data-ready] canvas").waitFor({ state: "visible" })
+    await page.addStyleTag({ content: ".journey-main, .site-header, .site-footer, .theme-picker, .demo-bar, nextjs-portal { visibility: hidden !important; }" })
+  } else if (args.clean) {
+    await page.addStyleTag({ content: ".theme-picker, nextjs-portal { display: none !important; }" })
+  }
   await page.waitForTimeout(settle)
   await page.mouse.move(width / 2, height - 30)
 
-  const frames = []
   const shot = async (name) => {
     const file = path.join(out, `${tag}-${name}.jpg`)
     await page.screenshot({ path: file, type: "jpeg", quality: args.full ? 92 : 72 })
@@ -68,11 +81,13 @@ async function main() {
   }
   const scrollTo = async (key, fraction) => {
     const y = await page.evaluate(([beatKey, f, vh]) => {
-      const section = document.querySelector('[data-journey-beat="' + beatKey + '"]')
+      const section = [...document.querySelectorAll("[data-journey-beat]")].find((item) => item.dataset.journeyBeat === beatKey)
       if (!section) return -1
       const rect = section.getBoundingClientRect()
-      const top = rect.top + scrollY
-      return Math.max(0, top + f * rect.height - (top + f * rect.height > vh ? 0.5 * vh : 0))
+      // Invert JourneyPage's reading line, which moves from the top to mid-screen
+      // during the first viewport of scrolling.
+      const line = rect.top + scrollY + f * rect.height
+      return Math.max(0, line <= 1.5 * vh ? line / 1.5 : line - 0.5 * vh)
     }, [key, fraction, height])
     if (y < 0) {
       errors.push("NO BEAT " + key)
@@ -90,29 +105,36 @@ async function main() {
   } else if (typeof args.points === "string") {
     points = args.points.split(",").map((pair) => pair.trim()).filter(Boolean).map((pair) => {
       const at = pair.lastIndexOf(":")
-      return [pair.slice(0, at), Number(pair.slice(at + 1))]
+      const fraction = Number(pair.slice(at + 1))
+      if (at <= 0 || at === pair.length - 1 || !Number.isFinite(fraction) || fraction < 0 || fraction > 1) {
+        throw new Error("Invalid capture point: " + pair)
+      }
+      return [pair.slice(0, at), fraction]
     })
   }
   for (const [key, fraction] of points) {
     if (await scrollTo(key, fraction)) await shot(`${key}-${Math.round(fraction * 100)}`)
   }
   if (typeof args.script === "string") await require(path.resolve(args.script))(page, { shot, scrollTo, out, tag, width, height })
-  await browser.close()
+}
 
-  // Contact sheets, twelve frames to a sheet.
+async function makeSheets(frames) {
   const sheets = []
   const [cell, cols] = width < height ? [[260, Math.round((260 * height) / width)], 6] : [[640, Math.round((640 * height) / width)], 4]
   for (let start = 0, number = 1; start < frames.length; start += 12, number++) {
     const group = frames.slice(start, start + 12)
     const file = path.join(out, `${tag}-sheet${number}.jpg`)
-    const inputs = group.flatMap((frame) => ["-i", frame])
-    const scaled = group.map((_, index) => `[${index}]scale=${cell[0]}:${cell[1]}[s${index}]`).join(";")
-    const layout = group.map((_, index) => `${(index % cols) * cell[0]}_${Math.floor(index / cols) * cell[1]}`).join("|")
-    const graph = group.length > 1 ? `${scaled};${group.map((_, index) => `[s${index}]`).join("")}xstack=inputs=${group.length}:layout=${layout}:fill=black` : `[0]scale=${cell[0]}:${cell[1]}`
-    execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", graph, "-q:v", "4", file])
+    const sharp = site.sharp
+    const tiles = await Promise.all(group.map(async (frame, index) => ({
+      input: await sharp(frame).resize(cell[0], cell[1]).png().toBuffer(),
+      left: (index % cols) * cell[0],
+      top: Math.floor(index / cols) * cell[1],
+    })))
+    const create = { width: Math.min(cols, group.length) * cell[0], height: Math.ceil(group.length / cols) * cell[1], channels: 3, background: "#000" }
+    await sharp({ create }).composite(tiles).jpeg({ quality: 86 }).toFile(file)
     sheets.push(file)
   }
-  console.log(JSON.stringify({ frames: frames.length, sheets, errors: [...new Set(errors)].slice(0, 12) }, null, 1))
+  return sheets
 }
 
 main().catch((error) => {
