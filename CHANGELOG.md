@@ -22,8 +22,8 @@ and a 22 MB model handed over at once.
   can be stopped, and how to stop it by its port.
 - **npm:** keywords and description name Grok Build (formerly Cursor), OpenCode and three.js
   as people search for them; the README gives the npm install line at the top. Releases are
-  now published by a GitHub workflow from the version's tag, with no stored token and with
-  signed provenance on npm.
+  now staged on npm by a GitHub workflow from the version's tag, with no stored token, and go
+  live once a maintainer approves them on npmjs.com.
 
 ## 0.4.0
 

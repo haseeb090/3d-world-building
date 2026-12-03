@@ -1,14 +1,15 @@
-name: Publish to npm
+name: Stage on npm
 
-# Pushing a tag such as v0.4.1 publishes that version to npm. No token is stored anywhere: npm
-# trusts this workflow file (trusted publishing, set in the package's settings on npmjs.com)
-# and signs the package's provenance.
+# Pushing a tag such as v0.4.1 stages that version on npm. It goes live when a maintainer
+# approves it, with 2FA, under Staged Packages on npmjs.com (or `npm stage approve <id>`).
+# No token is stored anywhere: npm trusts this workflow file (trusted publishing, set in the
+# package's settings on npmjs.com), and lets it stage only.
 on:
   push:
     tags: ["v*"]
 
 jobs:
-  publish:
+  stage:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -18,8 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Trusted publishing needs npm 11.5.1 or later
+      - name: Staged publishing needs npm 11.15 or later
         run: npm install -g npm@11
       - name: The tag names the version in package.json
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: npm publish
+      - run: npm stage publish
