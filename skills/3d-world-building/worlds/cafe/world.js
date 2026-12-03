@@ -164,12 +164,13 @@ export const LAMPS = HUNG.map(([x, z]) => ({ at: [x, 2.12, z], color: PAINT.bulb
 
 // A room: clear air, plenty of light from the sky through the windows, shadows worked out over
 // a few metres with hardly any offset, and a camera that can stand close to things.
+export const ASSETS = []
 export const SETTING = { sun: 0.85, ambient: 1.7, fog: 0, shadow: [9, 13], sunAt: 40, bias: [-0.0003, 0.02], near: 0.05 }
 
 // Dust turning in the light from the windows, held between the floor and the ceiling.
 export const AIR = [{ kind: "dust", count: 220, box: [12, 3, 12], band: [0.15, 2.9], size: 0.022, drift: 0.18, fall: -0.01, color: "#fff1d2" }]
 
-// A world file names all seven things the scene takes. A room has no terrain, no water, and
+// A world file names all eight things the scene takes. A room has no terrain, no water, and
 // nothing set down by the hundred.
 export const TERRAIN = null
 export const SCATTER = []

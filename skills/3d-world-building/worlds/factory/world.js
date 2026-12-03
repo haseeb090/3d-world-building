@@ -684,6 +684,7 @@ export const AIR = [{ kind: "dust", count: 300, box: [28, 9, 28], band: [0.2, 9.
 
 // A hall: the sun brought near, its shadows worked out wide enough to reach from the roof to the
 // far end, a little haze down the length of it, and a camera that can stand close to things.
+export const ASSETS = []
 export const SETTING = { sun: 1.15, ambient: 1.3, fog: 2.0, shadow: [44, 60], sunAt: 70, bias: [-0.0002, 0.04], near: 0.1 }
 
 // No ground that rises or falls, and no water.

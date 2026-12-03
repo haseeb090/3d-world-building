@@ -633,6 +633,7 @@ export const LAMPS = [
   { at: [-16, 7.8, 7], color: "#fff0bf", power: 12, reach: 12 },
   { at: [16, 7.8, 7], color: "#fff0bf", power: 12, reach: 12 },
 ]
+export const ASSETS = []
 export const SETTING = {
   sun: 0.6,
   ambient: 1.38,

@@ -15,6 +15,11 @@ What differs between sites and machines is read from `journey.check.json` in the
 (see the top of `site.cjs`): the list of pages, the live address, and the two graphics adapters.
 Output a script makes by itself goes to `.journey-check/`: git-ignore that too.
 
+`JOURNEY_CPU=1` before any of them draws the scene on the processor (SwiftShader) instead of the
+graphics card: slow, but the same picture on any machine, and the card is left alone. Use it to
+look at frames where the card is busy, absent or not to be touched, never to time anything. A
+page drawn this way also starts in `lite`, as a weak machine would.
+
 They were written against the bundled engine and rely on its markup: `.journey-stage` (with
 `data-ready` once the scene is up), `.journey-main`, `[data-journey-beat]`, `.journey-note`. A few are tied
 to one site's pages and are marked "adapt". Each file's opening comment gives its

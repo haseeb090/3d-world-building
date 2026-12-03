@@ -7,7 +7,7 @@ the ideas, so that a change lands in the right place.
 ## The stack
 
 Next.js (App Router), React 19, `@react-three/fiber` 9, three.js 0.170, plain CSS. No animation
-library, no drei, no post-processing passes, and no loaded models unless a brief asks for them.
+library, no drei, no post-processing passes, and no loaded files unless a brief brings them (`ASSETS`: the owner's models, photographs, logo).
 The starter was built and run on Next.js 16.4, React 19.2, fiber 9.6 and three 0.170.
 
 If the installed Next.js is newer than the one you know, read its own docs in
@@ -64,7 +64,7 @@ app/(journey)/layout.js
 
 ## What a world file is
 
-`components/journey/world/world.js` is plain data, and names seven things (each empty where the world
+`components/journey/world/world.js` is plain data, and names eight things (each empty where the world
 has none, because the bundler wants every name there):
 
 | Export | What it is | Made with |
@@ -75,6 +75,7 @@ has none, because the bundler wants every name there):
 | `WATER` | Level sheets that move and give back the sky: `[{ at, size, color, waves }]` | `waves` 0 for a still pond, 1 a harbour, 2 open sea. The waves are only in the light, so the sheet stays flat and nothing pokes through it |
 | `AIR` | What drifts in the air: `[{ kind, ...changes }]` | `world/Air.js`: dust, snow, rain, leaves, fireflies, embers, bubbles, each one draw call of points moved on the GPU, in a box that goes with the camera (or a `band` of heights, or held `at` one place). Change `count`, `color`, `size`, `fall`, `drift`, `glow`, `night`, `maxPx` |
 | `LAMPS` | Lights of the world's own: `[{ at, color, power, reach }]` | Keep to a handful: each is worked out for every lit pixel |
+| `ASSETS` | What is loaded from files: the owner's models, photographs and logo. `[{ model, at, turn, height, up, shadow }]` or `[{ image, at, turn, width, glow, px }]` | `world/Assets.js`, which waits under the loader for each file, compiles it before showing it and leaves out one that fails. Make them small first (`owner-material.md`) |
 | `SETTING` | How the world is lit and seen: sun, ambient, fog (and `evenFog`), shadow range, the sun's distance, shadow bias, the near plane, the `floor` shadows fall on, and the sun's height where it is the world's (`sunY`) | See the top of `world/Scene.js`; an interior sets nearly all of them |
 
 It also exports the places its journeys name, and `EVERYTHING` (the moment by which all of it
@@ -124,8 +125,11 @@ and the page with its metadata. In a new site `journeys/about.js`, `routes/About
   stacking context of its own, the body's background is painted over it: the build passes, no
   error is logged, the copy and the notes show, and the scene is blank. `globals.css` sets
   `isolation: isolate` on `.journey-root` for this. Look at a picture before trusting a clean log.
-- **Every world exports all seven names.** The scene imports the world as a whole, and the
+- **Every world exports all eight names.** The scene imports the world as a whole, and the
   bundler refuses a name that is not there.
+- **File names differ by more than case.** Windows does not tell `world/Book.js` from
+  `world/book.js`: writing one silently replaced the other in a test build. Name a component
+  and the module it draws differently (`BookScene.js`, `book.js`).
 - **A material that grows things in** (`createMaterial(style, { reveal: true })`) must only be
   given geometry from the builder. Terrain and scatter have no birth to read, and would be
   scaled to nothing at the top of the page.

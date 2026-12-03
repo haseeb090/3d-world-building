@@ -54,7 +54,12 @@ All of this is a small module run when a page mounts, plus one stylesheet.
 
 - **Nothing is hidden until the script has run.** The script sets an attribute on the page's
   main element (for example `data-motion`), and every "waiting" rule is scoped under it. A page
-  whose script fails shows all its copy, with its marks in their finished state.
+  whose script fails shows all its copy, with its marks in their finished state. Set it last,
+  once every observer has been made: made first, it hid copy that a throwing observer then never
+  showed.
+- **Every root margin has its units**: `"0px 0px 8% 0px"`, never `"0 0 8% 0"`. A bare number
+  throws when the observer is made. One test build did that with the attribute already set, and
+  every copy panel of the site stood empty; only looking at its frames found it.
 - **Arrival is detected once per panel, just before it comes into view.** An IntersectionObserver
   uses a positive bottom root margin (about 8%) and a threshold of 0, and each panel is unobserved
   once it has arrived. An entrance is triggered once, not scrubbed, so scrolling back up shows

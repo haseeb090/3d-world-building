@@ -125,4 +125,5 @@ export const WATER = []
 export const AIR = [{ kind: "rain", count: 1300, color: "#7f8da0", opacity: 0.42 }]
 
 // Night: the moon dim, the air a little thick, shadows worked out over the street's width.
+export const ASSETS = []
 export const SETTING = { sun: 0.4, ambient: 0.75, fog: 1.6, shadow: [30, 90], sunAt: 160, bias: [-0.0003, 0.08], near: 0.1 }

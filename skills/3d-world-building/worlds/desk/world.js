@@ -422,11 +422,12 @@ export const LAMPS = [
 // few metres of what the camera looks at (`sunAt`), and its shadows are worked out only below
 // that: everything on the desk casts, and the lamp's head, standing above it, throws no shadow
 // of its own light across the page.
+export const ASSETS = []
 export const SETTING = { sun: 0.4, ambient: 0.6, fog: 1.5, shadow: [9, 15], sunAt: 4.8, bias: [-0.0003, 0.02], near: 0.05 }
 
 // Dust turning in the lamplight, held between the desk and the top of the window.
 export const AIR = [{ kind: "dust", count: 200, box: [18, 9, 18], band: [0.25, 9], size: 0.012, drift: 0.14, fall: -0.006, color: "#ffe2b4", glow: 0.35, opacity: 0.6 }]
 
-// A world file names all seven things the scene takes. A desk has no terrain and no water.
+// A world file names all eight things the scene takes. A desk has no terrain and no water.
 export const TERRAIN = null
 export const WATER = []

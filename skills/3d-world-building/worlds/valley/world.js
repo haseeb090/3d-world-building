@@ -141,8 +141,9 @@ export const WATER = [{ at: [0, WATER_LEVEL, -300], size: [260, 980], color: PAI
 // Seed and pollen catching the morning light, wherever the visitor is.
 export const AIR = [{ kind: "dust", count: 340, box: [44, 18, 44], size: 0.08, color: "#fff6d6", drift: 0.8 }]
 
-// A world file names all seven things the scene takes (TERRAIN, BUILT, SCATTER, WATER, AIR,
-// LAMPS, SETTING), empty where it has none. Open country is lit by the sun and the sky alone,
-// and the scene's own settings suit it.
+// A world file names all eight things the scene takes (TERRAIN, BUILT, SCATTER, WATER, AIR,
+// LAMPS, ASSETS, SETTING), empty where it has none. Open country is lit by the sun and the sky
+// alone, and the scene's own settings suit it.
 export const LAMPS = []
+export const ASSETS = []
 export const SETTING = {}

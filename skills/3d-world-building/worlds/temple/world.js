@@ -189,4 +189,5 @@ export const AIR = [{ kind: "leaves", count: 220, color: PAINT.maple, size: 0.24
 export const LAMPS = [-15, 15].map((x) => ({ at: [x, 2.3, -112], color: PAINT.glow, power: 40, reach: 22 }))
 
 // Low, warm light: shadows worked out closer in than open country wants.
+export const ASSETS = []
 export const SETTING = { shadow: [40, 300] }

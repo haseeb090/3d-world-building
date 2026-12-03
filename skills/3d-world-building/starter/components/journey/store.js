@@ -78,6 +78,25 @@ export function watchReady(watcher) {
   return () => readyWatchers.delete(watcher)
 }
 
+// Files the world loads (world/Assets.js) hold the first picture back as shaders do: each load
+// takes a hold and lets it go once its thing stands in the scene, or has failed.
+let loading = 0
+let arrived = 0
+export function holdAsset() {
+  loading += 1
+  let held = true
+  return () => {
+    if (!held) return
+    held = false
+    loading -= 1
+    arrived += 1
+    stir()
+  }
+}
+
+export const assetsLoading = () => loading > 0
+export const assetsArrived = () => arrived
+
 export function setPointer(x, y, live = true) {
   if (x === ride.pointer[0] && y === ride.pointer[1]) return
   ride.pointer[0] = x

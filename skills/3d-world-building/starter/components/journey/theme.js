@@ -72,8 +72,11 @@ const SYSTEM = { display: 'system-ui, "Segoe UI", "Helvetica Neue", sans-serif',
 
 // A theme:
 //   style    how things in the world are shaded: "matte", "faceted" or "toon" (world/style.js)
-//   accent   the signal colour, for links and the primary button. The button's text is ink or
-//            paper, whichever reads better on it (onAccent, below; a test holds it to 4.5:1).
+//   accent   the signal colour, for links and the primary button, kept exact (a brand's own
+//            colour stays the brand's). The button's text is ink or paper, whichever reads
+//            better on it (onAccent); where neither reads at 4.5:1, a mid-tone brand colour, the
+//            button alone is taken lighter or darker until it does (button, below), and so is a
+//            link on a dark panel.
 //   main, deep, soft, tint
 //            the brand's own colours, strong to pale: the page's quieter marks (the notes'
 //            pen is main by day, soft by night), and paints for a world.
@@ -84,8 +87,10 @@ const SYSTEM = { display: 'system-ui, "Segoe UI", "Helvetica Neue", sans-serif',
 //   ink, paper   the page's dark and light: copy, panels, the header
 //   night    the page's background before the scene is up, and where WebGL is not to be had
 //   light    the journey's light (daybreak, above, or stops written by hand)
-//   fonts    CSS font-family values. `note` is the notes pinned to the scene; a handwriting font
-//            there changes the site's character a great deal, so it is a choice, not a default.
+//   fonts    CSS font-family values: `display` for headings, `body` for running text (display
+//            where it is not given), `mono` for labels. `note` is the notes pinned to the scene;
+//            a handwriting font there changes the site's character a great deal, so it is a
+//            choice, not a default.
 export const THEMES = {
   slate: {
     label: "Slate",
@@ -295,8 +300,16 @@ const readable = (colour, toward, ground, least = 4.5) => {
   for (let step = 1; step <= 10 && contrast(out, ground) < least; step++) out = mix(colour, toward, step / 10)
   return out
 }
+
+// The primary button, [fill, text]: the accent with ink or paper on it, the fill taken away from
+// its text only as far as reading needs.
+export function button(theme) {
+  const on = onAccent(theme)
+  return [readable(theme.accent, on === theme.ink ? theme.paper : theme.ink, on), on]
+}
 export function themeCss(theme) {
   const { accent, main, soft, ink, paper, night, light, fonts } = theme
+  const [fill, onFill] = button(theme)
   const ink2 = mix(ink, paper, 0.08)
   const paper2 = mix(paper, "#ffffff", 0.4)
   const first = light[0][1]
@@ -304,8 +317,10 @@ export function themeCss(theme) {
   const set = {
     "--j-accent": accent,
     "--j-accent-rgb": triplet(accent),
-    "--j-on-accent": onAccent(theme),
+    "--j-button": fill,
+    "--j-on-button": onFill,
     "--j-accent-deep": readable(mix(accent, ink, 0.45), ink, paper),
+    "--j-accent-light": readable(accent, paper, ink2),
     "--j-main": main,
     "--j-main-rgb": triplet(main),
     "--j-main-deep": readable(mix(main, ink, 0.2), ink, paper2),
@@ -332,6 +347,7 @@ export function themeCss(theme) {
     "--j-veil-day-1": mix(last.skyTop, last.skyHorizon, 0.6),
     "--j-veil-day-2": last.skyHorizon,
     "--display": fonts.display,
+    "--body": fonts.body || fonts.display,
     "--mono": fonts.mono,
     "--j-note-font": fonts.note,
   }

@@ -433,4 +433,5 @@ export const AIR = [
   { kind: "dust", count: 120, box: [170, 104, 170], band: [8, 108], size: 0.025, drift: 0.1, fall: -0.01, color: "#fff4d2", opacity: 0.34 },
 ]
 export const LAMPS = [{ at: [SIGNAL.x, DECK + 5.8, SIGNAL.z - 0.4], color: "#ffcf78", power: 15, reach: 8 }]
+export const ASSETS = []
 export const SETTING = { sun: 0.73, ambient: 1.24, fog: 0.95, shadow: [45, 100], sunAt: 125, bias: [-0.00035, 0.02], near: 0.12 }

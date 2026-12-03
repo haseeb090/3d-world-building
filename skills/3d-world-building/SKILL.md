@@ -1,7 +1,7 @@
 ---
 name: 3d-world-building
 license: MIT
-description: Build a website that is a 3D world the visitor travels through by scrolling, page after page (Next.js App Router, React Three Fiber, three.js). Any world, made in code - natural terrain, a temple approach, a coffee shop interior, a street, a workshop, a factory line, orbit - for a person, a product, a place or a company. It interviews for the source material (a previous website, a CV or LinkedIn export, product details, photos of a place), proposes worlds and colour palettes designed from that brief as real options to choose between, scaffolds a site that already runs, audits every frame, and applies measured performance work so it runs on weak devices. Use this skill whenever the user asks for a 3D website, a 3D journey or walkthrough, a cinematic, immersive or scroll-story site, a 3D portfolio or landing page, a virtual tour of a place, or wants to extend, restyle, audit or optimise such a site, even if they only say "make my site more cinematic" or "turn my shop into an experience".
+description: Build a website that is a 3D world the visitor travels through by scrolling, page after page (Next.js App Router, React Three Fiber, three.js). Any world, made in code - a valley, a temple, a cafe, a street, a workshop, a factory, orbit - for a person, a product, a place or a company. It interviews for the source material (a previous website, a CV or LinkedIn export, product details, photos of a place), builds on what the owner already has (their own idea of the world, brand, logo, fonts, photographs, 3D models), proposes worlds and palettes designed from that brief as real options, scaffolds a site that already runs, audits every frame, and tunes it to run on weak devices. Use this skill whenever the user asks for a 3D website, a 3D journey or walkthrough, a cinematic, immersive or scroll-story site, a 3D portfolio or landing page, a virtual tour of a place, or wants to extend, restyle, audit or optimise such a site, even if they only say "make my site more cinematic" or "turn my shop into an experience".
 ---
 
 # 3D World Building
@@ -23,6 +23,7 @@ work, and the lessons of two earlier builds.
 | Path | What it is | Read it |
 |---|---|---|
 | `references/interview.md` | What to ask for and how to turn it into a brief | First, before any design |
+| `references/owner-material.md` | The owner's own idea, brand, current site, photographs and 3D models: what to keep exactly, how to make files small, how they go into the page and the world | Whenever a brief comes with any of them |
 | `references/world-ideas.md` | A catalogue of worlds by kind: who each suits, what it is made of, how the ride goes | When proposing worlds |
 | `references/world-design.md` | Turning the brief into a world, rides, a palette and a look | Before the concept stage |
 | `scripts/new-site.cjs` | One command that lays down a new site that already builds and rides | To start a site |
@@ -42,13 +43,16 @@ Work in this order. Each stage ends in something the owner can say yes or no to,
 keeps weeks from going into a direction they then reject (it happened twice on the first build).
 
 1. **Interview.** Ask for the sources, read them, ask only what they leave open, and write the
-   brief. Design nothing yet. → `references/interview.md`
+   brief. List everything of the owner's that was handed over, and what of it is kept exactly.
+   Design nothing yet. → `references/interview.md`, `references/owner-material.md`
 2. **Skeleton.** Scaffold the site (below) from the example world nearest in kind, and put the
    owner's name in. It rides from the first minute.
 3. **Concept.** Two or three worlds, and two to four palettes, each designed from the brief and
    shown as a real option in the skeleton: a world file of plain shapes with a home ride, a
    theme in the picker. They are judged by scrolling them, not by reading about them. Recommend
-   one of each and say why; the owner picks, or takes the recommendation.
+   one of each and say why; the owner picks, or takes the recommendation. Where the owner
+   already pictures the world, it is the direction: the options are variations of it, and the
+   palettes are built round their brand.
    → `references/world-ideas.md`, `references/world-design.md`
 4. **World and pages.** Build the home journey first, then the other pages as rides through the
    same world. For a bespoke brief, build each named landmark before writing its panel. For a
@@ -87,7 +91,10 @@ in `references/performance.md`. Each example was built, served and pictured as i
 - `components/journey/theme.js`: the look. Replace the placeholder themes with ones designed from
   the brief.
 - `components/journey/world/world.js`: the world. Replace the example with the subject's own,
-  using `build.js`, `terrain.js` and scatter.
+  using `build.js`, `terrain.js` and scatter, and `ASSETS` for the owner's own models and
+  pictures.
+- `components/brand/Mark.js` and `app/icon.svg`: a stand-in mark, in the header, the loader and
+  the browser tab. Replace both with the owner's logo, unchanged.
 - `components/journey/journeys/` and `routes/copy.js`: a journey and its words for each page.
 
 If the installed Next.js is newer than the one you know, read its own docs in
@@ -127,6 +134,10 @@ the reason when a case is not listed.
   is for and which one is live, and recommend one. Described options get approved and then
   rejected on sight. Where the owner would rather not choose, take the recommendation and say
   which it was.
+- **The owner's material outranks the skill's.** Their idea of the world, brand colours, fonts,
+  logo, photographs and models are used as given. Say what is hard to build and offer the
+  nearest version that keeps it; never swap it for something easier without asking.
+  → `references/owner-material.md`
 - **Never invent a fact.** Dates, numbers, employers, clients and product claims come from a
   source the owner gave or confirmed. The site is read as their word.
 - **Ask what must not appear** before writing any copy or diagram: unreleased work, client and

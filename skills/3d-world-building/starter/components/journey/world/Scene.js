@@ -7,17 +7,18 @@ import { frameStand } from "../standView"
 import { HOME } from "../journeys/home"
 import { ramp } from "../journeys/rig"
 import { samplePath, smooth } from "../path"
-import { getRide, getJourney, setUi, watchJourney } from "../store"
+import { assetsArrived, getRide, getJourney, setUi, watchJourney } from "../store"
 import Sky from "../shared/Sky"
 import { createLook, resolveLook } from "../shared/look"
 import { THEME } from "../theme"
 import Air from "./Air"
+import Assets from "./Assets"
 import Scatter from "./Scatter"
 import { GLOW, SECONDS, SKY, TIME, createDepth, createMaterial, createWater } from "./style"
 import * as world from "./world"
 
 // The scene: what is worked out for every picture, and what is drawn. It knows nothing about
-// what the world is. The world file (world.js) hands it these seven, each empty (null, []) or {}
+// what the world is. The world file (world.js) hands it these eight, each empty (null, []) or {}
 // where the world has none; the bundler wants every name there:
 //   TERRAIN   { geometry, heightAt }: ground that is not flat (terrain.js)
 //   BUILT     one geometry of everything fixed (build.js)
@@ -27,6 +28,8 @@ import * as world from "./world"
 //   AIR       [{ kind, ...changes }]: what drifts in the air: dust, snow, rain, leaves,
 //             fireflies, embers, bubbles (Air.js)
 //   LAMPS     [{ at: [x, y, z], color, power, reach }]: lights of the world's own
+//   ASSETS    [{ model | image, at, ... }]: what is loaded from files, the owner's own model or
+//             photograph or logo (Assets.js)
 //   SETTING   how the world is lit and seen (below): an interior is not lit like a hillside
 // and the theme says how things are shaded (theme.js `style`, style.js).
 
@@ -181,8 +184,9 @@ export default function Scene({ lite }) {
       shadowCamera.updateProjectionMatrix()
     }
     // The shadows are worked out again only when something they depend on has changed: where the
-    // sun stands, how far its shadows reach, how much of the world is built, or a page's own
-    // things (which may move). At rest none of these change, and the whole world was being drawn
+    // sun stands, how far its shadows reach, how much of the world is built, a file arriving, or a page's own
+    // things (which may move, every frame unless its journey says `sceneMoves: "ride"`: only as
+    // the ride does). At rest none of these change, and the whole world was being drawn
     // a second time, into the shadow map, thirty times a second for the same picture.
     const shadows = state.gl.shadowMap
     if (shadows.enabled) {
@@ -190,8 +194,8 @@ export default function Scene({ lite }) {
       const was = shadowFrom.current
       const at = sun.current.position
       const aimed = sunTarget.current.position
-      const now = [at.x, at.y, at.z, aimed.x, aimed.z, shadowCamera.right, TIME.value, journey]
-      if (journey.Scene || now.some((value, index) => value !== was[index])) {
+      const now = [at.x, at.y, at.z, aimed.x, aimed.z, shadowCamera.right, TIME.value, journey, assetsArrived(), journey.Scene ? t : 0]
+      if ((journey.Scene && journey.sceneMoves !== "ride") || now.some((value, index) => value !== was[index])) {
         shadows.needsUpdate = true
         shadowFrom.current = now
       }
@@ -306,6 +310,7 @@ export default function Scene({ lite }) {
       {(world.LAMPS || []).map((lamp, index) => (
         <pointLight key={index} position={lamp.at} color={lamp.color} intensity={lamp.power} distance={lamp.reach} decay={2} />
       ))}
+      {world.ASSETS?.length > 0 && <Assets list={world.ASSETS} />}
       <Extras look={look} fogDensity={fogDensity} lite={lite} />
     </>
   )

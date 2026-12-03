@@ -317,4 +317,5 @@ export const WATER = []
 
 // Deep haze, thicker than open country's so far parts fade, a pale key light that only shapes
 // the hulls, and shadows worked out over a cluster's size.
+export const ASSETS = []
 export const SETTING = { sun: 0.6, ambient: 0.8, fog: 4.2, shadow: [50, 160], sunAt: 220, bias: [-0.0004, 0.12], near: 0.2 }

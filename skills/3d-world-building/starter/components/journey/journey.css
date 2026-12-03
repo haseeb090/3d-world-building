@@ -46,7 +46,7 @@
   --journey-text: var(--j-paper);
   --journey-text-2: var(--j-paper-3);
   --journey-muted: var(--j-paper-muted);
-  --journey-link: var(--j-accent);
+  --journey-link: var(--j-accent-light);
   --journey-line: rgb(var(--j-paper-rgb) / 0.16);
   --journey-shadow: 0 10px 30px rgb(var(--j-ink-2-rgb) / 0.12);
   --journey-bare: var(--j-ink-2);
@@ -268,8 +268,8 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
 }
 
 .journey-main .journey-panel--bare .primary-button:hover {
-  border-color: var(--j-accent);
-  background: var(--j-accent);
+  border-color: var(--j-button);
+  background: var(--j-button);
 }
 
 /* Panels: plain and solid, with a soft shadow. A placeholder for the site's own design. */

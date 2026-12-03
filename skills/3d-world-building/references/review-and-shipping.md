@@ -7,7 +7,10 @@ work so that it gets a useful answer, and how to ship without surprises.
 ## Audit the stills
 
 After any round of changes, look at **every beat of every page**, not only the ones touched: a
-change to the world, the light or the stylesheet shows up somewhere unexpected.
+change to the world, the light or the stylesheet shows up somewhere unexpected. Where the
+graphics card is busy or absent, `JOURNEY_CPU=1` draws the frames on the processor
+(`scripts/README.md`): look at them that way rather than not at all. A phone layout that only
+breaks in a real browser (copy that never arrives, a panel left empty) is found only by looking.
 
 - Capture each beat at several points through it (start, middle, end) with `scripts/shoot.cjs`,
   which tiles them into contact sheets. `--points all` takes every beat.

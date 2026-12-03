@@ -201,4 +201,5 @@ export const WATER = [{ at: [200, 0, -120], size: [400, 760], color: PAINT.water
 // Morning on the coast: the sun and the sky do all of it, and the air is clear.
 export const AIR = []
 export const LAMPS = []
+export const ASSETS = []
 export const SETTING = {}

@@ -3,7 +3,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Component, Suspense, useEffect, useRef } from "react"
 import Scene from "./Scene"
-import { atPace, drawDue, drawGap, fitMachine, framePeriod, getRide, holdsStill, newFrames, paceOf, setReady, stepRide } from "./store"
+import { assetsLoading, atPace, drawDue, drawGap, fitMachine, framePeriod, getRide, holdsStill, newFrames, paceOf, setReady, stepRide } from "./store"
 
 function showStage(stage) {
   stage.current?.setAttribute("data-ready", "")
@@ -90,7 +90,7 @@ function Driver({ stage }) {
         // between, what was handed over is asked whether it is ready. The wait is over once
         // nothing has been compiling for a little while and a last handing over finds nothing
         // new, or after six seconds whatever happens (a lost context never answers), and where
-        // the browser cannot say, at once.
+        // the browser cannot say, at once. Files the world is still loading are waited for too.
         const unready = (material) => {
           const program = state.gl.properties.get(material).currentProgram
           return program && !program.isReady()
@@ -103,7 +103,7 @@ function Driver({ stage }) {
         let waiting = (now - handed >= 50 ? hand() : materials).some(unready)
         if (!waiting && now - clear >= 80 && handed !== now) waiting = hand().some(unready)
         if (waiting) clear = now
-        if (now - clear < 80 && now - asked < 6000) return
+        if ((now - clear < 80 || assetsLoading()) && now - asked < 6000) return
         compiled = true
         materials = []
       }

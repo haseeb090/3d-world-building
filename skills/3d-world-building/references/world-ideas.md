@@ -197,7 +197,13 @@ Say so when a brief needs one of these, and build it for that site:
   flat. A swell that lifts boats needs the boats moved with it.
 - **People and animals**: none are built. Simple figures can be made with the builder; likenesses
   need models.
-- **Loaded models** (glTF): supported by three.js, not exercised here.
-- **Text and images in the world**: signs, screens, pictures on a wall. Draw to a canvas texture
-  on a plane.
+- **Parts that turn on a hinge**: a door, a lid, a book's leaves, a lever, a press screw.
+  `turn` in the builder is a fixed placement, and arriving on the timeline only grows a part
+  in. Build each moving part as its own geometry about its own hinge, in a page's `Scene`,
+  posed every frame from the ride (`getRide().t` or `.world`), and give that journey
+  `sceneMoves: "ride"`. Test that no camera stop comes near a moving part, and that parts that
+  close on each other never pass through: the world's own camera test sees only `BUILT`.
+- **Text in the world**: words drawn in the world rather than pinned as notes. Draw them to a
+  canvas texture on a plane in a page's `Scene`. A logo or a picture (an image file) goes in
+  `ASSETS` instead.
 - **Sound**: none. If the brief wants it, it starts on a tap and is off by default.

@@ -180,7 +180,9 @@ export const AIR = [{ kind: "leaves" }]                        // leaves coming 
 The builder makes boxes, cylinders, cones, balls, turned profiles, extruded outlines, tubes along
 curves, slabs, swept roofs and walls with openings, and takes any three.js geometry. A world can
 add terrain (height and colour as two functions), water that moves in the light, real lamps, and
-air: dust, snow, rain, leaves, fireflies, embers or bubbles.
+air: dust, snow, rain, leaves, fireflies, embers or bubbles. What code cannot make comes from
+files: your own 3D model of a product, a photograph on a wall, your logo on a sign, placed in
+metres like everything else (`ASSETS`).
 
 ## Try asking
 
@@ -192,6 +194,11 @@ air: dust, snow, rain, leaves, fireflies, embers or bubbles.
 
 > Our product is an electric ferry. Make a landing page that rides its route along the coast.
 
+> Here is our brand guide and the 3D model of our speaker. Make its launch page.
+
+> I have pictured this for years: the site is a book on my bench that opens as you scroll.
+> My storyboard is attached.
+
 > The 3D scene on my site makes laptops hot. Find out why and fix it.
 
 The agent takes it from there, starting with the interview.
@@ -201,13 +208,18 @@ The agent takes it from there, starting with the interview.
 1. **Interviews you.** It asks for what already exists (a website, a CV or LinkedIn export,
    product details, photographs of a place), reads it, asks only what that leaves open, and
    writes a brief. It asks what must never appear on the site, and guards that with a test.
-2. **Scaffolds a site that already runs**, from the example world nearest in kind.
-3. **Proposes worlds and palettes as real options on the page**, designed from your brief, and
+2. **Builds on what you already have.** Your own idea of the world leads: the options it shows
+   are variations of it, and what is hard to build is said, not swapped out. Brand colours stay
+   exact (only a button that would not read is adjusted), fonts are served from the site, your
+   logo is used unchanged, and your photographs and 3D models are made small without changing
+   how they look, then placed in the world.
+3. **Scaffolds a site that already runs**, from the example world nearest in kind.
+4. **Proposes worlds and palettes as real options on the page**, designed from your brief, and
    recommends one of each. You judge them by scrolling them, not by reading about them.
-4. **Builds the world and the pages.** One world, and a ride through it for each page. The copy
+5. **Builds the world and the pages.** One world, and a ride through it for each page. The copy
    gets entrances of its own, drawn in the world's own hand.
-5. **Audits every frame**, at several window sizes and on a phone, and drives the motion by hand.
-6. **Measures and tunes it** on a weak graphics card and a slowed processor.
+6. **Audits every frame**, at several window sizes and on a phone, and drives the motion by hand.
+7. **Measures and tunes it** on a weak graphics card and a slowed processor.
 
 The skill carries no look of its own. The world, its palette, its light, its shading and how its
 notes are drawn are designed for your site.
@@ -295,8 +307,8 @@ reloading, a loader, a phone layout, and a bar for comparing palettes.
 ```
 skills/3d-world-building/
   SKILL.md                 where an agent starts: the order of work and the rules
-  references/              interview, world ideas, world design, architecture, copy motion,
-                           performance, measuring, review and shipping
+  references/              interview, the owner's own material, world ideas, world design,
+                           architecture, copy motion, performance, measuring, review and shipping
   scripts/new-site.cjs     the scaffolder
   scripts/                 capture, check and measure tools
   starter/                 the app a new site begins as: the engine, the builder,
@@ -315,7 +327,7 @@ skills/3d-world-building/
 
 ## Status
 
-Version 0.3.3.
+Version 0.4.0.
 
 - Built and checked on Windows 11 with Chrome. The original ten examples were also checked in
   Firefox and WebKit on Windows, at desktop size and with a phone profile. On Linux (Ubuntu, under
@@ -324,9 +336,11 @@ Version 0.3.3.
 - All thirteen worlds were scaffolded, tested on Node 20.9 and 22.17, and built for production.
   The new worlds have desktop and phone-sized Chrome captures. Weak-GPU timings and physical
   phone testing for these three are still open.
-- Not built yet: flocks and shoals, people and animals, sound. Loaded 3D models are covered in
-  the guides but not exercised by an example. `references/world-ideas.md` says how each would
-  be added.
+- The owner's own models, photographs and logo load through `ASSETS`. That path was tested by
+  building three sites from supplied material (a brand and its site, a product model, an
+  owner's storyboard) and looking at their frames; no example world ships a model.
+- Not built yet: flocks and shoals, people and animals, sound. `references/world-ideas.md` says
+  how each would be added.
 
 ## Made by
 

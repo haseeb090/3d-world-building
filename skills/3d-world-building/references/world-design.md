@@ -22,6 +22,9 @@ is met; a thing being made is watched being made.
 The world should come from the subject's own material, so that every section of copy has
 somewhere in the scene that shows it. Take the world seeds from the brief and ask:
 
+- **Does the owner already picture it?** Then that is the world. Build theirs, follow their
+  storyboard, say what is hard and offer the nearest version that keeps the idea
+  (`owner-material.md`). The questions below then fill it in rather than replace it.
 - **Is there a real place?** A shop, a workshop, a landscape, a building, a route. Then the
   world is that place, simplified, and the ride is the way a visitor would really go through it.
 - **If not, what does the subject make or move?** That is what the world is made of. A product
@@ -139,8 +142,8 @@ Four decisions, each made for the site in hand, each shown to the owner as real 
 
 **Palette.** Never start from a default.
 
-1. If the brief has brand colours, build round them: one becomes the accent, and the rest of
-   the theme is chosen to carry it.
+1. If the brief has brand colours, build round them, exactly as given: one becomes the accent,
+   and the rest of the theme is chosen to carry it, within the pairings the brand allows.
 2. If it has none, derive candidates from the subject and the aim: the colours the real place
    has, the mood the owner asked for, what the audience expects and what would set this site
    apart from its neighbours.
@@ -149,9 +152,11 @@ Four decisions, each made for the site in hand, each shown to the owner as real 
    words first: palettes are judged by looking.
 4. Recommend one and say why. Where the owner would rather not choose, take the recommendation,
    tell them which it is, and leave the others in until they have seen it.
-5. Check it: `npm test` holds every theme to readable contrast (the button's text on the
-   accent, the accent on the dark, copy on panels and on the bare page). The button's text is
-   ink or paper, whichever reads better on the accent (`onAccent` in `theme.js`).
+5. Check it: `npm test` holds every theme to readable contrast (the button and its text, links
+   on light and dark panels, copy on panels and on the bare page). The button's text is ink or
+   paper, whichever reads better on the accent (`onAccent` in `theme.js`). Where neither reads,
+   as on many mid-tone brand colours, the button alone is made lighter or darker until it does,
+   and the accent stays the brand's everywhere else.
 6. When one is chosen, delete the rest and the picker.
 
 A theme is the page's colours and the journey's light (sky, sun, haze). Things in the world
@@ -180,15 +185,18 @@ lightest and the darkest ground the ride crosses.
 - **Scattered** (`SCATTER`): anything there is a lot of. Build it once, set it down by the
   hundred, vary size, turn and tint. A spot turns about the vertical by default; give `turn` as
   `[x, y, z]` to tilt it too (devices round a tilted ring, rocks on a slope, coral on a wall).
-- **From models**, where the brief needs a likeness code cannot give (a product, a character, a
-  landmark): load glTF with three.js's `GLTFLoader` in a page's `Scene`. Keep them few and
-  small, compress them, check their licence, and give them the theme's light. The starter does
-  not exercise this path.
+- **From files**, where the brief needs a likeness code cannot give (the owner's product, a
+  character, a landmark) or brings its own pictures (a photograph, a logo on a sign): list them
+  in `ASSETS` and `world/Assets.js` loads, stands, scales and places them. Keep them few,
+  make them small without changing how they look, check their rights, and let them take the
+  world's light. `owner-material.md` has the whole path.
 - **Light of a thing's own** (`glow` on a part): windows, lanterns, signs, screens, a lamp
   head. It shows most at night, costs nothing to draw, and lights nothing else; where the light
   must fall on the ground, add a real lamp (`LAMPS`) as well, and keep those few.
 - **Colour point by point** (`paint` on a part): stripes on a lighthouse, a hull below the
-  waterline, continents on a planet, a gradient up a wall.
+  waterline, continents on a planet, a gradient up a wall. It colours corners, not pixels: a
+  line falls only where the shape has points, so give a turned profile enough of them for a
+  glaze line or a stripe to stay sharp.
 - **Something that travels as the page scrolls** (a message along a link, a train along its
   track, a path drawn across a map): lay it as short straight pieces along the curve, each with
   its own `b.at` moment a little later than the last. `b.at` grows a part from its pivot by
@@ -228,6 +236,10 @@ plain shapes (`world/world.js`), a home rail (`journeys/home.js`), a theme, and 
 judge the pacing, switched by a branch or a query parameter. Name each one. Do not polish any of
 them: the first build threw two whole directions away, and the rough version would have told as
 much.
+
+When the owner already pictures the world, the directions are variations of theirs, not other
+worlds (`owner-material.md`). When they would rather not choose, build the recommendation, say
+which it was, and keep the others switchable until they have seen it.
 
 After the choice, keep offering real options for the open questions (palette, shading, a
 transition, the notes) as switches on the page, and delete the ones not chosen when the release

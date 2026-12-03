@@ -14,7 +14,8 @@ those three to add one.
 
 1. `journeys/<page>.js`: plain JavaScript, no JSX, imports written with their `.js` extension
    (the tests load it in Node). Exports the journey and `JOURNEYS = [journey, ...]`; the tests
-   check everything in `JOURNEYS`.
+   check everything in `JOURNEYS`. Every `.js` file in `journeys/` but `rig.js` is taken for a
+   page's, so helpers shared by several journeys go in `rig.js`.
 2. `routes/<Page>Route.js`: a client component. Renders `<JourneyPage journey={...} panel={...} />`.
    The copy lives here, and a `Scene` component is attached here if the page has one.
 3. `app/(journey)/<page>/page.js`: the route, with its `metadata` (`createPageMetadata` from
@@ -41,6 +42,7 @@ A page may have a stylesheet of its own beside its route, every rule scoped unde
   labels: [...],                        // notes pinned to points in the world
   stand: { amount, eye, foot, height, width },   // frame a standing thing into a box the page keeps
   Scene: Component,                     // attached in the route file, never in journeys/*.js
+  sceneMoves: "ride",                   // its things move only with the ride: shadows redrawn only then
 }
 ```
 
@@ -123,7 +125,37 @@ function Scene() {
 `world/build.js` has boxes, cylinders, cones, balls, turned profiles, extruded outlines, tubes
 along curves, slabs, swept roofs and walls with openings; `world/style.js` has the materials;
 `world/Scatter.js` sets one thing down many times. This is also where rain, birds, a model
-loaded from a file or anything else the world file cannot say belongs.
+that moves, or anything else the world file cannot say belongs. A model, photograph or logo
+that stands still goes in the world's `ASSETS` instead (`world/Assets.js`).
+
+The shadows are worked out again on every frame while a page has a `Scene`, since its things
+may move by the clock. Where they move only with the ride (leaves turned by the scroll, a lid
+that opens at a beat) or not at all, the journey says `sceneMoves: "ride"`, and the shadows are
+redrawn only when the ride moves.
+
+A part that turns on a hinge with the ride (a lid, a door, a book's cover): keep the pose in a
+plain module the tests can load, build the part with its hinge at its origin, and attach the
+page's `Scene` to a journey made once, outside the component (a new object on every render
+would cut to the ride again each time):
+
+```js
+// world/lid.js: plain JavaScript, so a test can pose it and check what it sweeps through
+export const LID = { hinge: [0, 0.8, -0.3], opens: [2.2, 2.8] }   // beats over which it opens
+export const lidTurn = (t) => -1.9 * THREE.MathUtils.smoothstep(t, ...LID.opens)
+
+// routes/HomeRoute.js
+function LidScene() {
+  const lid = useRef()
+  const material = useMemo(() => createMaterial(THEME.style), [])
+  useFrame(() => { lid.current.rotation.x = lidTurn(getRide().t) })
+  return (
+    <group position={LID.hinge}>
+      <mesh ref={lid} geometry={lidGeometry} material={material} castShadow receiveShadow />
+    </group>
+  )
+}
+const JOURNEY = { ...HOME, Scene: LidScene, sceneMoves: "ride" }
+```
 
 Two rules for anything in a `Scene`:
 
@@ -142,7 +174,7 @@ Two rules for anything in a `Scene`:
 To end a page on one screen with words, a thing in the world and a form side by side: the page
 leaves an empty box for the thing (an element with `data-journey-stand`; `JourneyPage` measures it),
 and the journey says what stands there: `stand: { amount: (t) => 0..1, eye: [x, y, z], foot:
-[x, 0, z], height, width }`. As `amount` rises the camera leaves the rail for `eye`, and the
+[x, y, z], height, width }`. As `amount` rises the camera leaves the rail for `eye`, and the
 view is turned and its lens chosen so the thing fills the box at any window shape
 (`standView.js`). Where the page shows no box (a phone, a short window) the rail is the
 whole of it.

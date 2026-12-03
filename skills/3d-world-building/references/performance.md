@@ -195,12 +195,15 @@ The world-building layer is cheap by construction, and stays cheap if these are 
   GPU, never by the CPU. Keep them small on screen: a point close to the eye is a blot of
   overdraw, which is why they fade out near it and are never drawn larger than 48 pixels.
 - **Moving water costs a few sums a pixel of water**, and nothing on the CPU.
-- **Models and photographs**, when a brief brings them, are compressed before they reach the
-  page: `npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress
-  ktx2`, loaded with three's `MeshoptDecoder` and a `KTX2Loader` whose transcoder is copied into
-  `public/` (never fetched from someone else's server). WebP and JPEG make only the download
-  smaller: on the GPU a 2048² texture is about 22 MB with its mipmaps, which KTX2 cuts four to
-  eight times. Mount the model, hidden, from the start, so its shaders compile under the loader.
+- **Models and photographs**, when a brief brings them, are made small before they reach the
+  page: textures resized to what is seen and turned to WebP, then the geometry
+  meshopt-compressed (the commands, in order, are in `owner-material.md`). `optimize` with
+  its defaults also simplifies and joins, and so changes the look. `ASSETS` loads them with
+  three's `MeshoptDecoder`, under the loader, and compiles each before it is shown. WebP and
+  JPEG make only the download smaller: on the GPU a 2048² texture is about 22 MB with its
+  mipmaps, so a model that brings many large ones wants them at 1,024 or less, or in KTX2
+  (a `KTX2Loader` with its transcoder copied into `public/`, never fetched from someone
+  else's server), which cuts that four to eight times.
 - **Bloom**, if an owner asks for it: one effect pass (pmndrs `postprocessing`, with the
   canvas's own antialiasing off) that blooms by brightness, which `glow` already gives, rather
   than drawing chosen things a second time. Make a smaller bloom the machine fit's first step

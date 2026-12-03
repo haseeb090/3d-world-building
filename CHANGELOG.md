@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.4.0
+
+The owner's own material: their idea of the world, their brand, the site they have now, their
+photographs and their 3D models.
+
+- **Models, photographs and logos in the world.** A world lists them as `ASSETS`. Each model is
+  stood upright, scaled to a height in metres and set on its spot. The stage waits for every
+  file under the loader and compiles it before it is shown. A file that fails is left out and
+  the page carries on. A file shown several times is fetched once.
+- **Brand colours stay exact.** Where neither ink nor paper reads on a brand's accent, only the
+  button's fill (and a link on a dark panel) is taken lighter or darker until it reads. The
+  tests check the button and links instead of failing the brand's colour.
+- **A body font of its own** (`fonts.body`), so a brand's heading and text faces both fit.
+- **A new guide, `references/owner-material.md`.** It covers taking stock of what was handed
+  over, building the owner's idea rather than another, brand colours, fonts and logos, and
+  reading the current site. For photographs and models: inspect them, make them small with
+  commands that keep their look, and place them. The interview asks for models and storyboards,
+  and the brief lists everything handed over.
+- **`JOURNEY_CPU=1`** has the capture scripts draw on the processor, so frames can be looked at
+  where the graphics card is busy or absent.
+- **A page's own moving parts cost less.** A journey whose `Scene` moves only with the ride
+  says `sceneMoves: "ride"`, and its shadows are no longer redrawn on every frame at rest. The
+  journeys guide has a worked hinged part.
+- **Fixes:**
+  - `stand` frames a thing at its foot's real height, not the ground under it.
+  - The model compression command in `performance.md` changed how models looked; it is
+    replaced.
+  - `copy-motion.md` warns that a root margin without units throws, which left every copy
+    panel of a test build empty on phones.
+
 ## 0.3.3
 
 Tidying after 0.3.2.

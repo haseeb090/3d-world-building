@@ -41,8 +41,10 @@ module.exports = {
     return (list || [""]).map((route) => route.trim().replace(/^\/+/, "")).map((route) => (route === "" || route === "home" ? home : route))
   },
   luid,
-  // The graphics back end Chrome is asked for: Direct3D on Windows, its own choice elsewhere.
-  angle: process.platform === "win32" ? ["--use-angle=d3d11"] : [],
+  // The graphics back end Chrome is asked for: Direct3D on Windows, its own choice elsewhere. With
+  // JOURNEY_CPU=1, SwiftShader: drawn on the processor, slow, but the same picture on any machine
+  // and with the graphics card left alone. For looking at frames, never for timing them.
+  angle: process.env.JOURNEY_CPU ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : process.platform === "win32" ? ["--use-angle=d3d11"] : [],
   // Chrome's flag for the adapter asked for, or nothing where this machine's are not written down.
   adapter: (which = "weak") => (luid[which] ? ["--use-adapter-luid=" + luid[which]] : []),
   live: process.env.JOURNEY_LIVE || config.live || "",

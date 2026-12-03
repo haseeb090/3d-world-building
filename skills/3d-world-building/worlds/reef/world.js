@@ -458,4 +458,5 @@ export const LAMPS = [{ at: [BELL.x, bellFoot + 0.5, BELL.z], color: PAINT.lit, 
 // Thick water: the air is eight times the open country's, so things fade to blue within a
 // hundred metres. The light comes from high overhead (the theme), so shadows fall straight down;
 // they are worked out over the patch the camera sees, with the sun brought in to that size.
+export const ASSETS = []
 export const SETTING = { fog: 8, shadow: [40, 110], sunAt: 160, bias: [-0.0003, 0.08], near: 0.2 }

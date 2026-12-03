@@ -25,13 +25,13 @@ function heightOf(camera, x, y, z, tanHalf) {
   return point.y / -point.z / tanHalf
 }
 
-// Turn the camera and choose its lens so that a thing standing on the ground (`stand`: where its
-// foot is, how tall and how wide it is) fills a box on the page (`box`, in px: left, top, right,
+// Turn the camera and choose its lens so that a thing standing in the world (`stand`: where its
+// foot is, on the ground or on a table, how tall and how wide it is) fills a box on the page (`box`, in px: left, top, right,
 // bottom): centred in it, as tall as the box unless the box is too narrow for that. The camera
 // stays where it is. Returns the field of view, in degrees, that does it.
 export function frameStand(camera, stand, box, width, height) {
   const [left, top, right, bottom] = box
-  const [x, , z] = stand.foot
+  const [x, y, z] = stand.foot
   const tall = Math.min(bottom - top, ((right - left) * stand.height) / stand.width) * FILL
   const want = (2 * tall) / height
   const centre = 1 - (top + bottom) / height
@@ -41,13 +41,13 @@ export function frameStand(camera, stand, box, width, height) {
   // The lens sets the size and the turn sets the place, and each shifts the other a little: a
   // few rounds settle both to well under a pixel.
   for (let round = 0; round < 5; round++) {
-    aim(camera, x, stand.height / 2, z, nx, ny, tanHalf)
-    const foot = heightOf(camera, x, 0, z, tanHalf)
-    const head = heightOf(camera, x, stand.height, z, tanHalf)
+    aim(camera, x, y + stand.height / 2, z, nx, ny, tanHalf)
+    const foot = heightOf(camera, x, y, z, tanHalf)
+    const head = heightOf(camera, x, y + stand.height, z, tanHalf)
     const next = THREE.MathUtils.clamp((tanHalf * (head - foot)) / want, LENS[0], LENS[1])
     ny += centre - ((head + foot) / 2) * (tanHalf / next)
     tanHalf = next
   }
-  aim(camera, x, stand.height / 2, z, nx, ny, tanHalf)
+  aim(camera, x, y + stand.height / 2, z, nx, ny, tanHalf)
   return (Math.atan(tanHalf) * 360) / Math.PI
 }

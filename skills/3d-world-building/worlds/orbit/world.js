@@ -113,4 +113,5 @@ export const LAMPS = []
 // Clear space: no air at all, a hard sun, little light in the shadows, and shadows worked out
 // over the station's size only. (Brought near, the sun's shadow stops short of the planet, which
 // would otherwise show the station's shadow on a world hundreds of kilometres below.)
+export const ASSETS = []
 export const SETTING = { sun: 0.72, ambient: 0.5, fog: 0, shadow: [60, 140], sunAt: 150, bias: [-0.0004, 0.2], near: 0.3 }

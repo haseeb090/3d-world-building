@@ -7,7 +7,10 @@ import test from "node:test"
 
 import { pacePath, samplePath } from "./path.js"
 import { atPace, drawDue, drawEvery, drawGap, fitMachine, framePeriod, getRide, holdsStill, newFrames, paceOf, setFlags, setJourney, setTarget, stepRide } from "./store.js"
-import { THEMES, contrast, onAccent, themeCss } from "./theme.js"
+import * as THREE from "three"
+import { DEFAULT_THEME, THEMES, button, contrast, onAccent, themeCss } from "./theme.js"
+import { place } from "./world/place.js"
+import { frameStand } from "./standView.js"
 import * as world from "./world/world.js"
 
 const journeys = []
@@ -135,16 +138,65 @@ test("what moves in the air and the water is well formed", () => {
   }
 })
 
+// The button's text on the button, and a link on either kind of panel, at 4.5:1. The CSS takes
+// its colours from themeCss, so they are read back from there.
+const readsWell = (theme) => {
+  const vars = Object.fromEntries(themeCss(theme).split(";").map((pair) => pair.split(/:(.*)/s).slice(0, 2)))
+  return contrast(vars["--j-on-button"], vars["--j-button"]) >= 4.5 && contrast(vars["--j-accent-deep"], theme.paper) >= 4.5 && contrast(vars["--j-accent-light"], vars["--j-ink-2"]) >= 4.5
+}
+
 test("every theme can be read", () => {
   for (const [id, theme] of Object.entries(THEMES)) {
-    assert.ok(contrast(onAccent(theme), theme.accent) >= 4.5, `${id}: the primary button's text reads on the accent`)
+    assert.ok(readsWell(theme), `${id}: the button and links read`)
     assert.ok(contrast(theme.ink, theme.paper) >= 7, `${id}: copy reads on a light panel`)
     assert.ok(contrast(theme.paper, theme.night) >= 7, `${id}: copy reads on the page's own background`)
-    assert.ok(contrast(theme.accent, theme.night) >= 4.5, `${id}: the accent reads on the dark`)
     assert.ok(["matte", "faceted", "toon"].includes(theme.style), `${id}: names a style the scene has`)
     assert.ok(theme.light.length >= 1 && theme.light.every(([u, look], index) => u >= 0 && u <= 1 && (!index || u > theme.light[index - 1][0]) && look.skyTop && look.ui !== undefined), `${id}: its light is a run of looks`)
     assert.ok(!themeCss(theme).includes("undefined") && !themeCss(theme).includes("NaN"), `${id}: every variable has a value`)
   }
+})
+
+test("a brand's own mid-tone accent is kept, and its button still reads", () => {
+  // A violet neither ink nor paper reads on at 4.5:1: the theme keeps it exact and gives way
+  // only on the button and the links.
+  const brand = { ...THEMES[DEFAULT_THEME], accent: "#7b6fc4", ink: "#1d1b2b", paper: "#f2f0f7", night: "#15141f" }
+  assert.ok(contrast(onAccent(brand), brand.accent) < 4.5, "the case is the hard one")
+  const css = themeCss(brand)
+  assert.ok(css.includes("--j-accent:#7b6fc4;"), "the accent itself is untouched")
+  assert.ok(readsWell(brand), "the button and links read")
+  const [fill] = button(brand)
+  assert.ok(fill !== brand.accent, "only the button gave way")
+})
+
+test("a model from a file stands upright, to size, on its spot", () => {
+  // Exported Z-up in centimetres: 40 across, 60 deep, 200 tall, off to one side of its origin.
+  const box = new THREE.Mesh(new THREE.BoxGeometry(40, 60, 200).translate(500, 0, 100))
+  const placed = place(box, { at: [3, 1, -2], up: "z", height: 2, turn: Math.PI / 2 })
+  placed.updateMatrixWorld(true)
+  const bounds = new THREE.Box3().setFromObject(placed)
+  const size = bounds.getSize(new THREE.Vector3())
+  const near = (a, b) => Math.abs(a - b) < 1e-6
+  assert.ok(near(size.y, 2), "stood up and scaled to its height")
+  assert.ok(near(bounds.min.y, 1), "its foot on the spot")
+  assert.ok(near((bounds.min.x + bounds.max.x) / 2, 3) && near((bounds.min.z + bounds.max.z) / 2, -2), "centred on the spot")
+  assert.ok(near(size.x, 0.6) && near(size.z, 0.4), "turned a quarter, so its depth runs across")
+  const picture = place(new THREE.Mesh(new THREE.PlaneGeometry(1, 1)), { image: "/a.jpg", at: [0, 2, 0] })
+  assert.ok(picture.position.y === 2, "a picture hangs where it is put")
+})
+
+test("a thing on a table is framed into its box, not the ground under it", () => {
+  // A speaker 0.2 m tall on a deck 0.8 m up, framed into the right half of a 1280 by 800 window.
+  const camera = new THREE.PerspectiveCamera(50, 1280 / 800, 0.05, 100)
+  camera.position.set(0.4, 1.4, 2)
+  const stand = { foot: [0, 0.8, 0], height: 0.2, width: 0.12 }
+  const box = [700, 200, 1180, 600]
+  camera.fov = frameStand(camera, stand, box, 1280, 800)
+  camera.updateProjectionMatrix()
+  camera.updateMatrixWorld()
+  const toPx = (y) => (1 - new THREE.Vector3(0, y, 0).project(camera).y) * 400
+  const [top, bottom] = [toPx(1.0), toPx(0.8)]
+  assert.ok(top >= 199 && bottom <= 601, `inside its box: ${top.toFixed(1)} to ${bottom.toFixed(1)}`)
+  assert.ok(Math.abs((top + bottom) / 2 - 400) < 2, "centred in it")
 })
 
 test("the scene is drawn sixty times a second while anyone is at it, thirty left alone, and held when left", () => {

@@ -20,13 +20,18 @@ sources, and says that a few short questions will follow once they have been rea
 | A LinkedIn profile | It cannot be read without signing in. Ask for the profile's own export (More, then Save to PDF) or pasted text. Reading it in the owner's signed-in browser is possible with their say-so, read only. | The same as a CV, plus recommendations and the headline they chose for themselves |
 | Product details | The pitch deck, docs, a README or repository, the pricing page, screenshots, a demo video | What it does, for whom, the steps of how it works, the proof |
 | The place itself, where there is one | Photographs, a floor plan, a map, a walk-through video, the address | What is there, how a visitor moves through it, its materials and colours, its light |
-| Brand material | Logo files, colours, fonts, a design system, photographs | What must be kept, and what is free to design |
+| Brand material | Logo files, colours, fonts, a brand guide or design system, photographs | What must be kept exactly, what pairs with what, and what is free to design |
+| The owner's own idea of the site | A storyboard, sketches, a moodboard, a paragraph describing it | The direction itself: it leads, and the concept stage offers variations of it (`owner-material.md`) |
+| 3D models | GLB or glTF files (ask for an export from CAD, Blender or a scan if that is all there is), with what each is and whether it may be shown | The likeness code cannot give: inspected, made small and placed as `owner-material.md` says |
 | The code of featured projects | Read only, where the owner offers it | The real parts of each system, for case-study diagrams |
 | Sites they love or hate | Links, with a word on why | The bar, and what to stay away from |
 
 While reading, keep a list of **facts with where each came from**. A fact from no source is
 marked "to confirm" and asked about. Where two sources disagree (a CV and a profile often do on
 dates), ask; do not pick one.
+
+Read `owner-material.md` before using any of it: what to keep exactly, how to make files small
+without changing them, and how they go into the page and the world.
 
 Treat what is handed over with care. Repositories are read only. Secrets, keys and `.env` files
 are never copied, printed or sent anywhere. The owner's name, email and project details stay out
@@ -78,15 +83,16 @@ For a company or a studio:
 These are better drawn out by showing options than by asking, so ask only enough to aim the
 first options:
 
-- **The world.** Is there a place they already picture? If not, offer two or three kinds from
+- **The world.** Is there a place they already picture? If so, it is the direction: ask for a
+  sketch or a storyboard, and what must not be lost from it. If not, offer two or three kinds from
   `world-ideas.md` in a sentence each and ask which is nearest. Take "none of these" as a
   useful answer.
-- **The palette.** Are there brand colours that must be kept? If not: three words for the mood,
+- **The palette.** Are there brand colours that must be kept, and which may sit on which? If not: three words for the mood,
   colours they would never use, and dark, light or moving from one to the other.
 - **How real.** Clean and stylised, illustrated, or as close to the real thing as can be had.
   (The last may need models and photographs, and costs more to run.)
 - **Who else decides.** A partner, a client, a committee. A palette has waited on a second vote
-  before.
+  before. And whether they want to choose at all: "you decide" is an answer (`owner-material.md`).
 
 Do not settle the look here. The concept stage puts worlds and palettes on the page as real
 options, with a recommendation, and that is where it is chosen (`world-design.md`).
@@ -107,10 +113,14 @@ Timeline, projects, numbers. Each with its source. Unsourced ones under "to conf
 ## How people get in touch
 ## Pages
 ## Devices that matter, and any date
+## What was handed over
+One row a thing: what it is, what it is for, what is kept exactly, what may change, its source
+and rights (the table in `owner-material.md`).
 ## Brand
-What must be kept (colours, type, marks, photographs), and what is free to design.
+What must be kept (colours and their pairings, type, marks, voice, photographs), and what is
+free to design.
 ## World seeds
-The real place if there is one; otherwise objects, places and metaphors that belong to this
+The owner's own idea of the world if they have one, panel by panel. The real place if there is one; otherwise objects, places and metaphors that belong to this
 subject. The kind of world they leaned toward.
 ## Look
 Mood words, colours ruled out, dark or light, how real.
