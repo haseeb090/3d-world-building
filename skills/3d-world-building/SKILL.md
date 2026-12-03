@@ -54,12 +54,12 @@ keeps weeks from going into a direction they then reject (it happened twice on t
    same world. For a bespoke brief, build each named landmark before writing its panel. For a
    craft or mechanism, rough out the hardest action first and check what a visitor can recognise
    with its caption hidden. Use the close-up guidance in `references/world-design.md`.
-   Aim its camera and note at that landmark’s actual coordinates in the world file. One page at a
+   Aim its camera and note at that landmark's actual coordinates in the world file. One page at a
    time, each checked as it lands. Give the copy its own entrances in
    the world's hand, so it holds its own against the scene. → `references/copy-motion.md`
 5. **Audit.** Every beat of every page, at several scroll positions and window sizes, and the
    motion driven by hand. Follow the primary link and check its URL, tab title and heading.
-   Match each promised step to an object you can point to in its frame. For a “learn more”
+   Match each promised step to an object you can point to in its frame. For a "learn more"
    destination, name one thing the visitor learns there beyond the home page. Revise any stop
    or page that misses its promise. → `references/review-and-shipping.md`
 6. **Performance.** The engine already paces itself; measure the new world on a weak GPU and a

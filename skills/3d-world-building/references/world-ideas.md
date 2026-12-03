@@ -5,7 +5,7 @@ through, who it suits, what it is made of with this skill's tools, and how the r
 two or three that fit the brief, as rough rides (`world-design.md`), and prefer a world invented
 for the subject to anything here.
 
-“Start from” points to the example closest in structure. The full list and each example’s
+"Start from" points to the example closest in structure. The full list and each example's
 default palette are in `worlds/index.json`.
 
 ## Contents

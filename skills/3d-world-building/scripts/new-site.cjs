@@ -85,8 +85,10 @@ next:
   npm run dev            then open http://localhost:3000
 
 then:
-  data/site.js                       the site's name and address
-  components/journey/theme.js            the look: colours, light, fonts, shading. Design it from the brief.
-  components/journey/world/world.js      the world. Replace the example with the subject's own.
-  components/journey/journeys/           a journey a page (README.md there is the API)
-  components/journey/routes/copy.js      the words of each page`)
+${[
+  ["data/site.js", "the site's name and address"],
+  ["components/journey/theme.js", "the look: colours, light, fonts, shading. Design it from the brief."],
+  ["components/journey/world/world.js", "the world. Replace the example with the subject's own."],
+  ["components/journey/journeys/", "a journey a page (README.md there is the API)"],
+  ["components/journey/routes/copy.js", "the words of each page"],
+].map(([file, what]) => "  " + file.padEnd(36) + what).join("\n")}`)

@@ -56,11 +56,11 @@ app/(journey)/layout.js
   `Driver` in `Stage.js`, which asks `drawGap` how long the scene may wait, steps the store
   and draws. Everything in `performance.md` hangs on this.
 - **The loader** sits over the canvas while its shaders compile. The page and its links are
-  already visible over the theme’s background. The mark starts only after a WebGL 2 context
+  already visible over the theme's background. The mark starts only after a WebGL 2 context
   is found. A failed renderer returns to the HTML view.
 - **Devices.** A software renderer, narrow window or machine with four cores or fewer starts
-  in `lite`. Reduced motion cuts the scene to each beat’s midpoint and holds its clock and
-  pointer lean. The page’s reading position and progress still follow the scroll.
+  in `lite`. Reduced motion cuts the scene to each beat's midpoint and holds its clock and
+  pointer lean. The page's reading position and progress still follow the scroll.
 
 ## What a world file is
 

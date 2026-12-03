@@ -24,7 +24,8 @@ if (command === "install") {
   process.exit(spawnSync(process.execPath, [path.join(skill, "scripts", "new-site.cjs"), ...rest], { stdio: "inherit" }).status ?? 1)
 } else if (command === "worlds") {
   const worlds = JSON.parse(fs.readFileSync(path.join(skill, "worlds", "index.json"), "utf8"))
-  for (const [name, world] of Object.entries(worlds)) console.log(name.padEnd(8), world.is)
+  const width = Math.max(...Object.keys(worlds).map((name) => name.length)) + 2
+  for (const [name, world] of Object.entries(worlds)) console.log(name.padEnd(width), world.is)
 } else {
   const names = Object.keys(JSON.parse(fs.readFileSync(path.join(skill, "worlds", "index.json"), "utf8"))).join("|")
   console.log(`3d-world-building

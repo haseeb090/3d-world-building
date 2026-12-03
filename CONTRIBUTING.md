@@ -51,7 +51,7 @@ prompts together in the local test project.
 ### Checking the public gallery
 
 Run `node gallery/build.cjs <new-output-directory>` to test and export all the rides listed in
-the README. The gallery installs the starter’s dependencies from `gallery/package-lock.json`.
+the README. The gallery installs the starter's dependencies from `gallery/package-lock.json`.
 Serve the output at `/3d-world-building/` to try the same links as GitHub Pages. A push to
 `main` builds and deploys the gallery.
 

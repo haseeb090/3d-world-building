@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.3
+
+Tidying after 0.3.2.
+
+- **`npx 3d-world-building worlds` lines up again.** The column is as wide as the longest name,
+  so `glasshouse` no longer pushes its description out of line.
+- **The scaffolder's list of files to edit next lines up too.** It was set for the skill's
+  internal folder names, which are shorter than the public ones.
+- **The guides use plain quotes throughout**, as they did before 0.3.2.
+
 ## 0.3.2
 
 - Three new worlds bring the catalogue to thirteen. Walk through a botanical glasshouse,
@@ -14,7 +24,7 @@
 - The generated tests run on Node 20.9. Capture sheets use Sharp and missing frames fail the
   command. A browser check exercises fallback, navigation and reduced motion on desktop and phone.
 - The handoff follows the primary action and checks the resulting page against the brief.
-  Fresh examples use the world name in their home tab and the second ride’s heading in its tab.
+  Fresh examples use the world name in their home tab and the second ride's heading in its tab.
 - For craft and mechanical close-ups, the skill asks Codex to check scale and contact against a
   reference and judge the rendered action on desktop and phone. `shoot.cjs --scene-only` captures
   that view with the page copy hidden.

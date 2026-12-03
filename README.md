@@ -315,7 +315,7 @@ skills/3d-world-building/
 
 ## Status
 
-Version 0.3.2.
+Version 0.3.3.
 
 - Built and checked on Windows 11 with Chrome. The original ten examples were also checked in
   Firefox and WebKit on Windows, at desktop size and with a phone profile. On Linux (Ubuntu, under

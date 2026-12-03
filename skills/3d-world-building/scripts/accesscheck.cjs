@@ -148,7 +148,7 @@ async function reduced(browser, viewport) {
 }
 
 async function main() {
-  const browser = await site.chromium.launch({ channel: "chrome", args: ["--ignore-gpu-blocklist", "--enable-gpu", ...site.angle] })
+  const browser = await site.chromium.launch({ channel: "chrome", args: ["--ignore-gpu-blocklist", "--enable-gpu", ...require("./site.cjs").angle] })
   try {
     for (const viewport of viewports) {
       await warming(browser, viewport)

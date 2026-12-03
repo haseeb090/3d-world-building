@@ -5,7 +5,7 @@ export const HOME_COPY = {
     lede: "The bulbs are on. Cross the pavement, take a ticket at the box office and follow the aisle to the screen.",
     action: ["Look inside the auditorium", "/about"],
   },
-  marquee: ["At the box office", "A row of bulbs runs beneath the canopy. The ticket seller’s window sits just to the right of the open doors."],
+  marquee: ["At the box office", "A row of bulbs runs beneath the canopy. The ticket seller's window sits just to the right of the open doors."],
   auditorium: [
     "Down the centre aisle",
     "Rows of velvet seats step down on either side of the aisle. At the far end, the screen has already lit the folds of the red curtain.",

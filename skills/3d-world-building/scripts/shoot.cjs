@@ -39,7 +39,7 @@ const origin = typeof args.base === "string" ? args.base.replace(/\/$/, "") : `h
 
 async function main() {
   fs.mkdirSync(out, { recursive: true })
-  const flags = ["--ignore-gpu-blocklist", "--enable-gpu", ...site.angle, "--enable-webgl", "--hide-scrollbars"]
+  const flags = ["--ignore-gpu-blocklist", "--enable-gpu", ...require("./site.cjs").angle, "--enable-webgl", "--hide-scrollbars"]
   const browser = await chromium.launch({ channel: "chrome", headless: true, args: flags })
     .catch(() => chromium.launch({ headless: true, args: flags }))
   const errors = []
