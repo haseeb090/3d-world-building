@@ -16,6 +16,19 @@ async function painted(page, selector) {
   assert.ok(!visible.equals(hidden), selector + " is painted above the backdrop")
 }
 
+// The first visible link from the hero, else the header, to another of the site's pages. A
+// hero's first link may be an anchor on this page (a booking form further down).
+async function away(page) {
+  const home = new URL(base)
+  for (const selector of [".journey-actions a", "header nav a"]) {
+    for (const link of await page.locator(selector).all()) {
+      const to = new URL(await link.evaluate((a) => a.href))
+      if (to.origin === home.origin && to.pathname !== home.pathname && await link.isVisible()) return link
+    }
+  }
+  throw new Error("no visible link from the hero or the header to another page of the site")
+}
+
 async function warming(browser, viewport) {
   const page = await browser.newPage({ viewport, reducedMotion: "reduce" })
   try {
@@ -67,7 +80,7 @@ async function fallback(browser, viewport, failure) {
     await painted(page, "header nav a")
     await painted(page, ".journey-actions a")
     await page.screenshot({ path: site.out(failure + "-" + viewport.width + ".png") })
-    const link = page.locator(".journey-actions a").first()
+    const link = await away(page)
     const destination = await link.evaluate((a) => a.href)
     await link.click()
     await page.waitForURL(destination)
@@ -94,7 +107,7 @@ async function interruptedCut(page) {
     })
     observer.observe(stage, { attributes: true, attributeFilter: ["data-ready"] })
   })
-  await page.locator(".journey-actions a").first().click()
+  await (await away(page)).click()
   await page.locator("html[data-returned-during-cut]").waitFor({ state: "attached" })
   await page.waitForURL(base)
   await page.locator(".journey-stage[data-ready]").waitFor()

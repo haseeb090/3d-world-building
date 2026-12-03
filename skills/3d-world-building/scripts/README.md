@@ -11,6 +11,18 @@ npm i --prefix .journey-check/tools playwright-core     # once; git-ignore the f
 node <skill>/scripts/finalcheck.cjs http://localhost:3000
 ```
 
+They need the site served: `npm run build`, then `npm start` (or `npm run dev`). On Windows,
+`npx` and `npm` start the server through a shell of their own, so stopping that one leaves
+`next` running and holding the port. There, start it with node directly and stop it by its
+port, once you have checked the port's process is the `node` you started (another program may
+already listen on a port you would pick):
+
+```powershell
+node node_modules/next/dist/bin/next start -p 3000
+Get-NetTCPConnection -LocalPort 3000 -State Listen | ForEach-Object { Get-Process -Id $_.OwningProcess }  # yours?
+Get-NetTCPConnection -LocalPort 3000 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess }
+```
+
 What differs between sites and machines is read from `journey.check.json` in the project's root
 (see the top of `site.cjs`): the list of pages, the live address, and the two graphics adapters.
 Output a script makes by itself goes to `.journey-check/`: git-ignore that too.

@@ -10,7 +10,7 @@
       "name": "3d-world-building",
       "source": "./",
       "description": "An agent skill that builds websites which are 3D worlds travelled by scrolling: any world, made in code or from your own models, with a palette designed from your brief and brand.",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "author": {
         "name": "Haseeb Khizar",
         "url": "https://github.com/haseeb090"

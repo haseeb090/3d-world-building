@@ -1,0 +1,25 @@
+name: Publish to npm
+
+# Pushing a tag such as v0.4.1 publishes that version to npm. No token is stored anywhere: npm
+# trusts this workflow file (trusted publishing, set in the package's settings on npmjs.com)
+# and signs the package's provenance.
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Trusted publishing needs npm 11.5.1 or later
+        run: npm install -g npm@11
+      - name: The tag names the version in package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm publish

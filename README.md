@@ -9,9 +9,11 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/3d-world-building"><img alt="npm version" src="https://img.shields.io/npm/v/3d-world-building?color=4B55A6"></a>
   <img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-4B55A6">
   <img alt="Claude Code: plugin and skill" src="https://img.shields.io/badge/Claude_Code-plugin_%2B_skill-D97757">
   <img alt="Codex: skill" src="https://img.shields.io/badge/Codex-skill-111111">
+  <img alt="Grok Build, formerly Cursor: skill" src="https://img.shields.io/badge/Grok_Build_(Cursor)-skill-3B3B3B">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000">
   <img alt="three.js r170" src="https://img.shields.io/badge/three.js-r170-049EF4">
   <img alt="React Three Fiber 9" src="https://img.shields.io/badge/React_Three_Fiber-9-2D2D2D">
@@ -19,7 +21,7 @@
 </p>
 
 ```bash
-npx skills add haseeb090/3d-world-building
+npx skills add haseeb090/3d-world-building       # or from npm: npx 3d-world-building install
 ```
 
 <p align="center"><b><a href="https://haseeb090.github.io/3d-world-building/">Explore the live world gallery</a></b></p>
@@ -252,8 +254,8 @@ went from a mean of 96 W to 67 W. Every number, and what was tried and thrown ou
 
 ## Install
 
-With the [skills installer](https://github.com/vercel-labs/skills), for Claude Code, Codex and
-the other agents it supports:
+With the [skills installer](https://github.com/vercel-labs/skills), for Claude Code, Codex,
+Grok Build (formerly Cursor), OpenCode and the other agents it supports:
 
 ```bash
 npx skills add haseeb090/3d-world-building                         # asks which agents
@@ -327,7 +329,7 @@ skills/3d-world-building/
 
 ## Status
 
-Version 0.4.0.
+Version 0.4.1.
 
 - Built and checked on Windows 11 with Chrome. The original ten examples were also checked in
   Firefox and WebKit on Windows, at desktop size and with a phone profile. On Linux (Ubuntu, under

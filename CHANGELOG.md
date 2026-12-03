@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.4.1
+
+What a test build from the published 0.4.0 found, with an owner's idea, brand, logo, photographs
+and a 22 MB model handed over at once.
+
+- **Models come out far smaller.** `weld` joins in the model steps of `owner-material.md`
+  before `meshopt`. The test model went to 871 KB instead of 4.9 MB, its look unchanged.
+- **Colours typed as sRGB are fixed exactly.** The guide now says what the conversion is (sRGB
+  to linear, red, green and blue of `baseColorFactor` and `emissiveFactor`, never alpha) and
+  gives a short script for it, by material name or for all.
+- **Logos:** where to get a font file that outlining code can read (a static TTF or OTF, not
+  WOFF2 or a variable font), what to do when real lettering overruns the SVG's canvas, and the
+  site icon for a wide lockup (the symbol alone, with the owner's OK).
+- **A test that holds the logo byte for byte** needs a `.gitattributes` line, or a Windows
+  checkout rewrites the SVG's line endings. The guide says so.
+- **`accesscheck.cjs`** follows the first link to another page, from the hero or else the
+  header. A hero whose first link is an anchor on the same page (a booking form further down)
+  no longer fails the check.
+- **Stopping a server on Windows:** the scripts' README says how to start `next` so that it
+  can be stopped, and how to stop it by its port.
+- **npm:** keywords and description name Grok Build (formerly Cursor), OpenCode and three.js
+  as people search for them; the README gives the npm install line at the top. Releases are
+  now published by a GitHub workflow from the version's tag, with no stored token and with
+  signed provenance on npm.
+
 ## 0.4.0
 
 The owner's own material: their idea of the world, their brand, the site they have now, their

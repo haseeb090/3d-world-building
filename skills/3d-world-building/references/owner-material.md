@@ -64,6 +64,11 @@ stretch or crowd it. Replace the starter's stand-in mark everywhere: `components
 (the header and the loader) and `app/icon.svg` (the site icon). An SVG goes into the page as an
 image or inline, with its own `aria-label` or the site's name beside it.
 
+The site icon is drawn at 16 to 32 px, where a wide lockup (a symbol beside a name) cannot be
+read. Use the brand's own icon or app symbol if the guide has one. Otherwise propose the symbol
+alone, on a ground the guide allows, and ask the owner before launch: it is a new use of their
+logo, not a copy of it.
+
 Lettering in a logo must be outlined (paths, not `<text>`) wherever it is shown: an `<img>`
 cannot reach the page's fonts, and inline, `next/font` has renamed the family the SVG names, so
 either way its text falls back to a system face. Ask the owner for an outlined file first:
@@ -71,6 +76,14 @@ whoever drew it usually has one. Otherwise make an outlined copy (`inkscape logo
 --export-text-to-path --export-plain-svg --export-filename=logo-outlined.svg`, or a short
 opentype.js script with the brand's font file), check it against the original, and keep the
 original beside it unchanged. That copy is the same drawing, not a redrawing.
+
+Either way the font has to be at hand, at the weight the logo names. Inkscape uses the fonts
+installed on the machine; a script needs the file. Take a static TTF or OTF: the owner's own
+files, or for a Google font the `static/` folder of the family's download from
+fonts.google.com (one file a weight). A variable font or a WOFF2 file is what `next/font` and
+font packages hand you, and most outlining code reads it wrongly or not at all (opentype.js
+reads TTF, OTF and WOFF, not WOFF2). Set in the real font, lettering can run past the SVG's
+`viewBox`, which then cuts it off: widen the copy's canvas to fit, and say so.
 
 The starter's header is a see-through bar over the world (`.site-header` in `globals.css`,
 `.nav-shell` in `journey.css`), dark or light with the scene. Where the guide allows the logo
@@ -121,24 +134,52 @@ Report, before doing anything to it:
   centimetres.
 - **Up axis:** a model taller in Z than in Y was exported Z-up, and lies on its side.
 - **Colours:** compare it with a photograph of the real thing or the brand's hex. A product
-  that comes out pale was usually exported with sRGB values in `baseColorFactor`, which glTF
-  holds as linear. Fix it in the file (convert each factor, `emissiveFactor` too) or ask for a
-  re-export. Never paint over it in the world. A CAD export that rounded its factors to two
-  places comes back within a step of the hex, not on it: test to one step a channel, and say so.
+  that comes out pale was usually exported with sRGB values in `baseColorFactor`: the hex
+  divided by 255 (`#f2b632` as 0.949, 0.714, 0.196), where glTF holds linear values (0.888,
+  0.468, 0.032). Ask for a re-export, or turn those factors from sRGB to linear in the file
+  (below), the red, green and blue of `baseColorFactor` and all of `emissiveFactor`, never
+  alpha. A texture is already read as sRGB and needs nothing. Never paint over it in the world.
+  A CAD export that rounded its factors to two places comes back within a step of the hex, not
+  on it: test to one step a channel, and say so.
 - **Moving parts and animations**, if any, and whether the brief needs them.
 
 ### Make it small without changing it
 
-Keep the original out of `public/`. Then:
+Keep the original out of `public/`. If its colours were typed as sRGB (above), fix them first,
+with `@gltf-transform/core` and `@gltf-transform/extensions` installed as dev dependencies:
+
+```js
+// node linear.mjs model.glb fixed.glb [material names]: colour factors typed as sRGB, made linear.
+// With names, only those materials; without, every one.
+import { NodeIO } from "@gltf-transform/core"
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions"
+const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+const [input, output, ...only] = process.argv.slice(2)
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
+const doc = await io.read(input)
+for (const material of doc.getRoot().listMaterials()) {
+  if (only.length && !only.includes(material.getName())) continue
+  const [r, g, b, a] = material.getBaseColorFactor()
+  material.setBaseColorFactor([linear(r), linear(g), linear(b), a])
+  material.setEmissiveFactor(material.getEmissiveFactor().map(linear))
+}
+await io.write(output, doc)
+```
+
+Then:
 
 ```bash
 G="npx @gltf-transform/cli"
 $G resize model.glb a.glb --width 1024 --height 1024   # textures no larger than they are seen
 $G webp a.glb b.glb                                     # textures to WebP
-$G meshopt b.glb public/models/model.glb                # geometry: quantised, meshopt-compressed
+$G weld b.glb c.glb                                     # shared corners joined (only exact matches)
+$G meshopt c.glb public/models/model.glb                # geometry: quantised, meshopt-compressed
 ```
 
-Run them in that order. On the eval model this took 10.2 MB to 630 KB, its look unchanged.
+Run them in that order. On the eval models this took 10.2 MB to 630 KB, and 22.4 MB to 871 KB,
+their look unchanged. `weld` matters most for a model whose every triangle has corners of its
+own (`inspect` shows no indices, or about three vertices a triangle): it took that one from 4.9
+MB to 871 KB, and it merges only corners that are the same in every value, so nothing moves.
 Avoid `optimize` with its defaults: it also simplifies, joins and re-palettes, which changes the
 look. Simplifying (`simplify --ratio 0.5 --error 0.001`) is a design change: compare frames
 before and after and let the owner see it. KTX2 textures (`uastc`, `etc1s`) save GPU memory
@@ -191,6 +232,9 @@ journey's camera at its `at`.
   usable graphics card, `JOURNEY_CPU=1` before any capture script draws on the processor
   (`scripts/README.md`).
 - `npm test` holds the brand's button and links to contrast. Add tests for what the brand rules
-  out (banned words, a colour used where the guide forbids it, the logo file unchanged).
+  out (banned words, a colour used where the guide forbids it, the logo file unchanged). A test
+  that holds a file byte for byte (a hash of the logo) also needs a `.gitattributes` line that
+  keeps Git off its line endings, such as `public/brand/* -text`: otherwise a Windows checkout
+  with `core.autocrlf` rewrites the SVG and the test fails on a fresh clone.
 - Say in the report which of the owner's things were used, where, what was done to each
   (before and after sizes), and what was left out and why.
