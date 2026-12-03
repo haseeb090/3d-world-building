@@ -11,6 +11,8 @@ on:
 jobs:
   stage:
     runs-on: ubuntu-latest
+    # npm's trusted publisher names this environment; the two must match.
+    environment: HK-Github
     permissions:
       contents: read
       id-token: write
