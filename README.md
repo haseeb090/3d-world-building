@@ -248,9 +248,12 @@ is open". Everything that fixed that is in the engine every new site starts with
   the camera above the ground and clear of everything built on every rail, every theme
   readable, and the pacing rules.
 
-On the site it came from, at 4K on a desktop card, the fans now stay off at rest, and scrolling
-went from a mean of 96 W to 67 W. Every number, and what was tried and thrown out, is in
-`references/performance.md`.
+**Slow or hot?** Your agent can find out why, and fix it. The skill gives it scripts that measure
+how smoothly the site scrolls, how hard the graphics card works, what each part of the world
+costs and what a first visit downloads, and the fixes to go with them: models and photographs
+made many times smaller without changing how they look, repeated things drawn together, and a
+lighter picture for weaker machines. Each fix is checked against the picture before it, so the
+site looks the same, only lighter.
 
 ## Install
 
