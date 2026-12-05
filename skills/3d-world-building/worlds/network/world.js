@@ -301,7 +301,12 @@ export const SCATTER = [
 ]
 
 // Traffic in the air between the links: warm motes that drift and give light of their own.
-export const AIR = [{ kind: "fireflies", count: 420, box: [64, 36, 64], color: "#ffc27e", size: 0.06, drift: 1.4, fall: -0.12, night: 0, opacity: 0.6 }]
+// Motes of traffic adrift between the hubs, shy of the visitor's hand; and round the core a
+// slow whirl of them, drawn down into it.
+export const AIR = [
+  { kind: "fireflies", count: 420, box: [64, 36, 64], color: "#ffc27e", size: 0.06, drift: 1.4, fall: -0.12, night: 0, opacity: 0.6, shy: 0.12 },
+  { kind: "fireflies", count: 520, at: CORE.at, box: [44, 7, 44], swirl: 0.045, funnel: 0.3, fall: 0.25, drift: 0.5, color: "#ffc27e", size: 0.34, night: 0, opacity: 0.9, shy: 0.12 },
+]
 
 // The hubs are lit from inside: a lamp in each core lights its own rings and struts.
 export const LAMPS = [
@@ -317,5 +322,6 @@ export const WATER = []
 
 // Deep haze, thicker than open country's so far parts fade, a pale key light that only shapes
 // the hulls, and shadows worked out over a cluster's size.
+// Nothing here stands on anything: no shade where things meet, and no air lying low.
 export const ASSETS = []
-export const SETTING = { sun: 0.6, ambient: 0.8, fog: 4.2, shadow: [50, 160], sunAt: 220, bias: [-0.0004, 0.12], near: 0.2 }
+export const SETTING = { sun: 0.6, ambient: 0.8, fog: 4.2, shadow: [50, 160], sunAt: 220, bias: [-0.0004, 0.12], near: 0.2, shade: 0, mist: 0 }

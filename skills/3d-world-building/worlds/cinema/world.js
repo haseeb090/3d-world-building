@@ -623,7 +623,7 @@ export const TERRAIN = null
 export const SCATTER = [{ geometry: chair.geometry(), spots: chairSpots }]
 export const WATER = []
 export const AIR = [
-  { kind: "dust", count: 120, box: [39, 13, 46], band: [0.5, 11.5], size: 0.016, drift: 0.11, fall: -0.006, color: "#ffe4a5", opacity: 0.3 },
+  { kind: "dust", count: 120, box: [39, 13, 46], band: [0.5, 11.5], size: 0.016, drift: 0.11, fall: -0.006, color: "#ffe4a5", opacity: 0.3, shy: 0.1 },
 ]
 export const LAMPS = [
   { at: [0, 8.6, -8], color: "#ffd786", power: 46, reach: 26 },
@@ -632,6 +632,11 @@ export const LAMPS = [
   { at: [0, 7.2, 14], color: "#ffe1a2", power: 34, reach: 18 },
   { at: [-16, 7.8, 7], color: "#fff0bf", power: 12, reach: 12 },
   { at: [16, 7.8, 7], color: "#fff0bf", power: 12, reach: 12 },
+]
+// The projector's throw, from its port high in the back wall to the picture: the one thing a
+// picture palace has that no other room does.
+export const BEAMS = [
+  { from: [0, 10.7, 15.4], to: [0, SCREEN.at[1], SCREEN.at[2] + 0.3], size: [0.5, 0.23], grow: 28.6, color: "#cfe4ff", strength: 0.07, fade: 1.5 },
 ]
 export const ASSETS = []
 export const SETTING = {

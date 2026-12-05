@@ -1,5 +1,5 @@
 import { EVERYTHING } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { rail, timeline, toward } from "./rig.js"
 
 // A second page: another ride through the same room. It is the smallest complete journey: copy
 // it, with its route and its page, to add one (see README.md here for everything a journey can
@@ -11,7 +11,6 @@ const beats = [
 const at = timeline(beats)
 
 // From behind the counter, looking out across the room to the window and the street.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
 const behind = [5.2, 1.65, -3.5]
 const closer = [3.0, 1.5, -1.2]
 const ROOM = toward(behind, [-4.6, 1.0, 1.4])

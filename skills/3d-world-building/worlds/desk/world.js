@@ -409,6 +409,14 @@ export const SCATTER = [
   { geometry: sheet, spots: sheets },
 ]
 
+// The lamp's light in the air: a cone from the rim of its shade down to the desk, the way the
+// shade is turned.
+const thrown = LAMP.light.map((value, axis) => value - LAMP.head[axis])
+const drop = (LAMP.light[1] + 0.3) / (-thrown[1] / Math.hypot(...thrown))
+export const BEAMS = [
+  { from: LAMP.light, to: LAMP.light.map((value, axis) => value + (thrown[axis] / Math.hypot(...thrown)) * drop), width: [1.5, 1.5 + drop * 1.15], color: "#ffd39a", strength: 0.1 },
+]
+
 // The lamp is the light that counts: one real light just inside its shade. The scene's sun is
 // the rest of its light: warm, high and from the lamp's side (the theme), so the things on the
 // desk cast shadows away from it. The screen gives a little light of its own.
@@ -426,7 +434,7 @@ export const ASSETS = []
 export const SETTING = { sun: 0.4, ambient: 0.6, fog: 1.5, shadow: [9, 15], sunAt: 4.8, bias: [-0.0003, 0.02], near: 0.05 }
 
 // Dust turning in the lamplight, held between the desk and the top of the window.
-export const AIR = [{ kind: "dust", count: 200, box: [18, 9, 18], band: [0.25, 9], size: 0.012, drift: 0.14, fall: -0.006, color: "#ffe2b4", glow: 0.35, opacity: 0.6 }]
+export const AIR = [{ kind: "dust", count: 200, box: [18, 9, 18], band: [0.25, 9], size: 0.012, drift: 0.14, fall: -0.006, color: "#ffe2b4", glow: 0.35, opacity: 0.6, shy: 0.1 }]
 
 // A world file names all eight things the scene takes. A desk has no terrain and no water.
 export const TERRAIN = null

@@ -1,5 +1,5 @@
 import { BELL_AT, STOPS, onWreck, reefX } from "../world/world.js"
-import { bearing, rail, timeline } from "./rig.js"
+import { bearing, rail, timeline, toward } from "./rig.js"
 
 // The home journey: down from just under the surface, over the lip of the drop-off, onto the reef;
 // along the sand channel beside it, past the wreck lying beyond its end, to the bell hung over a
@@ -14,8 +14,6 @@ const beats = [
 ]
 const at = timeline(beats)
 
-// The view from one point toward another, as `rail` wants it: used twice, it makes a stop.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
 // A stop: two keys a short swim apart with the one view. The copy stands on the left, so the
 // camera keeps to the channel and looks across to the right, at the reef and what lies by it.
 // Where it rests is the world's (STOPS), so the scatter keeps clear of it.

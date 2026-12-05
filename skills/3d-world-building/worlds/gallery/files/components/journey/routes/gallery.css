@@ -1,0 +1,106 @@
+/* The words as wall labels: a warm white card with ink type, a hairline and a soft shadow, in a
+   room of white walls, where the engine's dark sheet (for a bright scene) would be a slab. Only
+   the theme's own colours; the cobalt stays for the button and links. */
+/* [data-ui] so this outranks the engine's tone rules whichever stylesheet comes first. */
+.journey-main[data-ui][data-journey] {
+  --journey-sheet: var(--j-paper);
+  --journey-text: var(--j-ink);
+  --journey-text-2: var(--j-ink-3);
+  --journey-muted: var(--j-ink-muted);
+  --journey-link: var(--j-accent-deep);
+  --journey-line: rgb(var(--j-ink-rgb) / 0.14);
+  --journey-shadow: 0 1px 2px rgb(var(--j-ink-rgb) / 0.12), 0 14px 34px -12px rgb(var(--j-ink-rgb) / 0.28);
+}
+
+.journey-main[data-journey] .journey-panel--sheet {
+  border: 1px solid rgb(var(--j-ink-rgb) / 0.08);
+  border-radius: 3px;
+}
+
+.journey-main[data-journey] .journey-panel--sheet .text-link {
+  border-bottom-color: currentColor;
+  color: var(--journey-link);
+}
+
+/* A panel that shows one of the works again, in the page: its sheet of copy, and under it the
+   picture, standing in the clear where the scene can draw it (effects/Picture.js). The sheet
+   keeps its usual look; the panel round it has none, so the picture has no sheet behind it. */
+.journey-main .journey-shown {
+  display: flex;
+  max-width: 31rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+}
+
+.journey-main .journey-shown--wide {
+  max-width: 34rem;
+}
+
+.journey-main .journey-shown .journey-panel--sheet {
+  width: 100%;
+}
+
+.journey-main .journey-shown__picture {
+  width: min(13rem, 42vw);
+}
+
+.journey-main .journey-shown--wide .journey-shown__picture {
+  width: 100%;
+}
+
+.journey-main .journey-shown__picture img {
+  border-radius: 3px;
+}
+
+/* On a wide screen the home page's picture is the stop's subject: as large as the copy beside it,
+   to its right, with the same work on the wall further right again. */
+@media (min-width: 768px) {
+  .journey-main[data-journey="home"] .journey-shown {
+    max-width: none;
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+
+  .journey-main[data-journey="home"] .journey-shown .journey-panel--sheet {
+    width: 22rem;
+    flex: none;
+  }
+
+  .journey-main[data-journey="home"] .journey-shown__picture {
+    width: clamp(15rem, 30vw, 26rem);
+    flex: none;
+  }
+}
+
+/* On a phone the panel is docked at the foot of the screen: the picture stands above its sheet. */
+@media (max-width: 767px) {
+  .journey-main .journey-shown {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+  }
+
+  /* To the right, so the work it shows on the wall can stand clear of it, up and to the left. */
+  .journey-main .journey-shown__picture {
+    width: min(12rem, 47vw);
+    align-self: flex-end;
+  }
+
+  .journey-main .journey-shown--wide .journey-shown__picture {
+    width: 100%;
+  }
+}
+
+/* A label that leans to the pointer (effects/Tilt.js). The width is the outer box's, which stays
+   flat; the sheet fills the card that leans, so the light it catches lies on the sheet alone. */
+.journey-main .journey-label {
+  max-width: 31rem;
+}
+
+.journey-main .journey-label .journey-panel--sheet {
+  max-width: none;
+}
+
+.journey-main .journey-label .journey-tilt__card {
+  border-radius: 3px;
+}

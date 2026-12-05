@@ -5,7 +5,8 @@
 //
 // An optional journey.check.json in the project's root says what this site and machine are:
 //
-//   { "routes": ["", "about"],                    every page, without the leading slash ("" is home)
+//   { "routes": ["", "about"],                    only to check some pages: left out, every page
+//                                                 under app/(journey) is found ("" is home)
 //     "live": "https://example.com",              the deployed site, for before/after comparisons
 //     "weak": "0,12345", "strong": "0,67890",     graphics adapters by LUID (references/measuring.md)
 //     "stage": "components/journey/Stage.js" }     where the scene's frame loop lives (hook.cjs)
@@ -31,14 +32,40 @@ function find(name, first) {
   }
 }
 
+// With JOURNEY_CPU=1 the graphics card is to be left alone altogether. Chrome then draws on
+// SwiftShader, but a card's driver may still have registered a Vulkan layer that Chrome's GPU
+// process loads beside it. This keeps that out of every browser a script launches.
+if (process.env.JOURNEY_CPU && !process.env.VK_LOADER_LAYERS_DISABLE) process.env.VK_LOADER_LAYERS_DISABLE = "~implicit~"
+
 const list = (process.env.JOURNEY_ROUTES ? process.env.JOURNEY_ROUTES.split(",") : config.routes) || null
+
+// The pages the site has: every folder under app/(journey) that holds a page ("" is home).
+function pages() {
+  const found = []
+  const walk = (folder, route) => {
+    if (!fs.existsSync(folder)) return
+    const entries = fs.readdirSync(folder, { withFileTypes: true })
+    if (entries.some((entry) => entry.isFile() && /^page\.[jt]sx?$/.test(entry.name))) found.push(route)
+    // Not a route group, a slot, a private folder or a page that needs a parameter.
+    for (const entry of entries) if (entry.isDirectory() && !/^[[(@_]/.test(entry.name)) walk(path.join(folder, entry.name), route ? `${route}/${entry.name}` : entry.name)
+  }
+  walk(path.join(root, "app", "(journey)"), "")
+  return found
+}
 const luid = { weak: process.env.JOURNEY_LUID_WEAK || config.weak || "", strong: process.env.JOURNEY_LUID_STRONG || config.strong || "" }
 
 module.exports = {
   // Every page of the site. Some scripts call the home page "home" and some "": say which.
   routes(home = "") {
-    if (!list) console.error('no routes given (journey.check.json "routes", or JOURNEY_ROUTES): checking the home page only')
-    return (list || [""]).map((route) => route.trim().replace(/^\/+/, "")).map((route) => (route === "" || route === "home" ? home : route))
+    const found = pages()
+    const clean = (route) => route.trim().replace(/^\/+/, "")
+    if (list) {
+      // A list kept by hand goes stale when a page is renamed: say so, and check what it says.
+      const named = list.map(clean).map((route) => (route === "home" ? "" : route))
+      const missed = found.filter((route) => !named.includes(route))
+      if (missed.length) console.error(`not checked, because the route list leaves them out: ${missed.map((route) => "/" + route).join(", ")} (journey.check.json "routes", or JOURNEY_ROUTES)`)
+    } else if (!found.length) console.error("no pages found under app/(journey): checking the home page only")
+    return (list || (found.length ? found : [""])).map(clean).map((route) => (route === "" || route === "home" ? home : route))
   },
   luid,
   // The graphics back end Chrome is asked for: Direct3D on Windows, its own choice elsewhere. With
@@ -55,8 +82,12 @@ module.exports = {
     fs.mkdirSync(folder, { recursive: true })
     return path.join(folder, name)
   },
+  // The whole of playwright-core, for a script that drives Firefox or WebKit as well (devices.cjs).
+  get playwright() {
+    return find("playwright-core", process.env.PLAYWRIGHT_CORE || config.playwright)
+  },
   get chromium() {
-    return find("playwright-core", process.env.PLAYWRIGHT_CORE || config.playwright).chromium
+    return this.playwright.chromium
   },
   get sharp() {
     return find("sharp")

@@ -29,6 +29,21 @@ const stir = () => {
   ride.stirred = performance.now()
 }
 
+// Something outside the store gave the scene work to do (a drag on a thing, a picture hovered):
+// it is drawn at its full pace for a while, as after a scroll.
+export const stirScene = () => stir()
+
+// A thing of the scene's moved by itself, not with the ride (a product spun by a drag, a part
+// that settles after a click): the shadows are worked out again for that picture
+// (world/Scene.js). What moves only with the ride needs no telling: a journey with `poses`
+// has its shadows redrawn whenever the ride moves.
+let shadowStirs = 0
+export const stirShadows = () => {
+  shadowStirs += 1
+  stir()
+}
+export const shadowsStirred = () => shadowStirs
+
 export function setTarget(value) {
   if (value !== ride.target) stir()
   ride.target = value
@@ -105,7 +120,15 @@ export function setPointer(x, y, live = true) {
   stir()
 }
 
+// A click that ends a drag across a thing of the scene's is not a knock on it: whoever took the
+// drag says so (hushClick), and the click that follows within a moment is let go.
+let hushed = -Infinity
+export const hushClick = () => {
+  hushed = performance.now()
+}
+
 export function setClick(x, y) {
+  if (performance.now() - hushed < 350) return
   ride.click = [x, y]
   stir()
 }

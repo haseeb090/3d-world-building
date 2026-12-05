@@ -15,7 +15,9 @@ export function place(object, { at = [0, 0, 0], turn = 0, height, scale, up = "y
     placed = new THREE.Group().add(sized)
   }
   placed.position.set(...at)
-  if (Array.isArray(turn)) placed.rotation.set(...turn)
+  // About the vertical last, as the builder and a pose turn things: a picture laid flat and then
+  // turned on the table stays flat.
+  if (Array.isArray(turn)) placed.rotation.set(...turn, "YXZ")
   else placed.rotation.y = turn
   return placed
 }

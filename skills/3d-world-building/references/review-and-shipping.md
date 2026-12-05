@@ -14,6 +14,8 @@ breaks in a real browser (copy that never arrives, a panel left empty) is found 
 
 - Capture each beat at several points through it (start, middle, end) with `scripts/shoot.cjs`,
   which tiles them into contact sheets. `--points all` takes every beat.
+- On a page with `stops: true`, also `shoot.cjs --stops`: it wheels through the page a notch at a
+  time and takes a picture of each rest, which is what a visitor sees.
 - At more than one window: a large desktop, a small laptop (1280x720), and a phone (390x844).
 - In every palette on offer.
 - With reduced motion (`--reduced`).
@@ -50,6 +52,11 @@ text at rest, a headline flipping twice, state not restored on scrolling back, a
 - Scroll back to the top: everything must return to how it started.
 - Scroll hard through a whole page: no move may cut through its subject or lurch.
 - Walk the site by its links (`scripts/tour.cjs`): each page must come up ready, with one canvas.
+- Point at and click whatever answers the hand (air that parts, a product that leans or rocks,
+  a lens, a card that leans), then take the pointer away: each must come back to exactly where
+  it was, and none may move at all with reduced motion (`shoot.cjs --script`, with and without
+  `--reduced`). A block that opens through a shape must be open when scrolled to from either
+  side.
 - Go back and forward through history.
 - Hold the frames back as a background tab does (`scripts/loader-hidden.cjs`): the loader must
   still end.
@@ -87,15 +94,26 @@ Run everything, not the part that changed:
 
 1. Tests and lint.
 2. A production build, started locally.
-3. Keep the routes in `journey.check.json` in step with renamed or added pages. Run
-   `scripts/finalcheck.cjs` on every page for working WebGL and `scripts/accesscheck.cjs` on
-   the generated home ride for HTML fallback and reduced motion.
+3. Run `scripts/finalcheck.cjs` on every page for working WebGL (the scripts find the pages
+   under `app/(journey)` themselves; a `routes` list in `journey.check.json` narrows them, and
+   a page it leaves out is named when a script runs) and `scripts/accesscheck.cjs` on
+   the generated home ride for HTML fallback and reduced motion. Before shipping, take a poster
+   for each page (`scripts/shoot.cjs --route <page> --poster public/posters/<page>.jpg`) and name
+   it in the journey's `poster`, so the HTML fallback shows the world dimly behind the copy.
 4. The SEO check, if the project has one (metadata, sitemap, structured data, `llms.txt`).
 5. `grep -rn "MEASURE\|window\.__" components app`: no measuring line left in.
 6. The guards on what must not appear.
 
 Commit and push only on the owner's word, each time. A message says what changed and, for a
 performance change, what was measured before and after.
+
+**A site under a sub-path** (a project page such as `example.com/name`, not a domain of its
+own): set `basePath = "/name"` in `next.config.mjs` before building. Next puts it before the
+pages' links and scripts; files in `public/` take it through `asset()`
+(`components/journey/asset.js`), which the engine and the kits use when they load a model, a
+picture, a film's frames or a scan. A file the site names itself in the page layer
+(`<img src>`, a stylesheet's `url()`) needs `asset("/file.jpg")` too, or it is asked for at the
+root and missing. Check with the build served under that path, not at the root.
 
 ## After a push
 

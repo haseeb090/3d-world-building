@@ -448,10 +448,21 @@ export const SCATTER = [
 // No water sheet: the visitor is in the water. What drifts in it is specks sinking slowly and a
 // few bubbles on their way up to the light.
 export const WATER = []
+// What hangs in the water and the bubbles that climb through it part round the visitor's hand;
+// and air still leaves the wreck's hold, in a column that turns as it climbs.
+const VENT = onWreck([0, 1.2, 1])
 export const AIR = [
-  { kind: "dust", count: 420, box: [30, 16, 30], size: 0.045, fall: 0.06, drift: 0.35, glow: 0, color: "#d4e6e0", opacity: 0.55 },
-  { kind: "bubbles", count: 50, box: [26, 20, 26], size: 0.09, fall: -0.9, drift: 0.2, color: "#e6f5f2", opacity: 0.6 },
+  { kind: "dust", count: 420, box: [30, 16, 30], size: 0.045, fall: 0.06, drift: 0.35, glow: 0, color: "#d4e6e0", opacity: 0.55, shy: 0.1 },
+  { kind: "bubbles", count: 50, box: [26, 20, 26], size: 0.09, fall: -0.9, drift: 0.2, color: "#e6f5f2", opacity: 0.6, shy: 0.14 },
+  { kind: "bubbles", count: 130, at: [VENT[0], VENT[1] + 9, VENT[2]], box: [3.6, 18, 3.6], swirl: 0.16, funnel: 0.8, size: 0.2, fall: -1.5, drift: 0.12, color: "#e6f5f2", opacity: 0.7, shy: 0.14 },
 ]
+// The sun comes down through the swell in shafts: a few along the swim and over the reef, the
+// wreck and the bell, each from just under the surface to the bed.
+export const BEAMS = [
+  [SWIM + 9, 44, 5], [SWIM - 6, 22, 3.5], [SWIM + 16, 2, 4.5], [SWIM - 9, -24, 3], [SWIM + 12, -52, 5.5], [SWIM - 4, -82, 3.5],
+  [WRECK.x - 6, WRECK.z + 8, 6], [WRECK.x + 5, WRECK.z - 10, 3.5], [SWIM + 4, -158, 4], [BELL.x + 7, BELL.z + 6, 5], [BELL.x - 12, BELL.z - 8, 3.5],
+].map(([x, z, wide]) => ({ through: [x, SURFACE - 2, z], roof: true, width: wide, length: SURFACE + 4, color: "#bfeee6", strength: 0.07, fade: 0.9 }))
+
 // One lamp, inside the bell, for the warm pool it throws on the step and the sand.
 export const LAMPS = [{ at: [BELL.x, bellFoot + 0.5, BELL.z], color: PAINT.lit, power: 45, reach: 14 }]
 
@@ -459,4 +470,5 @@ export const LAMPS = [{ at: [BELL.x, bellFoot + 0.5, BELL.z], color: PAINT.lit, 
 // hundred metres. The light comes from high overhead (the theme), so shadows fall straight down;
 // they are worked out over the patch the camera sees, with the sun brought in to that size.
 export const ASSETS = []
-export const SETTING = { fog: 8, shadow: [40, 110], sunAt: 160, bias: [-0.0003, 0.08], near: 0.2 }
+// The reef is nearly all scattered coral, so the shade is told where the swim goes.
+export const SETTING = { fog: 8, shadow: [40, 110], sunAt: 160, bias: [-0.0003, 0.08], near: 0.2, shadeBox: [-34, -3, -215, 52, 15, 72] }

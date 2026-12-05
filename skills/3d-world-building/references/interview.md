@@ -1,8 +1,9 @@
 # The interview
 
-The world is built out of the subject: a real place, a product, a career, the things someone
+The site is built out of the subject: a real place, a product, a career, the things someone
 works with. So the first job is to collect that material, and to find out what the site is for.
-Nothing is designed until the brief at the end of this file has a yes.
+What was handed over also decides the **kind** of site (section 2). Nothing is designed until
+the brief at the end of this file has a yes.
 
 Ask for the sources first. They answer most questions better than the owner can from memory, and
 reading them first means the questions you do ask are specific. Then ask in short rounds, four
@@ -21,6 +22,9 @@ sources, and says that a few short questions will follow once they have been rea
 | Product details | The pitch deck, docs, a README or repository, the pricing page, screenshots, a demo video | What it does, for whom, the steps of how it works, the proof |
 | The place itself, where there is one | Photographs, a floor plan, a map, a walk-through video, the address | What is there, how a visitor moves through it, its materials and colours, its light |
 | Brand material | Logo files, colours, fonts, a brand guide or design system, photographs | What must be kept exactly, what pairs with what, and what is free to design |
+| A product's print artwork | The flat label or wrap as it went to the printer (PDF, PNG, AI or SVG), the box's dieline, the pack's measurements, one straight-on photograph of the real pack | The product itself: the artwork is wrapped on a form of the pack's own shape, unchanged (`products.md`) |
+| Footage and renders | A video, a turntable, a render sequence, a folder of stills in order | A film played by the scroll, where the subject must look real (`films.md`) |
+| A scan of the place | A gaussian-splat capture from a phone app (PLY, SPZ or SPLAT), or the owner's willingness to walk the room with one | The real place, ridden on the same rails (`places.md`) |
 | The owner's own idea of the site | A storyboard, sketches, a moodboard, a paragraph describing it | The direction itself: it leads, and the concept stage offers variations of it (`owner-material.md`) |
 | 3D models | GLB or glTF files (ask for an export from CAD, Blender or a scan if that is all there is), with what each is and whether it may be shown | The likeness code cannot give: inspected, made small and placed as `owner-material.md` says |
 | The code of featured projects | Read only, where the owner offers it | The real parts of each system, for case-study diagrams |
@@ -37,7 +41,28 @@ Treat what is handed over with care. Repositories are read only. Secrets, keys a
 are never copied, printed or sent anywhere. The owner's name, email and project details stay out
 of requests to outside services unless they ask for that.
 
-## 2. Ask what the sources cannot say
+## 2. Decide the kind of site
+
+Four kinds, and the sources usually choose between them before a question is asked. Say which
+kind you propose and why, in a sentence, with the first questions. An owner who pictured
+something else will say so.
+
+| The site is | Choose it when | It is made from |
+|---|---|---|
+| **A world** | The subject is a story, a person, a company, a service, or a place that may be simplified. Nothing has to look photographed. | Code: the builder, terrain and scatter (`world-design.md`) |
+| **A product** | One thing is for sale and the visitor should see it, turn it, open it: a can, a bottle, a jar, a box, a pouch, a device with software on its screen. | The pack's shape and the owner's flat artwork; no model is needed (`products.md`) |
+| **A film** | The subject must look real and no one steers it: food, fabric, a face, a building already rendered, a car. Or the owner already has the footage. | Frames from a video, a render or a baked ride, played by the scroll (`films.md`) |
+| **A place** | A real room, shop or garden must be recognised as itself, and someone can walk it with a phone. | A scan, with built things and notes set into it (`places.md`) |
+
+They mix, and the best sites do: a can stands on the counter of a built cafe; a world site has
+one page that is a film of the real kitchen; a scanned shop has a built sign over its door.
+Each page is a ride, and a site takes on a kit for each kind it uses.
+
+Where two kinds would do, take the one the owner can supply honestly. A product with print
+artwork and no model is a product site today. A place with photographs and no scan is a built
+world, or a film of a walk-through video. Never promise a likeness the material cannot give.
+
+## 3. Ask what the sources cannot say
 
 For any subject:
 
@@ -59,6 +84,14 @@ For a person (a portfolio):
 
 For a product:
 
+- For a thing in a pack: what the pack is (its form, measurements and finish: gloss, matte,
+  bare metal, foil), which flavours or colours it comes in, and what happens to it that is
+  worth showing (it opens, it pours, it comes apart). `products.md` has the list of what to ask
+  for, with a shot list an owner can follow on a phone.
+- Where the owner has the flat artwork to hand, send them to the playground first
+  (https://haseeb090.github.io/3d-world-building/playground/): they drop the label on the form
+  and see it turning, and whether it is the right shape, before anything is built. Nothing is
+  uploaded, and it gives the command that makes the site.
 - What it does in a sentence, and who it is for.
 - The visitor's before and after.
 - The three to five steps of how it works. These become beats of the home ride.
@@ -69,6 +102,11 @@ For a product:
 
 For a place (a shop, a venue, a building, a landscape):
 
+- Whether it must be recognised as itself (a scan, `places.md`) or may be drawn (a built world).
+  For a scan: who may be in it, and what in view is not theirs to show (a neighbour's window,
+  a number plate, a customer's face); one thing in it they can measure (a door, a counter, the
+  floor from a plan), since a phone's scan has no true size; and the hour the site should show,
+  since a scan keeps the light it was made in.
 - The way a visitor really moves through it, from arrival to the thing they came for.
 - What must be recognisable, and what may be simplified.
 - The hour and the season it should be seen in.
@@ -78,7 +116,7 @@ For a company or a studio:
 - What it makes and for whom, its products or projects, and which of them are public.
 - The rules it works by, which make good small scenes.
 
-## 3. Ask about the world and the look, lightly
+## 4. Ask about the world and the look, lightly
 
 These are better drawn out by showing options than by asking, so ask only enough to aim the
 first options:
@@ -97,7 +135,7 @@ first options:
 Do not settle the look here. The concept stage puts worlds and palettes on the page as real
 options, with a recommendation, and that is where it is chosen (`world-design.md`).
 
-## 4. Write the brief
+## 5. Write the brief
 
 Write it into the project (`docs/journey-brief.md` or the like) and get a yes before the concept
 stage. It is the contract the copy is later checked against.
@@ -113,6 +151,8 @@ Timeline, projects, numbers. Each with its source. Unsourced ones under "to conf
 ## How people get in touch
 ## Pages
 ## Devices that matter, and any date
+## Kind
+A world, a product, a film, a place, or which pages are which. Why, in a sentence.
 ## What was handed over
 One row a thing: what it is, what it is for, what is kept exactly, what may change, its source
 and rights (the table in `owner-material.md`).

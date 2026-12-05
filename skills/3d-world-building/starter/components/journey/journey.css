@@ -98,6 +98,17 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   inset: 0;
 }
 
+/* Where WebGL cannot run: a still of the page's opening view (a journey's `poster`) over the
+   veil, dim enough that the copy keeps its contrast over the lightest or darkest picture. */
+.journey-poster {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  opacity: 0.34;
+}
+
 /* Hidden at once when the scene cuts; brought up slowly when it has something to show. */
 .journey-root .journey-stage canvas {
   display: block;
@@ -130,14 +141,8 @@ body:has(.journey-main[data-ui="light"]) .site-header .nav-shell {
   align-items: center;
 }
 
-.journey-main .journey-beat--hero {
-  min-height: 100svh;
-  justify-content: center;
-  padding-top: 5rem;
-}
-
-/* Every page but home opens on a beat called "intro": one screen, its title set on the scene. */
-.journey-main .journey-beat--intro {
+/* A page opens on its first beat, whatever its key: one screen, its title set on the scene. */
+.journey-main .journey-beat--opening {
   min-height: 100svh;
   justify-content: center;
   padding-top: 5rem;
@@ -851,8 +856,7 @@ body:has(.journey-main) .site-footer .footer-base {
     --journey-room-foot: 4.2rem;
   }
 
-  .journey-main .journey-beat--hero,
-  .journey-main .journey-beat--intro {
+  .journey-main .journey-beat--opening {
     padding-top: var(--journey-room-top);
     padding-bottom: var(--journey-room-foot);
   }
@@ -964,3 +968,35 @@ body:has(.journey-main) .site-footer .footer-base {
     content: none;
   }
 }
+
+/* Section stops (a journey's `stops: true`): one gesture, one section. A wheel notch, a swipe
+   or a key brings the page to rest where the next beat is read, its middle at the middle of the
+   window (where the camera holds, and where reduced motion cuts to), and the camera plays the
+   move at its own pace. It is the browser's own scroll snapping, so touch, the keys, the
+   scrollbar, Tab, find-in-page and links to a beat all stay the browser's. The wheel alone is
+   taken by JourneyPage: snapping brings a short wheel or trackpad move back to where it began.
+   Each beat's mark sits half a large viewport above its middle and snaps by its top: a phone's
+   address bar coming and going changes the small viewport, not the large, so the page stays
+   put. The footer is a stop of its own, or it could not be reached. Under reduced motion the
+   page scrolls freely: the scene already cuts from beat to beat. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.journey-main[data-journey-stops]) {
+    scroll-snap-type: y mandatory;
+  }
+
+  .journey-main[data-journey-stops] .journey-beat::before {
+    position: absolute;
+    top: calc(50% - 50lvh);
+    left: 0;
+    width: 1px;
+    height: 1px;
+    content: "";
+    pointer-events: none;
+    scroll-snap-align: start;
+  }
+
+  body:has(.journey-main[data-journey-stops]) .site-footer {
+    scroll-snap-align: end;
+  }
+}
+/* End of section stops. */

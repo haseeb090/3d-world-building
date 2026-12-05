@@ -16,6 +16,7 @@ const PAINT = {
   timber: "#7a5638", timberDark: "#4f3a2a", lit: "#ffe2a6", glass: "#9cc9db",
   crane: "#e8a23a", craneDark: "#3d4a52", hull: "#f4f1ea", antifoul: "#b8473a", deck: "#b0845a", buoy: "#ff8c42",
   red: "#d24b3c", white: "#f6f4ee", lamp: "#fff1b8", leaf: "#5f9a55", leafLight: "#7db464", trunk: "#6b4a34",
+  rope: "#c9b384", net: "#4f8f86", tyre: "#2b2f33", fish: ["#2f6f8f", "#e9833a", "#f1ede4"],
 }
 
 const random = seeded(20261201)
@@ -65,6 +66,92 @@ b.box(2.4, 6.6, QUAY_LENGTH, { at: [SHORE, -5.2, (QUAY.from + QUAY.to) / 2], col
 b.box(2.8, 0.25, QUAY_LENGTH, { at: [SHORE, QUAY.top, (QUAY.from + QUAY.to) / 2], color: PAINT.stoneDark })
 for (let z = QUAY.from - 6; z > QUAY.to; z -= 12) b.cylinder(0.28, 0.32, 0.7, { at: [SHORE - 0.7, QUAY.top, z], color: PAINT.craneDark, sides: 10 })
 
+// ---------------------------------------------------------------- the working quay
+// A quay is known by what is left about on it. Rails for the cranes run its length, the paving
+// has its joints, and a painted line keeps a stride back from the drop. Along the edge stand
+// lamps, a life ring on a post, fish boxes in stacks, rope in coils, a net hung up to dry; the
+// wall has ladders down it and old tyres for the boats to lie against.
+// Its own run of chances, so that dressing the quay moves nothing else in the world.
+const dressing = seeded(20261205)
+const MID = (QUAY.from + QUAY.to) / 2
+for (const x of [SHORE - 10.5, SHORE - 3.5]) b.box(0.14, 0.03, QUAY_LENGTH - 8, { at: [x, QUAY.top, MID], color: PAINT.craneDark })
+for (let z = QUAY.from - 4; z > QUAY.to + 4; z -= 10) b.box(15, 0.012, 0.1, { at: [SHORE - 9.5, QUAY.top, z], color: PAINT.stoneDark })
+b.box(0.22, 0.014, QUAY_LENGTH - 8, { at: [SHORE - 2.6, QUAY.top, MID], color: PAINT.crane })
+
+function barrel(x, z) {
+  b.lathe([[0.27, 0], [0.35, 0.45], [0.27, 0.9], [0, 0.9]], { at: [x, QUAY.top, z], color: PAINT.timber, sides: 12 })
+  for (const y of [0.16, 0.74]) b.cylinder(0.32, 0.32, 0.05, { at: [x, QUAY.top + y, z], color: PAINT.craneDark, sides: 12 })
+}
+function crates(x, z) {
+  for (const [dx, y, dz, size, turn] of [[0, 0, 0, 1.1, 0.1], [1.25, 0, 0.2, 0.9, -0.2], [0.1, 1.1, 0.05, 0.8, 0.5], [0.5, 0, 1.3, 0.7, 0.3]]) {
+    b.box(size, size, size, { at: [x + dx, QUAY.top + y, z + dz], turn, color: PAINT.deck })
+    b.box(size + 0.06, 0.1, size + 0.06, { at: [x + dx, QUAY.top + y + size - 0.1, z + dz], turn, color: PAINT.timber })
+  }
+}
+function fishBoxes(x, z, turn) {
+  b.group({ at: [x, QUAY.top, z], turn }, () => {
+    // Each stack is one colour, as boxes of a kind are stacked together, with a pale lip to
+    // every box so that a stack reads as boxes and not as a block.
+    const first = Math.floor(dressing() * PAINT.fish.length)
+    ;[[0, 0, 4], [0.95, 0, 3], [0, 0.72, 5], [0.95, 0.72, 2], [1.9, 0.3, 3]].forEach(([dx, dz, high], stack) => {
+      for (let level = 0; level < high; level++) {
+        const skew = (dressing() - 0.5) * 0.12
+        b.box(0.85, 0.22, 0.6, { at: [dx, level * 0.28, dz], turn: skew, color: PAINT.fish[(first + stack) % PAINT.fish.length] })
+        b.box(0.89, 0.05, 0.64, { at: [dx, level * 0.28 + 0.22, dz], turn: skew, color: PAINT.white })
+      }
+    })
+  })
+}
+function coil(x, z) {
+  for (let layer = 0; layer < 3; layer++) b.cylinder(0.5 - layer * 0.07, 0.5 - layer * 0.07, 0.13, { at: [x, QUAY.top + layer * 0.13, z], color: PAINT.rope, sides: 14 })
+}
+function lamp(z) {
+  const x = SHORE - 1.5
+  b.cylinder(0.16, 0.18, 0.3, { at: [x, QUAY.top, z], color: PAINT.craneDark, sides: 8 })
+  b.cylinder(0.07, 0.1, 4.4, { at: [x, QUAY.top, z], color: PAINT.craneDark, sides: 8 })
+  b.tube([[x, QUAY.top + 4.3, z], [x - 0.25, QUAY.top + 4.95, z], [x - 0.95, QUAY.top + 5.0, z]], 0.05, { color: PAINT.craneDark, sides: 6 })
+  b.cone(0.3, 0.24, { at: [x - 0.95, QUAY.top + 4.72, z], color: PAINT.craneDark, sides: 10 })
+  b.ball(0.15, { at: [x - 0.95, QUAY.top + 4.7, z], color: PAINT.lamp, glow: 1 })
+}
+// A ring in red and white quarters, painted by where on the ring each point is.
+function lifeRing(z) {
+  const x = SHORE - 1.4
+  const middle = QUAY.top + 1.45
+  b.box(0.12, 1.9, 0.12, { at: [x, QUAY.top, z], color: PAINT.timberDark })
+  b.box(0.08, 0.95, 0.95, { at: [x - 0.09, QUAY.top + 0.98, z], color: PAINT.white })
+  const round = Array.from({ length: 8 }, (_, step) => [x - 0.2, middle + Math.sin((step / 8) * Math.PI * 2) * 0.3, z + Math.cos((step / 8) * Math.PI * 2) * 0.3])
+  b.tube(round, 0.075, { sides: 6, closed: true, paint: (px, py, pz) => (Math.floor(Math.atan2(py - middle, pz - z) / (Math.PI / 2) + 4.5) % 2 ? PAINT.red : PAINT.white) })
+}
+function bench(z) {
+  const x = SHORE - 3.4
+  b.box(0.5, 0.08, 1.9, { at: [x, QUAY.top + 0.45, z], color: PAINT.timber })
+  b.box(0.08, 0.5, 1.9, { at: [x - 0.25, QUAY.top + 0.55, z], color: PAINT.timber })
+  for (const end of [-0.8, 0.8]) b.box(0.45, 0.45, 0.08, { at: [x, QUAY.top, z + end], color: PAINT.craneDark })
+}
+// A net over a rail between two posts, with its floats along the foot of it.
+function net(x, z) {
+  for (const end of [-2, 2]) b.box(0.12, 2.3, 0.12, { at: [x, QUAY.top, z + end], color: PAINT.timberDark })
+  b.box(0.1, 0.1, 4.3, { at: [x, QUAY.top + 2.2, z], color: PAINT.timberDark })
+  b.box(0.04, 1.9, 3.8, { at: [x + 0.32, QUAY.top + 0.32, z], turn: [0, 0, 0.17], color: PAINT.net })
+  for (let along = -1.8; along < 1.9; along += 0.45) b.ball(0.09, { at: [x + 0.36, QUAY.top + 0.32, z + along], color: PAINT.buoy, detail: 0 })
+}
+for (const z of [40, 2, -22, -50, -110, -150, -200]) lamp(z)
+for (const z of [28, -38, -120, -214]) lifeRing(z)
+for (const z of [-30, -116]) bench(z)
+fishBoxes(SHORE - 3.2, 11, 0.25)
+fishBoxes(SHORE - 6.4, -14, -0.4)
+fishBoxes(SHORE - 2.9, -66, 0.1)
+fishBoxes(SHORE - 3.3, -124, 1.2)
+for (const [x, z] of [[SHORE - 1.5, 16.6], [SHORE - 4.9, 8.2], [SHORE - 1.6, -31], [SHORE - 1.5, -91], [SHORE - 1.6, -139]]) coil(x, z)
+net(SHORE - 14.5, 14)
+net(SHORE - 2.6, -52)
+net(SHORE - 14.5, -88)
+for (let z = QUAY.from - 12; z > QUAY.to + 6; z -= 12) b.cylinder(0.46, 0.46, 0.2, { at: [SHORE + 1.42, 0.35, z], turn: [0, 0, Math.PI / 2], color: PAINT.tyre, sides: 12 })
+for (const z of [34, -44, -104, -170]) {
+  for (const rail of [-0.24, 0.24]) b.box(0.06, 3.6, 0.06, { at: [SHORE + 1.27, -1.7, z + rail], color: PAINT.craneDark })
+  for (let y = -1.5; y < 1.8; y += 0.36) b.box(0.05, 0.04, 0.48, { at: [SHORE + 1.27, y, z], color: PAINT.craneDark })
+}
+
 // ---------------------------------------------------------------- warehouses
 // A row along the quay, each a different colour, doors and windows facing the water. Their
 // windows give a little light of their own, which shows as the day goes.
@@ -74,8 +161,27 @@ for (let index = 0, z = 44; z > -205; index++, z -= between(21, 25)) {
   const x = SHORE - 24
   b.box(14, h, 18, { at: [x, QUAY.top, z], color: PAINT.walls[index % PAINT.walls.length] })
   b.roof(14.8, 18.8, between(3, 5), { at: [x, QUAY.top + h, z], flare: 0, color: index % 3 ? PAINT.roof : PAINT.roofWarm })
+  // Two leaves of a door in a frame, braced corner to corner, a lamp over it and a hoist beam
+  // under the eaves.
   b.box(0.2, 4.4, 6, { at: [x + 7.05, QUAY.top, z], color: PAINT.timber })
-  for (const across of [-6.5, -3.8, 3.8, 6.5]) b.box(0.14, 1.5, 1.5, { at: [x + 7.06, QUAY.top + h - 3.4, z + across], color: PAINT.lit, glow: 0.8 })
+  b.box(0.28, 0.3, 6.6, { at: [x + 7.08, QUAY.top + 4.4, z], color: PAINT.timberDark })
+  b.box(0.24, 4.4, 0.12, { at: [x + 7.1, QUAY.top, z], color: PAINT.timberDark })
+  for (const side of [-1, 1]) {
+    b.box(0.28, 4.4, 0.3, { at: [x + 7.08, QUAY.top, z + side * 3.15], color: PAINT.timberDark })
+    b.box(0.22, 0.16, 4.9, { at: [x + 7.1, QUAY.top + 2.1, z + side * 1.5], turn: [side * 0.98, 0, 0], color: PAINT.timberDark })
+  }
+  b.cone(0.32, 0.26, { at: [x + 7.5, QUAY.top + 5.0, z], color: PAINT.craneDark, sides: 10 })
+  b.ball(0.15, { at: [x + 7.5, QUAY.top + 4.98, z], color: PAINT.lamp, glow: 1 })
+  b.box(2.6, 0.3, 0.3, { at: [x + 7.9, QUAY.top + h - 1.0, z], color: PAINT.timberDark })
+  b.box(0.3, 0.45, 0.3, { at: [x + 8.9, QUAY.top + h - 1.6, z], color: PAINT.craneDark })
+  for (const across of [-6.5, -3.8, 3.8, 6.5]) {
+    b.box(0.14, 1.5, 1.5, { at: [x + 7.06, QUAY.top + h - 3.4, z + across], color: PAINT.lit, glow: 0.8 })
+    b.box(0.2, 1.5, 0.1, { at: [x + 7.08, QUAY.top + h - 3.4, z + across], color: PAINT.timberDark })
+    b.box(0.3, 0.1, 1.8, { at: [x + 7.1, QUAY.top + h - 3.5, z + across], color: PAINT.stone })
+  }
+  // What has been left by the door: barrels at one, crates at the next.
+  if (index % 2) for (const [dx, dz] of [[0, 0], [0.8, 0.3], [0.3, 0.95]]) barrel(x + 8.2 + dx, z + 4.6 + dz)
+  else crates(x + 8.4, z - 5.2)
 }
 
 // ---------------------------------------------------------------- jetties
@@ -198,8 +304,10 @@ export const SCATTER = [
 // The sea, a little lively inside the breakwater.
 export const WATER = [{ at: [200, 0, -120], size: [400, 760], color: PAINT.water, waves: 1.3 }]
 
-// Morning on the coast: the sun and the sky do all of it, and the air is clear.
+// Morning on the coast: the sun and the sky do all of it.
 export const AIR = []
 export const LAMPS = []
 export const ASSETS = []
-export const SETTING = {}
+// Sea mist lying on the water in banks, drifting: the far shore stands behind it. The shade
+// where things meet is worked out along the quay, where the visitor walks, and so is fine there.
+export const SETTING = { mist: 3, mistTop: 5, shadeBox: [-21, -6, -252, 58, 15, 62] }

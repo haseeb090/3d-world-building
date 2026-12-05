@@ -1,5 +1,5 @@
 import { BELL_AT, EVERYTHING, STOPS, onWreck } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { rail, timeline, toward } from "./rig.js"
 
 // A second page: another ride through the same world. It is the smallest complete journey:
 // copy it, with its route and its page, to add one (see README.md here for everything a
@@ -13,7 +13,6 @@ const at = timeline(beats)
 // Low on the sand beyond the wreck, looking back the way the home page swam with the mast against
 // the water, then on to the bell from the side the home page never saw. Facing back, left and
 // right swap: what should stand on the right of the view is kept to the camera's west.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
 const [far, farOn] = STOPS.wreckFar
 const [near, nearOn] = STOPS.bellSide
 const WRECK = onWreck([0, 2.5, 0])

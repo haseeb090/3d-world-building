@@ -1,0 +1,105 @@
+/* The device check's report (DeviceCheck.js), shown only with ?devicecheck. Every colour is the
+   theme's. A part over the page stays under the site's header and the palette picker (they stand
+   outside the shell), so the report keeps between the two. */
+.journey-devicecheck {
+  position: fixed;
+  z-index: 10;
+  top: 5rem;
+  right: 0.75rem;
+  width: min(26rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 10rem);
+  overflow: auto;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgb(var(--j-ink-rgb) / 0.14);
+  border-radius: 0.75rem;
+  background: var(--j-paper);
+  box-shadow: 0 10px 30px rgb(var(--j-night-rgb) / 0.35);
+  color: var(--j-ink);
+  font-family: var(--body);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.journey-devicecheck__title {
+  margin: 0 0 0.5rem;
+  font-family: var(--display);
+  font-size: 1rem;
+}
+
+.journey-devicecheck__status,
+.journey-devicecheck__small {
+  margin: 0;
+  color: var(--j-ink-muted);
+}
+
+.journey-devicecheck__rows {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 0.75rem;
+}
+
+.journey-devicecheck__rows div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0.5rem;
+}
+
+.journey-devicecheck__rows dt {
+  color: var(--j-ink-muted);
+}
+
+.journey-devicecheck__rows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.journey-devicecheck__line {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--j-ink-muted);
+}
+
+.journey-devicecheck__line textarea {
+  width: 100%;
+  resize: none;
+  padding: 0.5rem;
+  border: 1px solid rgb(var(--j-ink-rgb) / 0.14);
+  border-radius: 0.4rem;
+  background: var(--j-paper-2);
+  color: var(--j-ink);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.journey-devicecheck__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0.5rem;
+}
+
+.journey-devicecheck__actions button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid rgb(var(--j-ink-rgb) / 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--j-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.journey-devicecheck__actions .journey-devicecheck__copy {
+  border-color: var(--j-button);
+  background: var(--j-button);
+  color: var(--j-on-button);
+}
+
+@media (max-width: 520px) {
+  .journey-devicecheck {
+    font-size: 0.8rem;
+  }
+
+  .journey-devicecheck__rows div {
+    grid-template-columns: 6.5rem 1fr;
+  }
+}

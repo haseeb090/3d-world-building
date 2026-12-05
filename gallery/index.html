@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D World Building: {{count}} example worlds</title>
-<meta name="description" content="{{count}} example worlds from the 3D World Building agent skill, each a website you travel through by scrolling. Built with Next.js and three.js.">
+<title>3D World Building: {{count}} examples</title>
+<meta name="description" content="{{count}} examples from the 3D World Building agent skill: worlds to travel through, products on a stage, films played by the scroll, places captured as they stand, and a playground for your own label. Built with Next.js and three.js.">
 <link rel="canonical" href="https://haseeb090.github.io/3d-world-building/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:title" content="3D World Building: {{count}} example worlds">
-<meta property="og:description" content="{{count}} example worlds from the 3D World Building agent skill, each a website you travel through by scrolling. Built with Next.js and three.js.">
+<meta property="og:title" content="3D World Building: {{count}} examples">
+<meta property="og:description" content="{{count}} examples from the 3D World Building agent skill: worlds to travel through, products on a stage, films played by the scroll, places captured as they stand, and a playground for your own label. Built with Next.js and three.js.">
 <meta property="og:url" content="https://haseeb090.github.io/3d-world-building/">
 <meta property="og:image" content="https://haseeb090.github.io/3d-world-building/images/social-preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0b0d">
 <style>
-  :root { color-scheme: dark; --bg: #0b0b0d; --panel: #141417; --fg: #f3f2ee; --muted: #a9a7a1; --line: #26262b; --accent: #f6a27e; }
+  :root { color-scheme: dark; --bg: #0b0b0d; --panel: #141417; --fg: #f3f2ee; --muted: #a9a7a1; --line: #26262b; --accent: #f0b84a; }
   * { box-sizing: border-box; }
   html { background: var(--bg); }
-  body { margin: 0; background: radial-gradient(ellipse at 70% -10%, #2a2033 0, transparent 55%), var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: radial-gradient(ellipse at 70% -10%, #14263f 0, transparent 55%), var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   a { color: inherit; }
   a:focus-visible, button:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
   .bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 2.75rem; padding: 0 clamp(1rem, 4vw, 3rem); background: rgb(11 11 13 / 0.86); backdrop-filter: blur(10px); border-bottom: 1px solid rgb(255 255 255 / 0.1); font-size: 0.8125rem; font-weight: 500; }
@@ -27,7 +27,7 @@
   .bar nav a { padding: 0.45rem 0.6rem; border-radius: 0.375rem; text-decoration: none; }
   .bar nav a:hover { background: rgb(255 255 255 / 0.08); }
   main { max-width: 1200px; margin: 0 auto; padding: clamp(2.5rem, 7vw, 5rem) clamp(1rem, 4vw, 3rem) 4rem; }
-  .eyebrow { margin: 0 0 1rem; color: var(--accent); font-size: 0.75rem; font-weight: 650; letter-spacing: 0.16em; text-transform: uppercase; }
+
   h1 { max-width: 19ch; margin: 0; font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 1; font-weight: 650; letter-spacing: -0.035em; text-wrap: balance; }
   .lede { max-width: 60ch; margin: 1.25rem 0 0; color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.15rem); }
   .install { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 2rem 0 0; }
@@ -41,9 +41,11 @@
   .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: end; }
   .tips { display: grid; gap: 1.1rem; padding: 1.4rem 1.5rem; border: 1px solid var(--line); border-radius: 0.9rem; background: rgb(20 20 23 / 0.7); list-style: none; color: var(--muted); font-size: 0.9rem; }
   .tips ul { display: grid; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
-  .tips h2 { margin: 0; font-size: 0.75rem; color: var(--accent); letter-spacing: 0.16em; text-transform: uppercase; }
+  .tips h2 { margin: 0; font-size: 1rem; color: var(--fg); letter-spacing: 0; }
   .tips b { display: block; margin-bottom: 0.2rem; color: var(--fg); font-weight: 600; }
   h2 { margin: clamp(3rem, 7vw, 4.5rem) 0 1.5rem; font-size: 1.35rem; font-weight: 650; letter-spacing: -0.01em; }
+  .group h2 { margin-bottom: 0.35rem; }
+  .group-line { max-width: 62ch; margin: 0 0 1.5rem; color: var(--muted); }
   .worlds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
   .worlds a { display: flex; flex-direction: column; height: 100%; padding: 0.6rem 0.6rem 1.1rem; border: 1px solid var(--line); border-radius: 0.9rem; background: var(--panel); text-decoration: none; transition: border-color 0.2s ease, transform 0.2s ease; }
   .worlds a:hover { border-color: #45434d; transform: translateY(-2px); }
@@ -70,9 +72,8 @@
 <main>
   <section class="hero">
   <div>
-  <p class="eyebrow">An agent skill · {{count}} example worlds</p>
   <h1>Websites your visitors travel through.</h1>
-  <p class="lede">Each example is a complete website made with the 3D World Building skill. Pick a world, scroll through it and follow the link to its second page.</p>
+  <p class="lede">{{count}} complete websites made by an agent with the 3D World Building skill, of four kinds: worlds, products, films and places. Pick one, scroll through it and follow the link to its second page.</p>
   <div class="install">
     <span class="command"><code>npx skills add haseeb090/3d-world-building</code><button type="button" data-copy="npx skills add haseeb090/3d-world-building">Copy</button></span>
     <span class="links"><a href="https://github.com/haseeb090/3d-world-building">Source on GitHub</a><a href="https://www.npmjs.com/package/3d-world-building">npm package</a></span>
@@ -80,22 +81,20 @@
   <p class="sr-status" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
   </div>
   <aside class="tips" aria-labelledby="tips-title">
-    <h2 id="tips-title">How to ride a world</h2>
+    <h2 id="tips-title">How to ride one</h2>
     <ul>
     <li><b>Scroll to travel</b>Scroll to move the camera and read about each stop.</li>
     <li><b>Two pages each</b>Follow the button to the second page. The scene carries on without a reload.</li>
+    <li><b>Use your hand</b>Move the pointer through the air, click, or rest it on a product or a picture. On a phone, tap.</li>
     <li><b>Try another look</b>“Palettes” in the bar at the top swaps the looks on trial (on a phone, the strip along the bottom).</li>
-    <li><b>Come back here</b>“All worlds” sits at the top of every world, with the next one beside it.</li>
+    <li><b>Come back here</b>“All examples” sits at the top of every one, with the next one beside it.</li>
     </ul>
   </aside>
   </section>
-  <h2>Explore the worlds</h2>
-  <ol class="worlds">
-{{cards}}
-  </ol>
+{{groups}}
 </main>
 <footer>
-  <p>Every world is the skill’s example as it ships, built as static files with Next.js, React Three Fiber and three.js. The bar across the top of each is the demo’s own.</p>
+  <p>Every example is the skill’s own as it ships, built as static files with Next.js, React Three Fiber and three.js. The bar across the top of each, and the playground, are the demo’s own.</p>
   <p><a href="https://github.com/haseeb090/3d-world-building">3D World Building on GitHub</a> · MIT licence</p>
 </footer>
 <script>

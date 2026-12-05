@@ -1,28 +1,62 @@
-// Starts a new journey site: the starter app (starter/), and one of the example worlds (worlds/)
-// to stand in until the site's own is built.
-// What comes out builds and rides as it stands.
+// Starts a new journey site: the starter app (starter/), one of the example worlds (worlds/)
+// to stand in until the site's own is built, and the kits that world's kind of experience needs
+// (kits/). What comes out builds and rides as it stands.
 //
-//   node <skill>/scripts/new-site.cjs <folder> [--world name] [--theme name]
+//   node <skill>/scripts/new-site.cjs <folder> [--world name] [--theme name] [--kit name[,name]]
+//   node <skill>/scripts/new-site.cjs <folder> --kind product --form can --label art.png
 //   cd <folder> && npm install && npm run dev
 //
-// --world   which example world to start from (default: valley): one of worlds/index.json,
-//           which says what each is. They differ in kind, not only in looks. Start from the one
-//           nearest the world the brief asks for.
-// --theme   which theme in components/journey/theme.js ships (default: the example world's own).
+// --world   which example to start from (default: valley): one of worlds/index.json, which says
+//           what each is. They differ in kind, not only in looks. Start from the one nearest
+//           what the brief asks for.
+// --kind    with no --world: the first example of that kind (world, product, film, place), and
+// --form    of that form where the kind has forms (a product's: can, bottle, box, phone...).
+//           A form with no example of its own is made by the kind's first example.
+// --theme   which theme in components/journey/theme.js ships (default: the example's own).
 //           A real site's theme is designed from its brief; these are placeholders.
+// --kit     kits to add beyond the example's own (scripts/kits.cjs; add-kit.cjs adds one later).
+// --form and any other --option are handed to the example's and the kits' own setup:
+// --label art.png puts the owner's label on a product.
 //
 // The folder must be new or empty. Nothing is installed and nothing outside it is touched.
 const fs = require("fs")
 const path = require("path")
+const kits = require("./kits.cjs")
 
 const skill = path.join(__dirname, "..")
+const KNOWN = ["world", "theme", "kit", "kind", "form"]
 const args = process.argv.slice(2)
-const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null)
 const target = args[0] && !args[0].startsWith("--") && path.resolve(args[0])
+// Every --option and its value; an option with no value is true.
+const options = {}
+for (let index = 1; index < args.length; index++) {
+  if (!args[index].startsWith("--")) continue
+  options[args[index].slice(2)] = args[index + 1] && !args[index + 1].startsWith("--") ? args[++index] : true
+}
+
+// The examples: worlds/index.json, and any folder that says what it is in a world.json of its
+// own (how an example is tried before it is listed).
 const worlds = JSON.parse(fs.readFileSync(path.join(skill, "worlds", "index.json"), "utf8"))
-const world = option("--world") || "valley"
+for (const entry of fs.readdirSync(path.join(skill, "worlds"), { withFileTypes: true })) {
+  const own = path.join(skill, "worlds", entry.name, "world.json")
+  if (entry.isDirectory() && !worlds[entry.name] && fs.existsSync(own)) worlds[entry.name] = JSON.parse(fs.readFileSync(own, "utf8"))
+}
+const kindOf = (entry) => entry.kind || "world"
+let world = typeof options.world === "string" ? options.world : null
+if (!world && (options.kind || options.form)) {
+  const ofKind = (name) => !options.kind || kindOf(worlds[name]) === options.kind
+  // The example of that form; or, since a kind's kit makes its forms itself, the kind's first
+  // example with the form handed to it (--form bottle: the can's pages, with a bottle).
+  world = Object.keys(worlds).find((name) => ofKind(name) && (!options.form || worlds[name].form === options.form))
+    || (options.form && Object.keys(worlds).find((name) => ofKind(name) && worlds[name].form))
+  if (!world) {
+    console.error(`no example of kind ${options.kind || "any"}${options.form ? " and form " + options.form : ""}. There are:\n${Object.entries(worlds).map(([name, entry]) => `  ${name.padEnd(12)} ${kindOf(entry)}${entry.form ? " (" + entry.form + ")" : ""}`).join("\n")}`)
+    process.exit(1)
+  }
+}
+world = world || "valley"
 if (!target || !worlds[world]) {
-  console.error(`usage: node new-site.cjs <folder> [--world ${Object.keys(worlds).join("|")}] [--theme name]`)
+  console.error(`usage: node new-site.cjs <folder> [--world ${Object.keys(worlds).join("|")}] [--theme name] [--kit ${Object.keys(kits.list()).join(",") || "name"}]`)
   process.exit(1)
 }
 if (fs.existsSync(target) && fs.readdirSync(target).length) {
@@ -42,42 +76,74 @@ const put = (from, to) => {
   fs.mkdirSync(path.dirname(to), { recursive: true })
   fs.copyFileSync(from, to)
 }
-const walk = (folder, each, under = "") => {
-  for (const entry of fs.readdirSync(path.join(folder, under), { withFileTypes: true })) {
-    const file = path.join(under, entry.name)
-    if (entry.isDirectory()) walk(folder, each, file)
-    else each(file)
-  }
-}
 
 let count = 0
-walk(path.join(skill, "starter"), (file) => {
+kits.walk(path.join(skill, "starter"), (file) => {
   // Kept as "gitignore" in the skill so that the skill's own folder is not half hidden by it.
   put(path.join(skill, "starter", file), path.join(target, file === "gitignore" ? ".gitignore" : file))
   count++
 })
+
+// The kits come before the example, so that an example may replace a kit's file with its own.
+const wanted = [...(worlds[world].kits || []), ...(typeof options.kit === "string" ? options.kit.split(",").map((name) => name.trim()).filter(Boolean) : [])]
+const passed = Object.fromEntries(Object.entries(options).filter(([name]) => !KNOWN.includes(name) || name === "form"))
+let added = { added: [], files: 0, needs: {} }
+try {
+  if (wanted.length) added = kits.install(target, wanted, { options: passed, force: true })
+} catch (error) {
+  // A kit's setup says what is wrong with an option (--form, --label) in plain words. The
+  // folder was new or empty when this began, so what was put in it is taken out again.
+  for (const entry of fs.readdirSync(target)) fs.rmSync(path.join(target, entry), { recursive: true, force: true })
+  console.error(error.message)
+  process.exit(1)
+}
+count += added.files
+
+const from = path.join(skill, "worlds", world)
 for (const [file, to] of Object.entries(WORLD)) {
-  put(path.join(skill, "worlds", world, file), path.join(target, to))
+  put(path.join(from, file), path.join(target, to))
   count++
+}
+// Whatever else the example brings, placed as it lies: a page's own scene, pictures in public/.
+if (fs.existsSync(path.join(from, "files"))) {
+  kits.walk(path.join(from, "files"), (file) => {
+    put(path.join(from, "files", file), path.join(target, file))
+    count++
+  })
 }
 
 // Each example has a name in the header and tab until the owner supplies their own.
 const siteFile = path.join(target, "data/site.js")
-const exampleName = world.charAt(0).toUpperCase() + world.slice(1)
+const exampleName = worlds[world].name || world.charAt(0).toUpperCase() + world.slice(1)
 fs.writeFileSync(siteFile, fs.readFileSync(siteFile, "utf8").replace('name: "Journey Site"', 'name: ' + JSON.stringify(exampleName)))
 
-// The theme the site ships with.
+// The theme the site ships with. An example may bring its placeholder theme with it
+// (worlds/<name>/theme.js: the entry as it would stand in THEMES), written in before the default
+// is chosen.
 const themeFile = path.join(target, "components/journey/theme.js")
-const theme = option("--theme") || worlds[world].theme
-const source = fs.readFileSync(themeFile, "utf8")
+let source = fs.readFileSync(themeFile, "utf8")
+const own = path.join(from, "theme.js")
+if (fs.existsSync(own)) {
+  const mark = "\n}\n\n// The theme the site ships with."
+  if (!source.includes(mark)) throw new Error("components/journey/theme.js: the end of THEMES was not found")
+  source = source.replace(mark, () => "\n" + fs.readFileSync(own, "utf8").replace(/\r\n/g, "\n").replace(/\s+$/, "") + mark)
+}
+const theme = typeof options.theme === "string" ? options.theme : worlds[world].theme
 if (!new RegExp(`^  ${theme}: \\{`, "m").test(source)) {
   console.error(`no theme called ${theme} in components/journey/theme.js: left at the default`)
 } else {
-  fs.writeFileSync(themeFile, source.replace(/export const DEFAULT_THEME = "[a-z]+"/, `export const DEFAULT_THEME = "${theme}"`))
+  source = source.replace(/export const DEFAULT_THEME = "[a-z]+"/, `export const DEFAULT_THEME = "${theme}"`)
 }
+fs.writeFileSync(themeFile, source)
 
+// What the example makes for itself, once everything else is in: a stand-in film's frames, a
+// stand-in scan (worlds/<name>/make.cjs: module.exports = ({ target, options, skill }) => {}).
+const make = path.join(from, "make.cjs")
+if (fs.existsSync(make)) require(make)({ target, options: passed, skill })
+
+const kind = kindOf(worlds[world])
 console.log(`${count} files written to ${target}
-world: ${world} (${worlds[world].is})   theme: ${theme}
+${kind === "world" ? "world" : kind}: ${world} (${worlds[world].is})   theme: ${theme}${added.added.length ? "   kits: " + added.added.join(", ") : ""}
 
 next:
   cd "${target}"
@@ -88,7 +154,14 @@ then:
 ${[
   ["data/site.js", "the site's name and address"],
   ["components/journey/theme.js", "the look: colours, light, fonts, shading. Design it from the brief."],
-  ["components/journey/world/world.js", "the world. Replace the example with the subject's own."],
+  // What the site is made of, by kind: a film has no world file to edit, a scan is a file.
+  ...({
+    film: [["public/film/", "the frames. Make the owner's with scripts/film-frames.cjs, then delete the example's sets (public/film/home, public/film/about) and its about page."]],
+    place: options.scan
+      ? [["public/place/", "the owner's scan, checked and cut (the line it stands by is in components/journey/world/scan.js)"], ["components/journey/world/world.js", "what is built round the scan: the bare room's floor is all there is yet"]]
+      : [["public/place/", "the scan. Check the owner's with scripts/place-check.cjs; it prints the line for world.js."], ["components/journey/world/world.js", "what is built round the scan, and where the scan stands (PLACES)"]],
+    product: [["components/journey/world/world.js", "the product (PRODUCTS) and its stage. Check the owner's label with scripts/label-check.cjs."]],
+  }[kind] || [["components/journey/world/world.js", "the world. Replace the example with the subject's own."]]),
   ["components/journey/journeys/", "a journey a page (README.md there is the API)"],
   ["components/journey/routes/copy.js", "the words of each page"],
 ].map(([file, what]) => "  " + file.padEnd(36) + what).join("\n")}`)

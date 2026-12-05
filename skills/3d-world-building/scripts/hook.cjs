@@ -13,7 +13,7 @@ if (process.argv[2] !== "off") {
   }
   add("const ride = stepRide(delta", "    window.__three = state // MEASURE")
   add("state.advance(clock)", "      if (window.__freeze != null) clock = window.__freeze // MEASURE")
-  add("if (watch.riding !== ride.journey) {", "    window.__pace = watch // MEASURE")
+  add("if (watch.cut > 0 && --watch.cut === 0) showStage(stage)", "    window.__pace = watch // MEASURE")
 }
 fs.writeFileSync(file, lines.join(eol))
 console.log(fs.readFileSync(file, "utf8").includes("// MEASURE") ? "hook on" : "hook off")

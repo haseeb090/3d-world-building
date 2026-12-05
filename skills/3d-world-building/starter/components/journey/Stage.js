@@ -18,6 +18,9 @@ function showStage(stage) {
 // (`frameloop="never"`), because nothing the visitor is doing needs a new one on every frame a
 // fast display shows (see drawGap in store).
 function Driver({ stage }) {
+  // A picture asked for in the address (`?render=full`) is held as asked: it is not made coarser
+  // to keep pace, so a still of it can be judged on a slow machine.
+  const asked = useRef(typeof window !== "undefined" && new URLSearchParams(window.location.search).has("render"))
   const pace = useRef({ warmup: 90, frames: 0, time: 0, dpr: 0, top: 0, light: false, calm: 0, hold: 4, tried: false, period: 1 / 60, cut: 0, steady: true })
   const get = useThree((state) => state.get)
 
@@ -52,6 +55,14 @@ function Driver({ stage }) {
     }
     const tick = (now) => {
       frame = requestAnimationFrame(tick)
+      // A page whose backdrop is a film (journey.film, the film kit) is drawn by that kit's own
+      // stage, which also steps the ride. This one rests on its last picture until a page of
+      // the scene comes back, and then takes it up as it would any other cut.
+      if (getRide().journey?.film) {
+        last = now
+        held = true
+        return
+      }
       const since = now - last
       period = framePeriod(frames, since, drawn === last)
       watch.period = paceOf(period) / 1000 // the pace pictures are asked for at, in seconds
@@ -150,7 +161,7 @@ function Driver({ stage }) {
     }
     // Only pictures drawn at the usual pace say how fast the machine is, and not those of a cut,
     // which carry the new page's first loads.
-    if (!watch.steady || watch.cut > 0) return
+    if (!watch.steady || watch.cut > 0 || asked.current) return
     watch.frames += 1
     watch.time += delta
     // Fifty pictures, or a second's worth: a slow machine is not kept waiting for its fifty.
@@ -188,18 +199,34 @@ class StageBoundary extends Component {
 
 export default function Stage({ lite, onFailure }) {
   const stage = useRef(null)
+  const lost = useRef(0)
   // Leaving the journey pages takes the scene with it: the next stage starts from nothing to show.
-  useEffect(() => () => setReady(false), [])
+  useEffect(() => () => {
+    clearTimeout(lost.current)
+    setReady(false)
+  }, [])
+  // A lost context (a phone short of memory, a reset driver) is mostly given back by the browser
+  // at once, and three takes it up again. One not given back soon leaves the plain page, not an
+  // empty canvas over it.
+  const watchContext = ({ gl }) => {
+    gl.domElement.addEventListener("webglcontextlost", () => {
+      clearTimeout(lost.current)
+      lost.current = setTimeout(onFailure, 3000)
+    })
+    gl.domElement.addEventListener("webglcontextrestored", () => clearTimeout(lost.current))
+  }
   return (
     <div ref={stage} className="journey-stage" aria-hidden="true">
       <StageBoundary onFailure={onFailure}>
         <Canvas
           flat
           frameloop="never"
-          shadows={!lite}
+          // "percentage" is fiber's name for three's PCFShadowMap: the soft type its plain `true` asks for was removed in three 0.187, which warns and uses this one.
+          shadows={lite ? false : "percentage"}
           dpr={lite ? [1, 1.25] : [1, 1.75]}
           gl={{ antialias: !lite, powerPreference: "high-performance" }}
           camera={{ fov: 50, near: 0.3, far: 12000 }}
+          onCreated={watchContext}
         >
           <Driver stage={stage} />
           <Suspense fallback={null}>

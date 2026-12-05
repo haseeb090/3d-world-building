@@ -1,20 +1,26 @@
 "use client"
 
-import { useFrame } from "@react-three/fiber"
+import { useFrame, useThree } from "@react-three/fiber"
 import { createElement, useEffect, useMemo, useRef, useSyncExternalStore } from "react"
 import * as THREE from "three"
 import { frameStand } from "../standView"
 import { HOME } from "../journeys/home"
 import { ramp } from "../journeys/rig"
 import { samplePath, smooth } from "../path"
-import { assetsArrived, getRide, getJourney, setUi, watchJourney } from "../store"
+import { plainPicture } from "../renderer"
+import { assetsArrived, getRide, getJourney, setUi, shadowsStirred, watchJourney } from "../store"
 import Sky from "../shared/Sky"
 import { createLook, resolveLook } from "../shared/look"
 import { THEME } from "../theme"
 import Air from "./Air"
 import Assets from "./Assets"
+import Beams from "./Beams"
+import { moveHand } from "./hand"
+import { HAZE_CLOCK, installHaze } from "./haze"
+import { SCENE_PARTS } from "./kits"
 import Scatter from "./Scatter"
-import { GLOW, SECONDS, SKY, TIME, createDepth, createMaterial, createWater } from "./style"
+import { SHADE, bakeShade, footed, setShade } from "./shade"
+import { GLOW, SECONDS, SKY, SUN, TIME, createDepth, createMaterial, createWater } from "./style"
 import * as world from "./world"
 
 // The scene: what is worked out for every picture, and what is drawn. It knows nothing about
@@ -22,7 +28,8 @@ import * as world from "./world"
 // where the world has none; the bundler wants every name there:
 //   TERRAIN   { geometry, heightAt }: ground that is not flat (terrain.js)
 //   BUILT     one geometry of everything fixed (build.js)
-//   SCATTER   [{ geometry, spots }]: small things set down many times (Scatter.js)
+//   SCATTER   [{ geometry, spots }]: small things set down many times (Scatter.js); `afloat:
+//             true` for what stands on nothing, which is then not shaded toward a foot
 //   WATER     [{ at: [x, y, z], size: [w, d], color, waves }]: level sheets of water that move
 //             (`waves` 0 still, 1 a harbour, 2 open sea; style.js)
 //   AIR       [{ kind, ...changes }]: what drifts in the air: dust, snow, rain, leaves,
@@ -32,6 +39,17 @@ import * as world from "./world"
 //             photograph or logo (Assets.js)
 //   SETTING   how the world is lit and seen (below): an interior is not lit like a hillside
 // and the theme says how things are shaded (theme.js `style`, style.js).
+//
+// A world may also name BEAMS: light seen in the air, from a lamp, a projector or a window
+// (Beams.js). Optional, like a kit's names.
+//
+// A kit (a product on a stage, parts that move, a captured place) adds names of its own
+// (PRODUCTS, MOVING, PLACES...) and the component that draws them (kits.js, written by the
+// skill's scripts). Those names are optional: a world that has none simply leaves them out.
+
+// Read through a copy, so that a name a world does not export is plain undefined here. Asked of
+// the module itself, the bundler refuses a name that is not there.
+const WORLD = { ...world }
 
 // The defaults suit open country. A room, a street at night or a model on a table each want
 // their own: see the example worlds.
@@ -49,6 +67,14 @@ const SETTING = {
   // overhead): every palette tried then keeps it. Otherwise the theme's light says it.
   evenFog: false, // true: the air is as thick high up as low down (under water, inside a hall);
   // otherwise it thins with height, so open country reads from the air
+  mist: null, // how much of the air lies low along the ground (haze.js): 0 none, 1 open country,
+  // 3 a misty morning. Left out: 1, or none where the air is even
+  mistTop: 14, // metres above the floor by which that mist has thinned to about a third
+  sunHaze: 0.5, // how far the air takes the sun's colour, looking toward the sun (0 to 1)
+  shade: 1, // how deep the shade is where things meet (shade.js): 0 none, up to about 1.6
+  shadeBox: null, // [x0, y0, z0, x1, y1, z1]: the part of the world that shade is worked out
+  // for. Left out, it is where what was built stands
+  rim: 0.2, // how much of the sky's light glances off the edges of upright and round things
   ...world.SETTING,
 }
 
@@ -61,6 +87,7 @@ function Extras(props) {
 }
 
 export default function Scene({ lite }) {
+  const gl = useThree((state) => state.gl)
   const look = useRef(createLook())
   const sunDir = useRef(new THREE.Vector3(-0.5, 0.5, 0.62).normalize())
   const fogDensity = useRef(0.0008)
@@ -82,15 +109,32 @@ export default function Scene({ lite }) {
   // under the loader, and one that turned up later would hold the page while it compiled.
   const made = useMemo(() => {
     const style = THEME.style || "matte"
+    // The shade where things meet is worked out here, once (shade.js), and every material made
+    // below reads it. A lighter picture looks about it twice a pixel, a full one four times.
+    // On a machine with no graphics card the lighter picture goes without the shade, the low
+    // air and the light seen in the air (renderer.js): it is drawn as fast as it ever was.
+    const plain = lite && plainPicture(gl.getContext())
+    // The air is three's own fog, written over once for everything drawn (haze.js), here, before
+    // the first material is compiled.
+    installHaze(plain ? { mist: 0, sunHaze: 0 } : { mist: SETTING.mist ?? (SETTING.evenFog ? 0 : 1), mistTop: SETTING.mistTop, sunHaze: SETTING.sunHaze, floor: SETTING.floor })
+    SHADE.on = SETTING.shade > 0
+    SHADE.taps = lite ? 2 : 4
+    SHADE.rim.value = SETTING.rim
+    // No side longer than the device can hold in a texture of three dimensions (256 at the least).
+    const context = gl.getContext()
+    const most = Math.min(lite ? 256 : 512, context.getParameter(context.MAX_3D_TEXTURE_SIZE) || 256)
+    const shadeMap = setShade(SHADE.on && !plain ? bakeShade({ built: world.BUILT, terrain: world.TERRAIN, scatter: world.SCATTER || [], box: SETTING.shadeBox, cells: lite ? 600000 : 1400000, most }) : null, SETTING.shade)
     return {
+      plain,
+      shadeMap,
       ground: createMaterial(style),
       things: createMaterial(style, { reveal: true }),
       depth: createDepth(),
-      strewn: createMaterial(style),
+      strewn: createMaterial(style, { footed: true }),
       water: (world.WATER || []).map((sheet) => createWater({ color: sheet.color, waves: sheet.waves ?? 1 })),
     }
   }, [])
-  useEffect(() => () => Object.values(made).flat().forEach((material) => material.dispose()), [made])
+  useEffect(() => () => Object.values(made).flat().forEach((material) => material?.dispose?.()), [made])
 
   useEffect(() => {
     sun.current.target = sunTarget.current
@@ -99,6 +143,8 @@ export default function Scene({ lite }) {
   useFrame((state, delta) => {
     const ride = getRide()
     const journey = ride.journey || HOME
+    // A film page has no rail and no light of the scene's: its own stage draws it.
+    if (journey.film) return
     const t = ride.t
     const camera = state.camera
     const from = resolveLook(look.current, ride.palette, ramp(journey.daylight, t))
@@ -109,6 +155,11 @@ export default function Scene({ lite }) {
     // Water moves by the scene's clock (which stops when the scene holds still, and for reduced
     // motion), and gives back the sky of the hour.
     SECONDS.value = state.clock.elapsedTime
+    HAZE_CLOCK.value[0] = state.clock.elapsedTime
+    // A machine that cannot keep up lets the shade go, over a second or so, and has it back the
+    // same way (fitMachine in the store): the foot shade and the sheen stay, which cost nothing.
+    const block = ride.light ? 0 : 1
+    SHADE.block.value = ride.still ? block : THREE.MathUtils.clamp(SHADE.block.value + Math.sign(block - SHADE.block.value) * delta * 1.2, 0, 1)
     SKY.value.copy(from.skyHorizon).lerp(from.skyTop, 0.25)
 
     // The camera rides a rail. Where it is and where it looks both come straight off the path:
@@ -144,8 +195,21 @@ export default function Scene({ lite }) {
       lean.current[0] = lean.current[1] = 0
     } else {
       const settle = 1 - Math.exp(-Math.min(delta, 0.1) * 2.5)
-      lean.current[0] += (ride.pointer[0] - lean.current[0]) * settle
-      lean.current[1] += (ride.pointer[1] - lean.current[1]) * settle
+      // A finger is not a pointer: where it last touched says nothing about where to look from.
+      lean.current[0] += ((ride.pointerLive ? ride.pointer[0] : 0) - lean.current[0]) * settle
+      lean.current[1] += ((ride.pointerLive ? ride.pointer[1] : 0) - lean.current[1]) * settle
+      // A journey may let the view shift a little with the pointer, round what it looks at
+      // (`parallax`, metres at the most): near things and far ones part, which is depth on a
+      // stop where nothing else moves the camera.
+      if (journey.parallax) {
+        const reach = Math.hypot(aim.current[0] - camera.position.x, aim.current[1] - camera.position.y, aim.current[2] - camera.position.z)
+        const across = lean.current[0] * journey.parallax
+        const up = lean.current[1] * journey.parallax * 0.5
+        camera.translateX(across)
+        camera.translateY(up)
+        camera.rotateY(Math.atan2(across, reach))
+        camera.rotateX(-Math.atan2(up, reach))
+      }
       camera.rotateY(-lean.current[0] * 0.007)
       camera.rotateX(lean.current[1] * 0.004)
     }
@@ -159,12 +223,15 @@ export default function Scene({ lite }) {
       camera.near = near
       camera.updateProjectionMatrix()
     }
+    // Where the visitor's hand is in the world now, for what answers it (hand.js).
+    moveHand(camera, ride, state.clock.elapsedTime, Math.min(delta, 0.1))
 
     // Light: the sun behind the visitor's left shoulder, so the faces they see are the lit ones
     // and the shadows run away ahead of them. The sky fills those shadows. A page that travels
     // the other way takes the sun round with it (`sunSpin`, radians about the vertical).
     sunDir.current.set(-0.5, (SETTING.sunY ?? from.sunY) * 1.6 + 0.03, 0.62).normalize()
     if (journey.sunSpin) sunDir.current.applyAxisAngle(UP, journey.sunSpin(t))
+    SUN.value.copy(sunDir.current)
     // The shadows are worked out round the patch of ground the camera is looking at.
     const reach0 = THREE.MathUtils.clamp((camera.position.y - SETTING.floor) / Math.max(camera.position.y - aim.current[1], 1), 0, 1)
     const focusX = camera.position.x + (aim.current[0] - camera.position.x) * reach0
@@ -184,7 +251,8 @@ export default function Scene({ lite }) {
       shadowCamera.updateProjectionMatrix()
     }
     // The shadows are worked out again only when something they depend on has changed: where the
-    // sun stands, how far its shadows reach, how much of the world is built, a file arriving, or a page's own
+    // sun stands, how far its shadows reach, how much of the world is built, a file arriving, a
+    // thing posed by the ride (`poses`) or moved by itself (stirShadows in the store), or a page's own
     // things (which may move, every frame unless its journey says `sceneMoves: "ride"`: only as
     // the ride does). At rest none of these change, and the whole world was being drawn
     // a second time, into the shadow map, thirty times a second for the same picture.
@@ -194,7 +262,7 @@ export default function Scene({ lite }) {
       const was = shadowFrom.current
       const at = sun.current.position
       const aimed = sunTarget.current.position
-      const now = [at.x, at.y, at.z, aimed.x, aimed.z, shadowCamera.right, TIME.value, journey, assetsArrived(), journey.Scene ? t : 0]
+      const now = [at.x, at.y, at.z, aimed.x, aimed.z, shadowCamera.right, TIME.value, journey, assetsArrived(), journey.Scene || journey.poses ? t : 0, shadowsStirred()]
       if ((journey.Scene && journey.sceneMoves !== "ride") || now.some((value, index) => value !== was[index])) {
         shadows.needsUpdate = true
         shadowFrom.current = now
@@ -297,7 +365,7 @@ export default function Scene({ lite }) {
       {world.TERRAIN && <mesh geometry={world.TERRAIN.geometry} material={made.ground} receiveShadow />}
       {world.BUILT && <mesh geometry={world.BUILT} material={made.things} customDepthMaterial={made.depth} castShadow receiveShadow frustumCulled={false} />}
       {(world.SCATTER || []).map((set, index) => (
-        <Scatter key={index} geometry={set.geometry} material={made.strewn} spots={set.spots} />
+        <Scatter key={index} geometry={footed(set.geometry, set.afloat)} material={made.strewn} spots={set.spots} />
       ))}
       {(world.WATER || []).map((sheet, index) => (
         <mesh key={index} rotation-x={-Math.PI / 2} position={sheet.at} material={made.water[index]} receiveShadow>
@@ -311,6 +379,10 @@ export default function Scene({ lite }) {
         <pointLight key={index} position={lamp.at} color={lamp.color} intensity={lamp.power} distance={lamp.reach} decay={2} />
       ))}
       {world.ASSETS?.length > 0 && <Assets list={world.ASSETS} />}
+      {WORLD.BEAMS?.length > 0 && !made.plain && <Beams list={WORLD.BEAMS} fogDensity={fogDensity} floor={SETTING.floor} soft={lite} />}
+      {SCENE_PARTS.map((Part, index) => (
+        <Part key={index} world={WORLD} setting={SETTING} look={look} fogDensity={fogDensity} lite={lite} />
+      ))}
       <Extras look={look} fogDensity={fogDensity} lite={lite} />
     </>
   )

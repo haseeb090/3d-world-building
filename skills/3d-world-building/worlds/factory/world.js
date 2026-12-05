@@ -660,7 +660,7 @@ const coils = [[-6.8, 11.6], [-6.8, 9.6], [-6.8, 7.6], [0.6, 12.6], [0.6, 14.6],
 
 export const SCATTER = [
   { geometry: frame.geometry(), spots: frames },
-  { geometry: lamp.geometry(), spots: lamps },
+  { geometry: lamp.geometry(), spots: lamps, afloat: true },
   { geometry: rackFrame.geometry(), spots: rackFrames },
   { geometry: rackBeams.geometry(), spots: rackBays },
   { geometry: roller.geometry(), spots: ROLLERS },
@@ -672,6 +672,15 @@ export const SCATTER = [
   { geometry: coil.geometry(), spots: coils },
 ]
 
+// The sun through the skylights, a shaft to every other bay on each slope: a hall's air has
+// enough dust in it to show them.
+const skyAt = (SKY[0] + SKY[1]) / 2
+export const BEAMS = BAYS.flatMap((z, index) =>
+  [-1, 1]
+    .filter((side) => (index + (side > 0 ? 1 : 0)) % 2 === 0)
+    .map((side) => ({ through: [side * (HX - skyAt * Math.cos(PITCH)), WALL + skyAt * Math.sin(PITCH), z], roof: true, size: [SKY[1] - SKY[0] - 0.2, 5.6], length: 15, color: "#fff3dc", strength: 0.05, fade: 0.8 }))
+)
+
 // The real lights: one at the torches, which lights the robots from below, and one by the open
 // door. The rest of the hall's light is the sky through the roof and the windows.
 export const LAMPS = [
@@ -680,7 +689,7 @@ export const LAMPS = [
 ]
 
 // Warm dust turning in the light, from the floor to the trusses.
-export const AIR = [{ kind: "dust", count: 300, box: [28, 9, 28], band: [0.2, 9.2], size: 0.024, drift: 0.3, fall: -0.012, color: "#ffe9c8", opacity: 0.55 }]
+export const AIR = [{ kind: "dust", count: 300, box: [28, 9, 28], band: [0.2, 9.2], size: 0.024, drift: 0.3, fall: -0.012, color: "#ffe9c8", opacity: 0.55, shy: 0.1 }]
 
 // A hall: the sun brought near, its shadows worked out wide enough to reach from the roof to the
 // far end, a little haze down the length of it, and a camera that can stand close to things.

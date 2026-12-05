@@ -20,6 +20,24 @@ thing:
 Ask where the guide is silent. Anything without clear rights (a model from a marketplace, a
 photograph found online) is marked and asked about before it is used.
 
+**Open every file and read what it says, before building.** A file's name and its metadata are
+what somebody typed; the picture is what the visitor will see. Render each one (an SVG to a PNG
+with `sharp`, a label through `label-check.cjs`, a model through `@gltf-transform/cli inspect`
+and a first render, a clip through `film-frames.cjs` and its contact sheet, a scan through
+`place-check.cjs --view`) and look at it: the
+name a logo actually spells, the flavour and the size printed on a label, who and what is in a
+photograph or a scan, the numbers on a printer's note. Write down every place where a file
+disagrees with the brief or with another file (a logo that spells another name, a label made
+for another pack, a size that does not match the lease plan) and ask about each before it is
+built on. One logo once shipped a name in its `aria-label` and a different one in its
+lettering; it was found only when the header was on screen.
+
+**When the owner cannot be asked** and a file is plainly wrong: do not correct it, redraw it or
+quietly leave it out. Use the part of it that is right (the mark without the wrong lettering,
+the label on the pack it was made for), set what is missing in plain type from the brief, and
+put the disagreement at the top of the handoff as an open question with a picture of it. The
+site must be honest about the business without the file being changed.
+
 ## The owner's idea of the world
 
 When the owner already pictures the world ("the site IS a book", a storyboard, a sketch of
@@ -59,6 +77,29 @@ sans-serif", mono: ... }`. Headings take `display`, running text takes `body`. K
 weights. Where the brand has no monospace face, give `mono` the body font: the starter's
 navigation and notes use it, and a system monospace looks like no one chose it.
 
+```js
+// app/layout.js
+import { Fraunces, Inter } from "next/font/google"   // or: import localFont from "next/font/local"
+const display = Fraunces({ subsets: ["latin"], variable: "--font-display", display: "swap" })
+const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" })
+// const display = localFont({ src: "../brand/fonts/Fraunces.woff2", variable: "--font-display", display: "swap" })
+...
+<html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+
+// components/journey/theme.js, in each theme
+fonts: { display: "var(--font-display), Georgia, serif", body: "var(--font-body), system-ui, sans-serif", mono: "var(--font-body), system-ui, sans-serif", note: "var(--font-display), Georgia, serif" },
+```
+
+`next/font/google` fetches the files when the site is built, so it needs the network once, at
+build. Where a build may not download (no network, or a rule against it), ask the owner for the
+font files, or for leave to download the family once, and use `next/font/local`. A face only
+named in a stack (`"Fraunces", Georgia, serif`) is not self-hosted: visitors without it see the
+fallback, and the pictures show Georgia. The tests refuse it: a family a theme names must be
+loaded by the site (a `next/font` variable, or an `@font-face`) or be one a device brings
+(`BROUGHT` in `journey.test.mjs`). Where the files cannot be had yet, keep the theme on a system
+stack that is near the brand's face, look at a heading in a picture, and say in the report which
+face it is really set in and what is needed to set the real one.
+
 **The logo.** Use the owner's file as it is: never redraw, re-colour off its allowed pairings,
 stretch or crowd it. Replace the starter's stand-in mark everywhere: `components/brand/Mark.js`
 (the header and the loader) and `app/icon.svg` (the site icon). An SVG goes into the page as an
@@ -84,6 +125,21 @@ fonts.google.com (one file a weight). A variable font or a WOFF2 file is what `n
 font packages hand you, and most outlining code reads it wrongly or not at all (opentype.js
 reads TTF, OTF and WOFF, not WOFF2). Set in the real font, lettering can run past the SVG's
 `viewBox`, which then cuts it off: widen the copy's canvas to fit, and say so.
+
+Where neither Inkscape nor the font file is to be had, and the logo names a face the build
+machine has (Georgia, Arial), draw it once to a PNG with `sharp` at two or three times the size
+it is shown (`sharp("sign.svg", { density: 300 }).png()`): `sharp` sets an SVG's text in the
+fonts of the machine it runs on, so the picture is fixed there and looks the same everywhere.
+It is the same drawing at one resolution, good for a header or a sign in the world, not for
+print; keep the SVG beside it and say so. On a machine without that face the PNG is wrong, so
+look at it.
+
+**No licence and no download.** Where the brand's face cannot be had at all (no files, no
+licence, a build that may not download), a system stack is the honest choice, and the tests
+accept it. Pick one near the brand's face and say what each platform shows: a book serif is
+`"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif` (Apple
+devices, Windows, then Georgia); Android has none of these and shows its own serif. Put it in
+the handoff as a question: which face, and may it be licensed.
 
 The starter's header is a see-through bar over the world (`.site-header` in `globals.css`,
 `.nav-shell` in `journey.css`), dark or light with the scene. Where the guide allows the logo

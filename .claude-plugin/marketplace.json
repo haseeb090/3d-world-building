@@ -1,6 +1,6 @@
 {
   "name": "3d-world-building",
-  "description": "One skill: building websites that are 3D worlds travelled by scrolling.",
+  "description": "One skill: building websites a visitor travels through by scrolling. A 3D world, a product on a stage, a film, a scanned place.",
   "owner": {
     "name": "Haseeb Khizar",
     "url": "https://github.com/haseeb090"
@@ -9,8 +9,8 @@
     {
       "name": "3d-world-building",
       "source": "./",
-      "description": "An agent skill that builds websites which are 3D worlds travelled by scrolling: any world, made in code or from your own models, with a palette designed from your brief and brand.",
-      "version": "0.4.1",
+      "description": "An agent skill that builds websites a visitor travels through by scrolling: a 3D world made in code, a product on a stage built from its own print artwork, a film played by the scroll, or a real place scanned on a phone. Designed from your brief and brand, on what you already have.",
+      "version": "1.0.0",
       "author": {
         "name": "Haseeb Khizar",
         "url": "https://github.com/haseeb090"
@@ -23,7 +23,8 @@
         "three.js",
         "website",
         "scroll",
-        "next.js"
+        "next.js",
+        "product"
       ]
     }
   ]

@@ -1,7 +1,7 @@
 {
   "name": "3d-world-building",
-  "description": "An agent skill that builds websites which are 3D worlds travelled by scrolling: any world, made in code or from your own models, with a palette designed from your brief and brand.",
-  "version": "0.4.1",
+  "description": "An agent skill that builds websites a visitor travels through by scrolling: a 3D world made in code, a product on a stage built from its own print artwork, a film played by the scroll, or a real place scanned on a phone. Designed from your brief and brand, on what you already have.",
+  "version": "1.0.0",
   "author": {
     "name": "Haseeb Khizar",
     "url": "https://github.com/haseeb090"
@@ -17,6 +17,10 @@
     "react-three-fiber",
     "next.js",
     "world-building",
+    "product-page",
+    "packaging",
+    "scroll-video",
+    "gaussian-splatting",
     "scroll",
     "immersive",
     "portfolio",

@@ -1,0 +1,155 @@
+// Kits: what a site takes on for one kind of experience. The starter is a world and its rides.
+// A kit adds one more kind to it (a product on a stage, a film played by the scroll, parts that
+// move, a captured place) as files of its own, so a site carries only the kinds it uses.
+//
+//   kits/<name>/kit.json     what it is and how it joins the site (below)
+//   kits/<name>/files/       copied into the site as they lie: components/journey/..., public/..., app/...
+//   kits/<name>/setup.cjs    optional: module.exports = ({ target, options, skill }) => {}, run once the files are in
+//
+// kit.json:
+//   { "is": "one line saying what it adds",
+//     "scene": ["world/Products"],       modules under components/journey whose default export is drawn
+//                                        inside the scene, given { world, setting, look, fogDensity, lite }
+//     "backdrop": ["film/FilmStage"],    drawn behind the page with the scene, given { mode, journey }
+//     "over": ["passage/Passage"],       drawn over the page, given { mode, journey }: over the
+//                                        copy, and under the header and the palette picker
+//     "needs": { "package": "^1.0.0" },  dependencies the site's package.json takes on
+//     "with": ["other-kit"] }            kits this one cannot work without
+//
+// A site remembers its kits in journey.kits.json, and the two lists the engine reads
+// (components/journey/world/kits.js and components/journey/kits.js) are written from that.
+// Used by new-site.cjs and add-kit.cjs.
+const fs = require("fs")
+const path = require("path")
+
+const skill = path.join(__dirname, "..")
+const ENGINE = "components/journey"
+
+const walk = (folder, each, under = "") => {
+  for (const entry of fs.readdirSync(path.join(folder, under), { withFileTypes: true })) {
+    const file = path.join(under, entry.name)
+    if (entry.isDirectory()) walk(folder, each, file)
+    else each(file)
+  }
+}
+
+// Every kit the skill has: { name: its kit.json }.
+function list() {
+  const folder = path.join(skill, "kits")
+  if (!fs.existsSync(folder)) return {}
+  return Object.fromEntries(
+    fs.readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(folder, entry.name, "kit.json")))
+      .map((entry) => [entry.name, JSON.parse(fs.readFileSync(path.join(folder, entry.name, "kit.json"), "utf8"))])
+  )
+}
+
+// The kits asked for and the ones they cannot work without, each once, in an order that puts a
+// kit after what it needs.
+function resolve(names, all = list()) {
+  const order = []
+  const take = (name) => {
+    if (!all[name]) throw new Error(`no kit called ${name}: there ${Object.keys(all).length ? "are " + Object.keys(all).join(", ") : "are none"}`)
+    if (order.includes(name)) return
+    for (const other of all[name].with || []) take(other)
+    order.push(name)
+  }
+  names.forEach(take)
+  return order
+}
+
+const readJson = (file, otherwise) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : otherwise)
+
+// One list file: an import a part, and the parts in order.
+function listFile(lead, groups, from) {
+  const imports = []
+  const names = new Set()
+  const lines = groups.map(([name, modules]) => {
+    const parts = modules.map((module) => {
+      let id = path.posix.basename(module).replace(/[^A-Za-z0-9_$]/g, "")
+      while (names.has(id)) id += "_"
+      names.add(id)
+      imports.push(`import ${id} from "${from}${module}"`)
+      return id
+    })
+    return `export const ${name} = [${parts.join(", ")}]`
+  })
+  return `${lead}\n${imports.length ? imports.join("\n") + "\n\n" : ""}${lines.join("\n")}\n`
+}
+
+// Writes the two lists the engine reads from the kits the site has.
+function writeLists(target, names, all = list()) {
+  const of = (key) => names.flatMap((name) => all[name]?.[key] || [])
+  fs.writeFileSync(
+    path.join(target, ENGINE, "world", "kits.js"),
+    listFile(
+      `// What this site's kits draw inside the scene: written by the skill's scripts (new-site.cjs,
+// add-kit.cjs) from journey.kits.json, and empty in a site that has none. Each is given
+// { world, setting, look, fogDensity, lite }: the world file read through a copy, so a name it
+// does not export is undefined; the scene's SETTING; and what a page's own Scene is given.`,
+      [["SCENE_PARTS", of("scene")]],
+      "../"
+    )
+  )
+  fs.writeFileSync(
+    path.join(target, ENGINE, "kits.js"),
+    listFile(
+      `// What this site's kits add round the scene: written by the skill's scripts (new-site.cjs,
+// add-kit.cjs) from journey.kits.json, and empty in a site that has none. Each is given
+// { mode, journey }: "html", "lite" or "full", and the ride the page is on.
+//   BACKDROP_PARTS  behind the page, with the scene: a film's own stage
+//   OVER_PARTS      over the page: the cover a change of page is made under, a checker's report`,
+      [["BACKDROP_PARTS", of("backdrop")], ["OVER_PARTS", of("over")]],
+      "./"
+    )
+  )
+}
+
+// Puts kits into a site: their files, what they need, the lists, then each one's setup.
+// A file the site already has is left alone unless `force`: the site's own edits outrank a kit's.
+// Returns { added: [kit names], kept: [files left alone], files: count, set: [kits the site
+// already had, set up again because options were given] }.
+function install(target, names, { options = {}, force = false } = {}) {
+  const all = list()
+  const record = path.join(target, "journey.kits.json")
+  const have = readJson(record, { kits: [] }).kits
+  const wanted = resolve([...have, ...names], all)
+  const added = wanted.filter((name) => !have.includes(name))
+  const kept = []
+  let files = 0
+  for (const name of added) {
+    const from = path.join(skill, "kits", name, "files")
+    if (!fs.existsSync(from)) continue
+    walk(from, (file) => {
+      const to = path.join(target, file === "gitignore" ? ".gitignore" : file)
+      if (fs.existsSync(to) && !force) {
+        if (!fs.readFileSync(to).equals(fs.readFileSync(path.join(from, file)))) kept.push(file.replace(/\\/g, "/"))
+        return
+      }
+      fs.mkdirSync(path.dirname(to), { recursive: true })
+      fs.copyFileSync(path.join(from, file), to)
+      files++
+    })
+  }
+  const needs = Object.assign({}, ...added.map((name) => all[name].needs || {}))
+  if (Object.keys(needs).length) {
+    const file = path.join(target, "package.json")
+    const pack = JSON.parse(fs.readFileSync(file, "utf8"))
+    pack.dependencies = Object.fromEntries(Object.entries({ ...pack.dependencies, ...needs }).sort(([a], [b]) => a.localeCompare(b)))
+    fs.writeFileSync(file, JSON.stringify(pack, null, 2) + "\n")
+  }
+  fs.writeFileSync(record, JSON.stringify({ kits: wanted }, null, 2) + "\n")
+  writeLists(target, wanted, all)
+  // A kit named again with options is set up again: that is how a site's label is changed.
+  const again = Object.keys(options).length ? names.filter((name) => have.includes(name)) : []
+  const set = []
+  for (const name of wanted.filter((name) => added.includes(name) || again.includes(name))) {
+    const setup = path.join(skill, "kits", name, "setup.cjs")
+    if (!fs.existsSync(setup)) continue
+    require(setup)({ target, options, skill })
+    if (again.includes(name)) set.push(name)
+  }
+  return { added, kept, files, needs, set }
+}
+
+module.exports = { list, resolve, install, writeLists, walk, skill }

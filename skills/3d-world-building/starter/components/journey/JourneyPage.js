@@ -126,6 +126,58 @@ export default function JourneyPage({ journey, panel }) {
     }
   }, [journey, beats, chapters])
 
+  // Section stops (a journey's `stops: true`), the wheel's part. The browser's own snapping
+  // (journey.css) brings keys, the scrollbar, links, Tab and touch to rest on a stop. A wheel or
+  // a trackpad that moves the page less than half a beat it brings back to where it was, so each
+  // wheel gesture is taken here instead and carries the page one stop on, however small (a
+  // trackpad's swipe opens with a pixel or two). A gesture is a run of wheel events with no pause
+  // of 200 ms in it: a swipe and its glide, or a few quick notches. One begun while a move is
+  // under way is dropped, glide and all. Zoom (ctrl), a sideways wheel, a wheel over something
+  // that scrolls itself, and everything under reduced motion are left to the browser.
+  useEffect(() => {
+    if (!journey.stops) return
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let last = -Infinity // when the last wheel event came
+    let goal = null // where a move under way is going, and since when
+    let since = 0
+    // Where the stylesheet stops the page: each beat's mark, and the footer, whole in view.
+    const stops = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const marks = [...mainRef.current.querySelectorAll("[data-journey-beat]")].map((section) => section.getBoundingClientRect().top + window.scrollY + (parseFloat(getComputedStyle(section, "::before").top) || 0))
+      const footer = document.querySelector(".site-footer")
+      const foot = footer ? footer.getBoundingClientRect().bottom + window.scrollY - window.innerHeight : max
+      return [...marks, foot].map((y) => Math.round(Math.min(max, Math.max(0, y))))
+    }
+    const scrollsItself = (element, down) => {
+      for (let node = element; node instanceof Element && node !== document.body; node = node.parentElement) {
+        if (/auto|scroll/.test(getComputedStyle(node).overflowY) && (down ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0)) return true
+      }
+      return false
+    }
+    const onWheel = (event) => {
+      if (motion.matches || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+      const down = event.deltaY > 0
+      if (scrollsItself(event.target, down)) return
+      event.preventDefault()
+      const now = performance.now()
+      const fresh = now - last > 200
+      last = now
+      if (goal !== null && Math.abs(window.scrollY - goal) > 1 && now - since < 1500) return
+      goal = null
+      if (!fresh) return
+      const y = window.scrollY
+      const all = stops()
+      const next = down ? all.find((stop) => stop > y + 2) : all.findLast((stop) => stop < y - 2)
+      if (next === undefined) return
+      goal = next
+      since = now
+      window.scrollTo({ top: next, behavior: "smooth" })
+    }
+    window.addEventListener("wheel", onWheel, { passive: false })
+    return () => window.removeEventListener("wheel", onWheel)
+  }, [journey])
+  // End of section stops.
+
   // Copy tone follows the scene behind it, with hysteresis so it does not flicker at the midpoint.
   useEffect(() => {
     const main = mainRef.current
@@ -151,6 +203,13 @@ export default function JourneyPage({ journey, panel }) {
       className="journey-main"
       data-journey={journey.id}
       data-ui={toneAt(journey, 0)}
+      /* Section stops (a journey's `stops: true`): one gesture, one section. The page comes to
+         rest where each beat is read, by the browser's own scroll snapping (journey.css). */
+      data-journey-stops={journey.stops ? "" : undefined}
+      /* End of section stops. */
+      /* How a visit that begins here opens (`arrive`, the effects kit): said in the page as the
+         server sends it, so that the kit's sheet is up from the first paint. */
+      data-journey-arrive={journey.arrive?.by}
     >
       <div className="journey-notes" aria-hidden="true">
         {notes.map(({ id, title, detail, kind, marks }) => (
@@ -177,12 +236,12 @@ export default function JourneyPage({ journey, panel }) {
           </ol>
         </nav>
       )}
-      {beats.map((entry) => (
+      {beats.map((entry, index) => (
         <section
           key={entry.key}
           id={anchors.has(entry.key) ? `journey-${entry.chapter}` : undefined}
           data-journey-beat={entry.key}
-          className={`journey-beat journey-beat--${journey.sides?.[entry.key] || "left"} journey-beat--${entry.key}`}
+          className={`journey-beat journey-beat--${journey.sides?.[entry.key] || "left"} journey-beat--${entry.key}${index ? "" : " journey-beat--opening"}`}
         >
           {panel(entry.key)}
           {journey.cue === entry.key && (

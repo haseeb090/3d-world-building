@@ -1,5 +1,5 @@
 import { CABIN, EVERYTHING } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { rail, timeline, toward } from "./rig.js"
 
 // A second page: another ride through the same world, which is standing finished when the
 // visitor arrives. It is the smallest complete journey: copy it, with its route and its page,
@@ -14,7 +14,6 @@ const at = timeline(beats)
 // the cabin is on the right of the view only from beyond it.
 const high = [CABIN.x + 34, CABIN.y + 30, CABIN.z - 74]
 const low = [CABIN.x + 16, CABIN.y + 9, CABIN.z - 30]
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
 const BACK = toward(high, [CABIN.x - 46, CABIN.y, CABIN.z + 70])
 const CLOSE = toward(low, [CABIN.x - 22, CABIN.y + 2, CABIN.z + 34])
 

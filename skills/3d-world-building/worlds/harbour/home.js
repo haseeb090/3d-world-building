@@ -1,5 +1,5 @@
 import { JETTIES, LIGHTHOUSE, QUAY, SHORE } from "../world/world.js"
-import { bearing, rail, timeline } from "./rig.js"
+import { bearing, rail, stop, timeline } from "./rig.js"
 
 // The home journey: from over the bay down onto the quay, along it past the jetties and their
 // boats, to where the breakwater runs out to the lighthouse. Everything stands from the start.
@@ -11,14 +11,6 @@ const beats = [
 ]
 const at = timeline(beats)
 
-// The view from one point toward another, as `rail` wants it: used twice, it makes a stop.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
-// A stop: two keys a short walk apart with the one view. The copy stands on the left, so the
-// camera keeps to the land and looks out to the right, over the water.
-const stop = (from, to, target, lens, t0, t1) => {
-  const view = toward(from, target)
-  return [rail(t0, from, view, lens), rail(t1, to, view, lens)]
-}
 const EYE = QUAY.top + 1.8
 const DOWN = bearing(24, -22)
 

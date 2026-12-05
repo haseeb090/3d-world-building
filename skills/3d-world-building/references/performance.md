@@ -88,8 +88,13 @@ The `Driver` watches the mean time of pictures drawn at the usual pace (never th
 wait, and never those of a page change, which carry loads). When a machine cannot keep up
 (`fitMachine`):
 
-1. first the lighter picture (`ride.light`, which `Air` reads): in the starter the air draws half
-   its points, and on the first site the clouds took 16 steps where the full picture had 34.
+1. first the lighter picture (`ride.light`, which `Air` and the scene read): in the starter the
+   air draws half its points and the shade where things meet stops being read (it fades out
+   over a second, and back when the machine has room; the darker foot of a scattered thing and
+   the sky's sheen stay, which cost nothing; what a graphics chip gets back for it has not
+   been measured, and the processor gets nothing back, since it works through both sides of
+   a branch); on the first site the clouds took
+   16 steps where the full picture had 34.
    Compared side by side, it was chosen over a softer picture, the difference being hard to
    see;
 2. then the canvas is drawn smaller, down to 0.6 of the display's pixels at the least (`fitDpr`).
@@ -106,7 +111,20 @@ it. This was found by reading the code, not on a phone: confirm it on one.
 
 `lite` devices (a narrow window, four cores or fewer, or a browser that draws WebGL without a
 graphics card: SwiftShader, llvmpipe, WARP) start with no shadows, no antialiasing, a lower top
-resolution and the lighter picture. The flag is settled before the canvas is made, because
+resolution and the lighter picture. The shade where things meet is read twice a pixel there and
+four times in the full picture; with no shadows drawn it holds back most of the sun's light
+too, in their place, and light seen in the air is laid over softly, because a picture with no
+shadows is brighter all over and a row of beams added to it burned out to white.
+
+**A browser with no graphics card** is given less again (`plainPicture` in `renderer.js`): no
+shade worked out round things, plain fog with no air lying low, no light seen in the air. Each
+of those is paid for at every pixel, and on the processor (SwiftShader, 1280 by 720) they took
+a cafe from 22 pictures a second to 18, a valley from 22 to 19 and a factory from 17 to 13.
+Without them such a machine draws as fast as it did before they existed. `?render=lite` on
+the address asks for the lighter picture as a phone has it, with all three, so that one can
+be looked at and timed on any machine; that is the figure to watch when a world adds beams
+or sets `mist` high. What a phone's own graphics chip loses to them has not been measured:
+measure it (`devices.cjs`, `pace60.cjs`) before promising a pace on phones. The flag is settled before the canvas is made, because
 antialiasing and the shadow map cannot be changed on a canvas that already exists.
 
 ## 4. Do not make the browser redraw the page every frame

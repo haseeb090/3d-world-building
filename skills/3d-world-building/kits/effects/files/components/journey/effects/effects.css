@@ -1,0 +1,417 @@
+/* The effects kit: the page's pictures and the cover a change of page is made under. Every
+   colour is the theme's. */
+
+/* A picture the scene draws. The page's own <img> shows until the scene has it, and again
+   whenever it is at rest, sharp at the screen's own resolution; while it moves (a ripple, a
+   lean, its wipe) the scene's drawing shows through where it was. */
+.journey-picture {
+  margin: 0;
+}
+
+.journey-picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity 240ms ease-out;
+}
+
+.journey-picture[data-journey-drawn] img,
+.journey-picture[data-journey-drawn] .journey-picture__frame > img[data-journey-under] {
+  opacity: 0;
+  transition: none;
+}
+
+/* A picture with a second one under it (Picture's `under`). The second lies exactly over the
+   first, cut to its box, unseen but read by a screen reader. Where the scene does not have the
+   figure (no WebGL, reduced motion) it fades in while the picture is hovered, or has the
+   keyboard's focus; where the scene has it, its lens shows the second picture instead. The
+   focus is :focus-visible so that a tap, which on some phones also focuses, does not leave the
+   second picture showing once the lens has shut. */
+.journey-picture__frame {
+  position: relative;
+  display: block;
+}
+
+.journey-picture__frame > img[data-journey-under] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease-out;
+}
+
+.journey-picture:not([data-journey-taken]) .journey-picture__frame:hover > img[data-journey-under],
+.journey-picture:not([data-journey-drawn]) .journey-picture__frame:focus-visible > img[data-journey-under] {
+  opacity: 1;
+}
+
+/* A card that leans toward the pointer and catches the light (effects/Tilt.js). Its numbers
+   are set on the card by one loop for the page (effects/tilts.js); at rest it stands flat. */
+.journey-tilt {
+  perspective: 900px;
+}
+
+.journey-tilt__card {
+  position: relative;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(var(--tilt-lift, 1));
+  transform-style: preserve-3d;
+}
+
+/* What stands nearer than the card, a step of 12px at a time. Whatever lies between it and the
+   card keeps the depth too, or it would be flattened into the card. */
+.journey-tilt__card :has([data-tilt-depth]) {
+  transform-style: preserve-3d;
+}
+
+.journey-tilt__card span[data-tilt-depth] {
+  display: inline-block;
+}
+
+.journey-tilt__card [data-tilt-depth="1"] {
+  transform: translateZ(12px);
+}
+
+.journey-tilt__card [data-tilt-depth="2"] {
+  transform: translateZ(24px);
+}
+
+.journey-tilt__card [data-tilt-depth="3"] {
+  transform: translateZ(36px);
+}
+
+/* The light it catches: a soft highlight under the pointer, there only while the pointer is. */
+.journey-tilt__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--tilt-sx, 50%) var(--tilt-sy, 50%), rgb(255 255 255 / 0.16), transparent 60%);
+  mix-blend-mode: soft-light;
+  opacity: var(--tilt-on, 0);
+  pointer-events: none;
+  transition: opacity 240ms ease-out;
+}
+
+/* A block that opens through a shape the first time it comes into view (effects/Reveal.js).
+   Only an armed block is clipped, and only until it has opened: at rest it has no clip at all,
+   so a focus ring or a shadow is never cut. Each shape has the same points shut and open, so
+   the one runs smoothly into the other. While it is armed the transition is the opening's,
+   whatever the block's own class asks for (a card with a transition of its own would otherwise
+   take it over, and the block would jump open). */
+.journey-reveal[data-armed] {
+  transition:
+    clip-path 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    transform 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms) !important;
+}
+
+/* Each shape opens 3rem past the block on every side it can, so a shadow is not cut while it
+   opens and does not jump in when the clip comes off. */
+
+/* A wipe from the left, its leading edge slanted by about an eighth of the block. */
+.journey-reveal[data-journey-reveal="wipe"][data-armed] {
+  clip-path: polygon(-3rem -3rem, -3rem -3rem, calc(-12% - 3rem) calc(100% + 3rem), calc(-12% - 3rem) calc(100% + 3rem));
+}
+
+.journey-reveal[data-journey-reveal="wipe"][data-armed][data-shown] {
+  clip-path: polygon(-3rem -3rem, calc(112% + 3rem) -3rem, calc(100% + 3rem) calc(100% + 3rem), calc(-12% - 3rem) calc(100% + 3rem));
+}
+
+/* An iris from the middle. */
+.journey-reveal[data-journey-reveal="iris"][data-armed] {
+  clip-path: circle(0% at 50% 50%);
+}
+
+.journey-reveal[data-journey-reveal="iris"][data-armed][data-shown] {
+  clip-path: circle(100% at 50% 50%);
+}
+
+/* Blinds: five slats, each opening from its own middle line, all together. */
+.journey-reveal[data-journey-reveal="blinds"][data-armed] {
+  clip-path: polygon(
+    -3rem 10%, calc(100% + 3rem) 10%, calc(100% + 3rem) 10%, -3rem 10%,
+    -3rem 30%, calc(100% + 3rem) 30%, calc(100% + 3rem) 30%, -3rem 30%,
+    -3rem 50%, calc(100% + 3rem) 50%, calc(100% + 3rem) 50%, -3rem 50%,
+    -3rem 70%, calc(100% + 3rem) 70%, calc(100% + 3rem) 70%, -3rem 70%,
+    -3rem 90%, calc(100% + 3rem) 90%, calc(100% + 3rem) 90%, -3rem 90%
+  );
+}
+
+.journey-reveal[data-journey-reveal="blinds"][data-armed][data-shown] {
+  clip-path: polygon(
+    -3rem -3rem, calc(100% + 3rem) -3rem, calc(100% + 3rem) 20%, -3rem 20%,
+    -3rem 20%, calc(100% + 3rem) 20%, calc(100% + 3rem) 40%, -3rem 40%,
+    -3rem 40%, calc(100% + 3rem) 40%, calc(100% + 3rem) 60%, -3rem 60%,
+    -3rem 60%, calc(100% + 3rem) 60%, calc(100% + 3rem) 80%, -3rem 80%,
+    -3rem 80%, calc(100% + 3rem) 80%, calc(100% + 3rem) calc(100% + 3rem), -3rem calc(100% + 3rem)
+  );
+}
+
+/* A rise: uncovered from the foot up as it comes up a little into its place. */
+.journey-reveal[data-journey-reveal="rise"][data-armed] {
+  clip-path: inset(100% -3rem -3rem -3rem);
+  transform: translateY(1.2rem);
+}
+
+.journey-reveal[data-journey-reveal="rise"][data-armed][data-shown] {
+  clip-path: inset(-3rem -3rem -3rem -3rem);
+  transform: translateY(0);
+}
+
+/* A curtain, parting from the middle. */
+.journey-reveal[data-journey-reveal="curtain"][data-armed] {
+  clip-path: inset(-3rem 50% -3rem 50%);
+}
+
+.journey-reveal[data-journey-reveal="curtain"][data-armed][data-shown] {
+  clip-path: inset(-3rem -3rem -3rem -3rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-reveal[data-armed] {
+    clip-path: none !important;
+    transform: none !important;
+  }
+}
+
+/* The cover a change of page is made under (passage/Passage.js): over the page and its footer,
+   under the header, which stays put. */
+.journey-passage {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.journey-passage[data-phase="opening"] {
+  pointer-events: none;
+}
+
+/* A wipe: a band of the accent leads a sheet of the night up over the page, and both carry on
+   up and away when the next page is ready. */
+.journey-passage--wipe {
+  overflow: hidden;
+}
+
+.journey-passage--wipe::before,
+.journey-passage--wipe::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.journey-passage--wipe::before {
+  background: var(--j-accent);
+}
+
+.journey-passage--wipe::after {
+  background: var(--j-night);
+}
+
+@keyframes journey-wipe-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes journey-wipe-out {
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+.journey-passage--wipe[data-phase="closing"]::before {
+  animation: journey-wipe-in 300ms cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+
+.journey-passage--wipe[data-phase="closing"]::after {
+  animation: journey-wipe-in 320ms cubic-bezier(0.7, 0, 0.3, 1) 70ms both;
+}
+
+.journey-passage--wipe[data-phase="opening"]::after {
+  animation: journey-wipe-out 560ms cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+
+.journey-passage--wipe[data-phase="opening"]::before {
+  animation: journey-wipe-out 560ms cubic-bezier(0.7, 0, 0.3, 1) 80ms both;
+}
+
+/* An iris: the night closes in on a point of the scene, a ring of the accent at its edge, and
+   opens again from the middle of the next page. */
+@property --journey-iris {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.journey-passage--iris {
+  --journey-iris: 0px;
+  background: radial-gradient(
+    circle at var(--journey-passage-x, 50%) var(--journey-passage-y, 50%),
+    transparent var(--journey-iris),
+    var(--j-accent) calc(var(--journey-iris) + 0.5px),
+    var(--j-accent) calc(var(--journey-iris) + 3px),
+    var(--j-night) calc(var(--journey-iris) + 4px)
+  );
+}
+
+@keyframes journey-iris-in {
+  from {
+    --journey-iris: var(--journey-passage-r, 150vmax);
+  }
+}
+
+@keyframes journey-iris-out {
+  to {
+    --journey-iris: var(--journey-passage-r, 150vmax);
+  }
+}
+
+.journey-passage--iris[data-phase="closing"] {
+  animation: journey-iris-in 400ms cubic-bezier(0.6, 0, 0.4, 1) both;
+}
+
+.journey-passage--iris[data-phase="opening"] {
+  animation: journey-iris-out 650ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+/* A push: the camera walks on toward the doorway while the page's paper comes up, as eyes meet
+   the light of the next room; it falls away once that room is there. */
+.journey-passage--push {
+  background: var(--j-paper);
+}
+
+@keyframes journey-light-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes journey-light-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.journey-passage--push[data-phase="closing"] {
+  animation: journey-light-in 400ms cubic-bezier(0.55, 0, 0.8, 0.3) both;
+}
+
+.journey-passage--push[data-phase="opening"] {
+  animation: journey-light-out 650ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-passage,
+  .journey-passage::before,
+  .journey-passage::after {
+    animation: none !important;
+  }
+}
+
+.journey-passage--iris[data-phase="closed"] {
+  background: var(--j-night);
+}
+
+/* A rift: the night's two halves come in from the sides and meet along a slanted tear, the
+   accent along it, and part again on the next page. */
+.journey-passage--rift {
+  filter: drop-shadow(2px 0 0 var(--j-accent)) drop-shadow(-2px 0 0 var(--j-accent));
+}
+
+.journey-passage--rift::before,
+.journey-passage--rift::after {
+  position: absolute;
+  inset: 0;
+  background: var(--j-night);
+  content: "";
+}
+
+.journey-passage--rift::before {
+  clip-path: polygon(0 0, 61% 0, 52% 31%, 56% 35%, 46% 66%, 50% 70%, 40% 100%, 0 100%);
+}
+
+.journey-passage--rift::after {
+  clip-path: polygon(61% 0, 100% 0, 100% 100%, 40% 100%, 50% 70%, 46% 66%, 56% 35%, 52% 31%);
+}
+
+@keyframes journey-rift-left-in {
+  from {
+    transform: translate(-66%, -5%);
+  }
+}
+
+@keyframes journey-rift-right-in {
+  from {
+    transform: translate(66%, 5%);
+  }
+}
+
+@keyframes journey-rift-left-out {
+  to {
+    transform: translate(-66%, -5%);
+  }
+}
+
+@keyframes journey-rift-right-out {
+  to {
+    transform: translate(66%, 5%);
+  }
+}
+
+.journey-passage--rift[data-phase="closing"]::before {
+  animation: journey-rift-left-in 400ms cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+
+.journey-passage--rift[data-phase="closing"]::after {
+  animation: journey-rift-right-in 400ms cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+
+/* Shut, the two halves are one sheet: no hairline shows along the tear. */
+.journey-passage--rift[data-phase="closed"] {
+  background: var(--j-night);
+  filter: none;
+}
+
+.journey-passage--rift[data-phase="opening"]::before {
+  animation: journey-rift-left-out 650ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.journey-passage--rift[data-phase="opening"]::after {
+  animation: journey-rift-right-out 650ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+/* Dots: a field of dots grows over the page until they meet, and shrinks away on the next. */
+@property --journey-dot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 24px;
+}
+
+.journey-passage--dots {
+  background: var(--j-night);
+  -webkit-mask-image: radial-gradient(circle, #000 var(--journey-dot), transparent calc(var(--journey-dot) + 1px));
+  mask-image: radial-gradient(circle, #000 var(--journey-dot), transparent calc(var(--journey-dot) + 1px));
+  -webkit-mask-size: 30px 30px;
+  mask-size: 30px 30px;
+}
+
+@keyframes journey-dots-in {
+  from {
+    --journey-dot: -1px;
+  }
+}
+
+@keyframes journey-dots-out {
+  to {
+    --journey-dot: -1px;
+  }
+}
+
+.journey-passage--dots[data-phase="closing"] {
+  animation: journey-dots-in 400ms cubic-bezier(0.5, 0, 0.8, 0.5) both;
+}
+
+.journey-passage--dots[data-phase="opening"] {
+  animation: journey-dots-out 650ms cubic-bezier(0.2, 0.5, 0.5, 1) both;
+}

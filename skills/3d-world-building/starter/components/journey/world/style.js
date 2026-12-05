@@ -9,6 +9,7 @@
 // These are three.js's own materials with vertex colours. A custom look (outlines, hatching,
 // watercolour, a blueprint) is a material written here and handed back the same way.
 import * as THREE from "three"
+import { SHADE, SHADE_HEAD } from "./shade"
 
 // The world's clock: how far the home journey has come, in its beats. The scene sets it on
 // every picture, and parts built with `builder.at(t)` grow in as it passes their moment.
@@ -22,6 +23,9 @@ export const GLOW = { value: 1 }
 // gives back. The scene sets both on every picture.
 export const SECONDS = { value: 0 }
 export const SKY = { value: new THREE.Color() }
+
+// The way to the sun, for light that is seen in the air (Beams.js). The scene sets it.
+export const SUN = { value: new THREE.Vector3(-0.5, 0.6, 0.62).normalize() }
 
 // Water: a level sheet whose surface moves. Its waves are only in how it catches the light (the
 // sheet itself stays flat, so nothing pokes through it), and toward the horizon it gives back
@@ -98,9 +102,45 @@ const SHINE_FRAGMENT = /* glsl */ `
   varying float vJourneyGlow;
 `
 
-function shade(reveal) {
+// Shade where things meet (shade.js), and the sky's light glancing off the edges of what is round
+// or upright: with both, a form reads as a form where the sun does not reach it. Level ground
+// takes no glance: a plain would turn to sky at the horizon.
+const SHADED = /* glsl */ `
+  vec3 journeyFacing = inverseTransformDirection(normal, viewMatrix);
+  float journeyLit = journeyShade(cameraPosition + (vec4(-vViewPosition, 0.0) * viewMatrix).xyz, journeyFacing);
+  #ifdef JOURNEY_FOOTED
+    // A thing set down on the ground is darker toward its foot, however small it is.
+    journeyLit *= mix(1.0 - 0.4 * min(uShade, 1.5), 1.0, smoothstep(0.0, 0.6, vJourneyRise));
+  #endif
+  reflectedLight.indirectDiffuse *= journeyLit;
+  // Where shadows are drawn they say what the sun cannot reach, and the shade only deepens them.
+  // Where none are (the lighter picture) the shade is all there is to say it.
+  #ifdef USE_SHADOWMAP
+    reflectedLight.directDiffuse *= mix(1.0, journeyLit, 0.3);
+  #else
+    reflectedLight.directDiffuse *= mix(1.0, journeyLit, 0.75);
+  #endif
+`
+const RIMMED = /* glsl */ `
+  float journeyEdge = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+  outgoingLight += uSky * diffuseColor.rgb * journeyEdge * journeyEdge * journeyEdge * journeyLit * (1.0 - smoothstep(0.45, 0.95, journeyFacing.y)) * uRim;
+`
+
+function shade(reveal, footed) {
   return (shader) => {
     shader.uniforms.uGlow = GLOW
+    if (SHADE.on) {
+      Object.assign(shader.uniforms, { uShadeMap: SHADE.map, uShadeMin: SHADE.min, uShadeInv: SHADE.inv, uShadeStep: SHADE.step, uShadeReach: SHADE.reach, uShadeLod: SHADE.lod, uShadeWeigh: SHADE.weigh, uShade: SHADE.amount, uShadeBlock: SHADE.block, uSky: SKY, uRim: SHADE.rim })
+      if (footed) {
+        shader.vertexShader = shader.vertexShader
+          .replace("#include <common>", "#include <common>\n  attribute float aRise;\n  varying float vJourneyRise;")
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\n  vJourneyRise = aRise;")
+      }
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", `#include <common>\n#define JOURNEY_SHADE ${SHADE.taps}\n${footed ? "#define JOURNEY_FOOTED\n  varying float vJourneyRise;\n" : ""}${SHADE_HEAD}\n  uniform vec3 uSky;\n  uniform float uRim;`)
+        .replace("#include <aomap_fragment>", `#include <aomap_fragment>\n${SHADED}`)
+        .replace("#include <opaque_fragment>", `${RIMMED}\n  #include <opaque_fragment>`)
+    }
     let vertex = shader.vertexShader.replace("#include <common>", `#include <common>\n${SHINE_VERTEX}`)
     vertex = vertex.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vJourneyGlow = aGlow;")
     if (reveal) {
@@ -129,13 +169,15 @@ const toonSteps = () => {
 
 // A material for anything with vertex colours. `reveal`: the geometry came from the builder and
 // its parts may grow in on the journey (terrain and scattered things do not, and must not ask).
-export function createMaterial(style = "matte", { reveal = false, ...rest } = {}) {
+// `footed`: the geometry says how far up itself each point is (shade.js `footed`), and is drawn
+// darker toward its foot: for what is scattered.
+export function createMaterial(style = "matte", { reveal = false, footed = false, ...rest } = {}) {
   const material = style === "toon"
     ? new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonSteps(), ...rest })
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, flatShading: style === "faceted", ...rest })
-  material.onBeforeCompile = shade(reveal)
-  // Both kinds share one function, so three.js must be told they compile differently.
-  material.customProgramCacheKey = () => (reveal ? "journey-grow" : "journey-still")
+  material.onBeforeCompile = shade(reveal, footed)
+  // The kinds share one function, so three.js must be told they compile differently.
+  material.customProgramCacheKey = () => `journey-${reveal ? "grow" : "still"}-${SHADE.on ? SHADE.taps : 0}${footed ? "-footed" : ""}`
   return material
 }
 

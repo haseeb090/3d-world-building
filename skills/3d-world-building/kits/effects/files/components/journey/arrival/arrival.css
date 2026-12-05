@@ -1,0 +1,409 @@
+/* How a visit opens (Arrival.js), and a scene drawn in from the screen's edges (Inset.js). Every
+   colour is the theme's. */
+
+/* The sheet a visit opens under: over the whole page, its header too. It is in the page as the
+   server sends it, and shown from the first paint of a page that asks for an arrival
+   (JourneyPage marks its <main> with `data-journey-arrive`), so nothing shows before it. */
+.journey-arrival {
+  --journey-arrival-x: var(--journey-arrival-wide-x, 50%);
+  --journey-arrival-y: var(--journey-arrival-wide-y, 50%);
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  color: var(--j-paper);
+  pointer-events: none;
+}
+
+.journey-root:has(.journey-main[data-journey-arrive]) > .journey-arrival {
+  display: block;
+}
+
+/* Where an iris or a frame opens from, on a screen held upright (`portrait`). */
+@media (orientation: portrait) {
+  .journey-arrival {
+    --journey-arrival-x: var(--journey-arrival-tall-x, 50%);
+    --journey-arrival-y: var(--journey-arrival-tall-y, 50%);
+  }
+}
+
+.journey-arrival__sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--j-night);
+}
+
+/* A page whose script never runs, or never finishes, is not left in the dark. */
+@media (scripting: none) {
+  .journey-root > .journey-arrival {
+    display: none !important;
+  }
+}
+
+@keyframes journey-arrival-give-up {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+.journey-arrival[data-phase="wait"] {
+  animation: journey-arrival-give-up 500ms 9s forwards;
+}
+
+/* Reduced motion: no sheet and no opening, the page as the starter shows it. */
+@media (prefers-reduced-motion: reduce) {
+  .journey-root > .journey-arrival {
+    display: none !important;
+  }
+}
+
+/* The site's header stands over the sheet (it is outside the shell): it waits out of sight and
+   comes in as the sheet opens. By an animation with an end of its own, so that it shows whatever
+   becomes of the script. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  body:has(.journey-main[data-journey-arrive]):has(.journey-root > .journey-arrival[data-phase="wait"]) .site-header {
+    animation: journey-arrival-in 400ms 9.5s both;
+  }
+
+  /* Under a name of its own: the same name would carry on from the wait, and be over at once. */
+  body:has(.journey-root > .journey-arrival[data-phase="open"]) .site-header {
+    animation: journey-arrival-header 600ms var(--journey-arrival-lead, 600ms) both;
+  }
+}
+
+@keyframes journey-arrival-header {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The mark, a ring drawing round it while the scene comes up. */
+.journey-arrival__sign {
+  position: absolute;
+  top: var(--journey-arrival-y);
+  left: var(--journey-arrival-x);
+  display: grid;
+  width: 7rem;
+  height: 7rem;
+  animation: journey-arrival-in 400ms ease-out both;
+  translate: -50% -50%;
+  place-items: center;
+}
+
+.journey-arrival__mark {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.journey-arrival__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+
+.journey-arrival__ring circle {
+  animation: journey-arrival-ring 1500ms cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  fill: none;
+  stroke: var(--j-accent);
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+@keyframes journey-arrival-ring {
+  0% {
+    stroke-dashoffset: 1;
+  }
+
+  60% {
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes journey-arrival-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes journey-arrival-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.journey-arrival[data-phase="open"] .journey-arrival__sign {
+  animation: journey-arrival-sign-out 420ms ease-out both;
+}
+
+@keyframes journey-arrival-sign-out {
+  to {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+/* An iris: the night opens in a circle from the mark, a ring of the accent at its edge. */
+@property --journey-iris {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.journey-arrival--iris[data-phase="open"] .journey-arrival__sheet {
+  animation: journey-arrival-iris 1150ms cubic-bezier(0.5, 0, 0.15, 1) 150ms both;
+  background: radial-gradient(
+    circle at var(--journey-arrival-x) var(--journey-arrival-y),
+    transparent var(--journey-iris),
+    var(--j-accent) calc(var(--journey-iris) + 0.5px),
+    var(--j-accent) calc(var(--journey-iris) + 3px),
+    var(--j-night) calc(var(--journey-iris) + 4px)
+  );
+}
+
+@keyframes journey-arrival-iris {
+  from {
+    --journey-iris: -4px;
+  }
+
+  to {
+    --journey-iris: 150vmax;
+  }
+}
+
+/* A frame: the scene shows in a small window with rounded corners, held a moment, and the
+   window grows to the whole screen. The night is the window's own shadow, spread wide. */
+.journey-arrival--frame .journey-arrival__sheet {
+  background: none;
+}
+
+.journey-arrival--frame .journey-arrival__sheet::before {
+  position: absolute;
+  top: var(--journey-arrival-y);
+  left: var(--journey-arrival-x);
+  width: 0;
+  height: 0;
+  border-radius: 1.25rem;
+  box-shadow: 0 0 0 250vmax var(--j-night);
+  content: "";
+  outline: 2px solid transparent;
+  translate: -50% -50%;
+}
+
+.journey-arrival--frame[data-phase="open"] .journey-arrival__sheet::before {
+  animation: journey-arrival-frame 1700ms both;
+}
+
+@keyframes journey-arrival-frame {
+  0% {
+    width: 0;
+    height: 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  36% {
+    width: min(48vw, 40rem);
+    height: min(46vh, 24rem);
+    border-radius: 1.25rem;
+    outline-color: var(--j-accent);
+  }
+
+  52% {
+    width: min(48vw, 40rem);
+    height: min(46vh, 24rem);
+    border-radius: 1.25rem;
+    outline-color: var(--j-accent);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  100% {
+    width: 220vw;
+    height: 220vh;
+    border-radius: 0;
+    outline-color: transparent;
+  }
+}
+
+/* Type: a word across the night in the heading's own face. The scene shows through its letters,
+   and the page comes through them. */
+.journey-arrival--type .journey-arrival__sheet {
+  display: none;
+}
+
+.journey-arrival__type {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.journey-arrival__night {
+  fill: var(--j-night);
+}
+
+.journey-arrival__letters,
+.journey-arrival__ink {
+  font-family: var(--display);
+  font-weight: 800;
+  dominant-baseline: central;
+  text-anchor: middle;
+}
+
+.journey-arrival__letters {
+  transform-origin: 50% 50%;
+  transition: fill 300ms ease-out;
+  fill: #fff;
+  transform-box: fill-box;
+}
+
+.journey-arrival__ink {
+  animation: journey-arrival-in 400ms ease-out both;
+  fill: var(--j-paper);
+}
+
+.journey-arrival[data-phase="open"] .journey-arrival__ink {
+  animation: journey-arrival-out 300ms ease-out both;
+}
+
+.journey-arrival[data-phase="open"] .journey-arrival__letters {
+  animation: journey-arrival-through 1050ms cubic-bezier(0.7, 0, 0.84, 0.2) 420ms both;
+  fill: #000;
+}
+
+.journey-arrival[data-phase="open"] .journey-arrival__night {
+  animation: journey-arrival-out 400ms linear 1080ms both;
+}
+
+@keyframes journey-arrival-through {
+  to {
+    transform: scale(64);
+  }
+}
+
+/* Dots: the night goes off slantwise and leaves a field of dots behind it, which shrink away. */
+@property --journey-dot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 24px;
+}
+
+@property --journey-sweep {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -30%;
+}
+
+.journey-arrival--dots .journey-arrival__sheet {
+  -webkit-mask-image: radial-gradient(circle, #000 var(--journey-dot), transparent calc(var(--journey-dot) + 1px)), linear-gradient(115deg, transparent var(--journey-sweep), #000 calc(var(--journey-sweep) + 24%));
+  mask-image: radial-gradient(circle, #000 var(--journey-dot), transparent calc(var(--journey-dot) + 1px)), linear-gradient(115deg, transparent var(--journey-sweep), #000 calc(var(--journey-sweep) + 24%));
+  -webkit-mask-size: 30px 30px, 100% 100%;
+  mask-size: 30px 30px, 100% 100%;
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}
+
+.journey-arrival--dots[data-phase="open"] .journey-arrival__sheet {
+  animation: journey-arrival-dots 1300ms cubic-bezier(0.5, 0, 0.5, 1) 100ms both;
+}
+
+@keyframes journey-arrival-dots {
+  55% {
+    --journey-sweep: 130%;
+  }
+
+  100% {
+    --journey-dot: -1px;
+    --journey-sweep: 130%;
+  }
+}
+
+/* A rift: the night tears along a slanted line and its halves part, the accent along the tear. */
+.journey-arrival--rift .journey-arrival__sheet::before,
+.journey-arrival--rift .journey-arrival__sheet::after {
+  position: absolute;
+  inset: 0;
+  background: var(--j-night);
+  content: "";
+}
+
+.journey-arrival--rift .journey-arrival__sheet::before {
+  clip-path: polygon(0 0, 61% 0, 52% 31%, 56% 35%, 46% 66%, 50% 70%, 40% 100%, 0 100%);
+}
+
+.journey-arrival--rift .journey-arrival__sheet::after {
+  clip-path: polygon(61% 0, 100% 0, 100% 100%, 40% 100%, 50% 70%, 46% 66%, 56% 35%, 52% 31%);
+}
+
+.journey-arrival--rift[data-phase="open"] .journey-arrival__sheet {
+  background: none;
+  filter: drop-shadow(2px 0 0 var(--j-accent)) drop-shadow(-2px 0 0 var(--j-accent));
+}
+
+.journey-arrival--rift[data-phase="open"] .journey-arrival__sheet::before {
+  animation: journey-rift-left 1050ms cubic-bezier(0.7, 0, 0.2, 1) 120ms both;
+}
+
+.journey-arrival--rift[data-phase="open"] .journey-arrival__sheet::after {
+  animation: journey-rift-right 1050ms cubic-bezier(0.7, 0, 0.2, 1) 120ms both;
+}
+
+@keyframes journey-rift-left {
+  to {
+    transform: translate(-66%, -5%);
+  }
+}
+
+@keyframes journey-rift-right {
+  to {
+    transform: translate(66%, 5%);
+  }
+}
+
+/* The hero's lines come up one after another as the sheet opens. Under the sheet until then,
+   so nothing is hidden from a page that has no arrival. */
+@keyframes journey-arrival-line {
+  from {
+    opacity: 0;
+    transform: translateY(1.1em);
+  }
+}
+
+.journey-root:has(> .journey-arrival[data-phase="open"]) .journey-beat--opening [data-journey-panel] > * {
+  animation: journey-arrival-line var(--journey-arrival-takes, 760ms) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--journey-arrival-lead, 600ms) + var(--journey-arrival-n, 0) * var(--journey-arrival-gap, 90ms));
+}
+
+.journey-beat--opening [data-journey-panel] > :nth-child(2) {
+  --journey-arrival-n: 1;
+}
+
+.journey-beat--opening [data-journey-panel] > :nth-child(3) {
+  --journey-arrival-n: 2;
+}
+
+.journey-beat--opening [data-journey-panel] > :nth-child(4) {
+  --journey-arrival-n: 3;
+}
+
+.journey-beat--opening [data-journey-panel] > :nth-child(5) {
+  --journey-arrival-n: 4;
+}
+
+.journey-beat--opening [data-journey-panel] > :nth-child(n + 6) {
+  --journey-arrival-n: 5;
+}
+
+/* A scene drawn in from the screen's edges (Inset.js sets how far, as the page goes on): a
+   window with rounded corners, the theme's night round it. */
+.journey-backdrop[data-journey-inset] {
+  clip-path: inset(calc(var(--journey-inset, 0) * 100vmin) round calc(var(--journey-inset, 0) * 22rem));
+}

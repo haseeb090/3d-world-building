@@ -1,5 +1,5 @@
 import { EVERYTHING, HUB, RING } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { rail, timeline, toward } from "./rig.js"
 
 // A second page: another ride through the same world. It is the smallest complete journey:
 // copy it, with its route and its page, to add one (see README.md here for everything a
@@ -13,7 +13,6 @@ const at = timeline(beats)
 // From above and beyond the station's back, looking forward along it toward its front port.
 // Facing back the way the home page flew in, the station is on the right of the view from its
 // starboard side.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
 const far = [70, 40, -190]
 const near = [58, 20, -128]
 const WHOLE = toward(far, [-6, -4, -50])

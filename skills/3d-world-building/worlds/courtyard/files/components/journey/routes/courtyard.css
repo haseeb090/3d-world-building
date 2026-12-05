@@ -1,0 +1,22 @@
+/* The words on paper: a light card with ink type in a bright garden, where the engine's dark
+   sheet for a light scene would be a heavy slab. Only the theme's own colours; the maple red
+   stays for the button and links. [data-ui] so this outranks the engine's tone rules whichever
+   stylesheet comes first. */
+.journey-main[data-ui][data-journey] {
+  --journey-sheet: var(--j-paper);
+  --journey-text: var(--j-ink);
+  --journey-text-2: var(--j-ink-3);
+  --journey-muted: var(--j-ink-muted);
+  --journey-link: var(--j-accent-deep);
+  --journey-line: rgb(var(--j-ink-rgb) / 0.14);
+  --journey-shadow: 0 1px 2px rgb(var(--j-ink-rgb) / 0.1), 0 16px 36px -14px rgb(var(--j-ink-rgb) / 0.32);
+}
+
+.journey-main[data-journey] .journey-panel--sheet {
+  border: 1px solid rgb(var(--j-ink-rgb) / 0.08);
+}
+
+.journey-main[data-journey] .journey-panel--sheet .text-link {
+  border-bottom-color: currentColor;
+  color: var(--journey-link);
+}

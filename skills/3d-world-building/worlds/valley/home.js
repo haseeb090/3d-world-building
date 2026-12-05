@@ -1,5 +1,5 @@
 import { BRIDGE, CABIN, ground, river } from "../world/world.js"
-import { bearing, rail, timeline } from "./rig.js"
+import { bearing, rail, timeline, toward } from "./rig.js"
 
 // The home journey: down into the valley at first light and along the river on foot, past the
 // footbridge, to the cabin on the far bank. The bridge and the cabin grow in as the visitor
@@ -15,8 +15,6 @@ const at = timeline(beats)
 
 // Standing on the path, which keeps to the left bank: x for a z, eye height above the ground.
 const onPath = (z, eye = 2.3) => ground(river(z) - 15, z, eye)
-// The view from one point toward another, as `rail` wants it: used twice, it makes a stop.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
 
 // The copy stands in a column on the left, so the camera keeps to the left bank and looks a
 // little right of straight down the valley: the river and what stands on it fill the right.

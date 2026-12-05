@@ -1,5 +1,5 @@
 import { EVERYTHING, LIGHTHOUSE } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { rail, timeline, toward } from "./rig.js"
 
 // A second page: another ride through the same world. It is the smallest complete journey:
 // copy it, with its route and its page, to add one (see README.md here for everything a
@@ -12,7 +12,6 @@ const at = timeline(beats)
 
 // From beyond the lighthouse, looking back at the town the home page walked through. Facing
 // back up the coast, the town on the hill is on the right of the view.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
 const far = [LIGHTHOUSE.x + 30, 34, LIGHTHOUSE.z - 60]
 const near = [60, 9, -262]
 const BACK = toward(far, [-30, 10, -110])

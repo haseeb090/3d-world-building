@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26449c"/>
+      <stop offset="1" stop-color="#172a6b"/>
+    </linearGradient>
+    <linearGradient id="ochre" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2ab22"/>
+      <stop offset="1" stop-color="#c98f14"/>
+    </linearGradient>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+  <rect width="800" height="1000" fill="#ebe5d7"/>
+  <rect x="84" y="80" width="632" height="478" rx="6" fill="url(#deep)" filter="url(#soft)"/>
+  <rect x="84" y="584" width="632" height="16" fill="#d8431e" filter="url(#soft)"/>
+  <rect x="84" y="626" width="632" height="292" rx="6" fill="url(#ochre)" filter="url(#soft)"/>
+</svg>

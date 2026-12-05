@@ -1,5 +1,5 @@
 import { LAMP, LAPTOP, NOTEBOOK, PLANT, SHELF, STACK } from "../world/world.js"
-import { k, rail, timeline } from "./rig.js"
+import { k, stop, timeline } from "./rig.js"
 
 // The home journey: from above the lamp, down across the things on the desk, to the open
 // notebook under it. The world is built at ten times life, so these are the heights of a person
@@ -14,15 +14,6 @@ const beats = [
 ]
 const at = timeline(beats)
 const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
-
-// The view from one point toward another, as `rail` wants it: used twice, it makes a stop.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
-// A stop: two keys a short drift apart with the one view. The copy stands in a column on the
-// left, so every view is taken from left of its subject, looking a little to the right.
-const stop = (from, to, target, lens, t0, t1) => {
-  const view = toward(from, target)
-  return [rail(t0, from, view, lens), rail(t1, to, view, lens)]
-}
 
 export const HOME = {
   id: "home",

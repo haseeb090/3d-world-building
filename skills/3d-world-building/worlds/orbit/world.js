@@ -13,7 +13,8 @@ import { createNoise } from "./terrain.js"
 const PAINT = {
   hull: "#d5dae0", hullDark: "#a9b1ba", foil: "#d8b25a", truss: "#8a929c", panel: "#1f3566", panelFrame: "#c9ced6",
   radiator: "#f4f6f8", window: "#ffe2a6", beacon: ["#ff5a4f", "#5aff9c"], port: "#3a3f48", shield: "#5b4a3a",
-  ocean: "#1d4f86", deep: "#163d6b", land: "#5f8f4e", dry: "#b59a6a", ice: "#eef3f7", cloud: "#f7f9fb",
+  ocean: "#1d4f86", deep: "#123460", shallow: "#3f8fb0", shore: "#c9b98a", land: "#5f8f4e", dry: "#b59a6a", high: "#7d7a6c",
+  ice: "#eef3f7", cloud: "#f7f9fb", air: "#9fd4ff", airHigh: "#2f6fb8",
 }
 
 const noise = createNoise(31)
@@ -30,23 +31,35 @@ export const EVERYTHING = 3.9
 const b = createBuilder()
 
 // ---------------------------------------------------------------- the planet
-// One ball, coloured at each of its points by where on the sphere that point is: oceans, land,
-// dry land toward the middle, ice at the poles, and cloud over all of it. It is far below and
-// large, so that it shows as a curved horizon. Its poles are put on the z axis: the part seen
-// is the top of the ball, which would otherwise be a pole, all ice. Only that top is built (a cap
-// of a sphere, finely divided), so the horizon is smooth for a fraction of the points.
-b.add(new THREE.SphereGeometry(PLANET.radius, 256, 48, 0, Math.PI * 2, 0, 0.62), {
+// One ball, coloured at each of its points by where on the sphere that point is: deep water and
+// shallow, a pale shore, green land that dries toward the middle and greys where it is high, ice
+// at the poles, and cloud over all of it. Each colour runs into the next over a band a few points
+// wide: a hard step from one to another would show every triangle along the coast. It is far
+// below and large, so that it shows as a curved horizon. Its poles are put on the z axis: the
+// part seen is the top of the ball, which would otherwise be a pole, all ice. Only that top is
+// built (a cap of a sphere, finely divided), so the horizon is smooth for a fraction of the points.
+const tone = Object.fromEntries(Object.entries(PAINT).filter(([, value]) => typeof value === "string").map(([name, value]) => [name, new THREE.Color(value)]))
+const band = (value, from, to) => Math.min(1, Math.max(0, (value - from) / (to - from)))
+b.add(new THREE.SphereGeometry(PLANET.radius, 320, 80, 0, Math.PI * 2, 0, 0.62), {
   at: PLANET.at,
   paint(x, y, z) {
     const r = PLANET.radius
     const [u, v, w] = [x / r, y / r, z / r]
-    if (sphereNoise(u, v, w, 9) > 0.58) return PAINT.cloud
-    if (Math.abs(w) > 0.9) return PAINT.ice
-    const height = sphereNoise(u + 3, v, w - 2, 5)
-    if (height < 0.5) return height < 0.44 ? PAINT.deep : PAINT.ocean
-    return Math.abs(w) < 0.3 && height > 0.57 ? PAINT.dry : PAINT.land
+    // The lie of the land, with a finer grain on it so that no coast is one smooth curve.
+    const height = sphereNoise(u + 3, v, w - 2, 5) + (sphereNoise(u - 1, v + 5, w, 24) - 0.5) * 0.05
+    const colour = new THREE.Color()
+    if (height < 0.5) colour.copy(tone.deep).lerp(tone.ocean, band(height, 0.4, 0.47)).lerp(tone.shallow, band(height, 0.47, 0.5) * 0.85)
+    else colour.copy(tone.shore).lerp(tone.land, band(height, 0.5, 0.515)).lerp(tone.dry, band(height, 0.54, 0.6) * band(0.42 - Math.abs(w), 0, 0.2)).lerp(tone.high, band(height, 0.62, 0.68))
+    colour.lerp(tone.ice, band(Math.abs(w), 0.86, 0.92))
+    return colour.lerp(tone.cloud, band(sphereNoise(u, v, w, 9), 0.54, 0.6) * 0.94)
   },
 })
+// The air: two thin shells just over the ball, turned inside out so that only their far side is
+// drawn. From above, that far side shows nowhere but past the planet's edge, as a lit rim along
+// the horizon: pale next to the ground, blue above it.
+for (const [above, colour, glow] of [[42, PAINT.airHigh, 0.55], [16, PAINT.air, 1]]) {
+  b.add(new THREE.SphereGeometry(PLANET.radius + above, 200, 8, 0, Math.PI * 2, 0.2, 0.62), { at: PLANET.at, scale: [-1, 1, 1], color: colour, glow })
+}
 
 // ---------------------------------------------------------------- the station
 // The hub: a long cylinder along z. A cylinder stands up y; turned a quarter about x it lies
@@ -113,5 +126,6 @@ export const LAMPS = []
 // Clear space: no air at all, a hard sun, little light in the shadows, and shadows worked out
 // over the station's size only. (Brought near, the sun's shadow stops short of the planet, which
 // would otherwise show the station's shadow on a world hundreds of kilometres below.)
+// Nothing in orbit stands on anything, so there is no shade where things meet.
 export const ASSETS = []
-export const SETTING = { sun: 0.72, ambient: 0.5, fog: 0, shadow: [60, 140], sunAt: 150, bias: [-0.0004, 0.2], near: 0.3 }
+export const SETTING = { sun: 0.72, ambient: 0.5, fog: 0, shadow: [60, 140], sunAt: 150, bias: [-0.0004, 0.2], near: 0.3, shade: 0 }

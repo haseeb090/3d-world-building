@@ -71,6 +71,8 @@ export function daybreak({ night, dusk, glow, sky, haze, ink, shade }) {
 const SYSTEM = { display: 'system-ui, "Segoe UI", "Helvetica Neue", sans-serif', mono: 'ui-monospace, "SFMono-Regular", Consolas, monospace' }
 
 // A theme:
+//   label    its name in the picker, in a word or two. The picker marks the default itself, so
+//            no "(recommended)" here. `why` is the line that says what it is for.
 //   style    how things in the world are shaded: "matte", "faceted" or "toon" (world/style.js)
 //   accent   the signal colour, for links and the primary button, kept exact (a brand's own
 //            colour stays the brand's). The button's text is ink or paper, whichever reads

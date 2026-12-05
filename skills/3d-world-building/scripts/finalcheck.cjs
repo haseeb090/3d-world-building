@@ -22,17 +22,31 @@ const ALL = site.routes("")
     proto.bindFramebuffer = function (where, buffer) { if (where !== 0x8ca8) target = buffer; return bind.call(this, where, buffer) }
     const clear = proto.clear
     proto.clear = function (mask) { if (!target && this.canvas?.closest?.(".journey-stage")) window.__pictures++; return clear.call(this, mask) }
+    // A film page (the film kit) draws its frames on a 2D canvas, and only when the frame changes.
+    const draw = CanvasRenderingContext2D.prototype.drawImage
+    CanvasRenderingContext2D.prototype.drawImage = function (...args) { if (this.canvas?.closest?.(".journey-film")) window.__pictures++; return draw.apply(this, args) }
   })
   const rate = async (ms) => {
     const before = await page.evaluate(() => window.__pictures)
     await page.waitForTimeout(ms)
     return Math.round(((await page.evaluate(() => window.__pictures)) - before) / (ms / 1000))
   }
+  // Whether three.js came down for the page: a page of films alone should fetch none of it.
+  let three = false
+  let reading = []
+  page.on("response", (response) => {
+    if (response.request().resourceType() !== "script") return
+    reading.push(response.text().then((text) => { if (text.includes("WebGLRenderer")) three = true }, () => {}))
+  })
   let bad = 0
   for (const route of ALL) {
     const name = "/" + route
+    three = false
+    reading = []
     const response = await page.goto(base + name, { waitUntil: "load", timeout: 180000 })
-    const up = await page.waitForSelector(".journey-stage[data-ready]", { timeout: 60000 }).then(() => true, () => false)
+    const up = await page.waitForSelector(".journey-stage[data-ready], .journey-film[data-ready]", { timeout: 60000 }).then(() => true, () => false)
+    // A film holds still at rest: it draws a frame only when the frame changes.
+    const film = await page.evaluate(() => Boolean(document.querySelector(".journey-film")))
     await page.waitForTimeout(3500)
     const rest = up ? await rate(1500) : 0
     const moving = (async () => { for (let step = 0; step < 24; step++) { await page.mouse.wheel(0, 40); await page.waitForTimeout(40) } })()
@@ -43,9 +57,10 @@ const ALL = site.routes("")
     await page.waitForTimeout(1500)
     await page.screenshot({ path: site.out("final-" + (route.replace(/[^a-z0-9]+/gi, "-") || "home") + ".png") })
     const status = response ? response.status() : 0
-    const ok = up && status < 400 && rest > 0 && ride > 0
+    const ok = up && status < 400 && (rest > 0 || film) && ride > 0
     if (!ok) bad++
-    console.log(name.padEnd(30), ok ? "ok  " : "BAD ", `status ${status}, scene ${up ? "ready" : "NOT READY"}, ${rest} pictures a second at rest, ${ride} on the move`)
+    await Promise.all(reading)
+    console.log(name.padEnd(30), ok ? "ok  " : "BAD ", `status ${status}, ${film ? "film" : "scene"} ${up ? "ready" : "NOT READY"}${film ? `, three.js ${three ? "fetched" : "not fetched"}` : ""}, ${rest} pictures a second at rest, ${ride} on the move`)
   }
   console.log(`${ALL.length} pages, ${bad} not as expected`)
   console.log(errors.length ? [...new Set(errors)].join("\n") : "no page or console errors")

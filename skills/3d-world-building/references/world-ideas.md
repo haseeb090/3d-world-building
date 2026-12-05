@@ -1,9 +1,10 @@
 # World ideas
 
-A catalogue to propose from, by kind of world. Each entry says what the visitor travels
-through, who it suits, what it is made of with this skill's tools, and how the ride goes. Offer
-two or three that fit the brief, as rough rides (`world-design.md`), and prefer a world invented
-for the subject to anything here.
+A catalogue to propose from: worlds by kind, then the three other kinds of site (a product on
+a stage, a film, a captured place), then a list by trade. Each entry says what the visitor
+travels through, who it suits, what it is made of with this skill's tools, and how the ride
+goes. Offer two or three that fit the brief, as rough rides (`world-design.md`), and prefer a
+direction invented for the subject to anything here.
 
 "Start from" points to the example closest in structure. The full list and each example's
 default palette are in `worlds/index.json`.
@@ -19,6 +20,10 @@ default palette are in `worlds/index.json`.
 - Small worlds
 - No ground at all
 - Journeys through time
+- Products on a stage
+- Films
+- Captured places
+- By trade
 - Choosing, and what the starter does not do yet
 
 ## Open country
@@ -176,10 +181,95 @@ The same place, changing as the visitor scrolls. Any kind of world.
   clean-up, a renovation.
 - **A lifetime of a product.** Made, shipped, used, repaired, recycled, a place for each.
 
+## Products on a stage
+
+One thing, seen properly. The stage is small and quiet so the thing is the whole picture; the
+ride is what happens to it. Made from the pack's shape and the owner's flat artwork
+(`products.md`). Start from `can`, `carton` or `device`; from `watch` where the thing comes
+apart.
+
+- **A drink.** A can or a bottle, cold. It turns to show the whole label; each flavour arrives
+  on a spin and brings its colour to the page; what it is made of circles it, keeps clear of
+  the pointer, and the can rocks when it is clicked. Suits drinks,
+  sauces, anything with a range. Ends with the can beside the way to buy it, free to turn.
+- **A jar or a bottle from a shelf.** Glass, a lid that lifts, a label that peels away and lies
+  flat to be read. Suits skincare, preserves, candles, spirits. The second page is the label
+  as an ingredients list.
+- **A box that opens.** The lid lifts, what is inside whirls up out of it, the box unfolds to
+  its net. Suits
+  gifts, subscriptions, tea, shoes, stationery. The unfolding is the "what you get" section.
+- **A pouch.** Coffee, snacks, seeds, pet food. It stands, turns, and what is inside is shown
+  beside it as cut-outs. Suits anything sold by the bag.
+- **A device with the work on its screen.** A laptop and a phone on a desk; the screens are the
+  owner's own screenshots; one screen comes apart into its layers, the phone turns over to its
+  next screen, and a lens under the pointer shows what is behind the glass. Suits software,
+  apps, a designer's portfolio.
+- **A book, a record, a print.** A card with two faces: it turns over (`flip`) and the back is
+  read; under the pointer, a lens on the sketch under the finished print.
+  Suits publishers, labels, illustrators.
+- **A thing taken apart.** A watch, a pen, a lamp, a tool: it opens, comes apart in layers
+  along its axis, and goes back together. Suits makers and repairers, anything whose worth is
+  inside it. Built with the builder and the `moving` kit; no artwork needed.
+- **A product in its place.** The can on the counter of a built cafe, the box on a doorstep in
+  a built street. A world with the `product` kit added: the place tells the story, the thing
+  is real in it.
+
+## Films
+
+Frames played by the scroll (`films.md`). For what must look real and is not steered. Start
+from `film`.
+
+- **Food and drink in motion.** A pour, a loaf torn open, a dish assembled. Suits restaurants,
+  bakers, roasters. Code cannot draw food that anyone wants to eat; a camera can.
+- **A building before it is built.** The architect's own fly-through, stopped at the gate, the
+  court, the stair, the roof. Suits developments, practices, venues.
+- **A turntable.** A car, a chair, a shoe, a bicycle, rendered or photographed all the way
+  round. Suits anything with a finish that matters: paint, leather, grain.
+- **Hands at work.** A wheel, a loom, a bench. Suits craftspeople; stops fall on the moments a
+  visitor would otherwise miss.
+- **A ride of this skill, baked.** Any world or product page turned into frames
+  (`scripts/bake-ride.cjs`), for the page that must run on anything, or for a clip to post.
+
+## Captured places
+
+A real room or garden, scanned on a phone and ridden on the same rails (`places.md`). Start
+from `courtyard`.
+
+- **A shop or a cafe as it is.** In at the door, along the counter, to the table by the
+  window. Suits any place whose look is the reason to come. Notes sit on the real things; a
+  built sign or menu board can stand among them.
+- **A room to book.** A hotel room, a holiday let, a studio for hire. The ride is the viewing;
+  the last stop is the booking.
+- **A garden through its gate.** Suits gardeners, designers, a venue with grounds.
+- **A workshop bench.** The maker's own tools where they lie. Suits a portfolio where the
+  place is the proof.
+
+## By trade
+
+Where to begin for a brief that names its trade and little else.
+
+| The owner is | Begin with | Then consider |
+|---|---|---|
+| A drinks or food brand | A product: `can`, or a bottle or jar form | The product on the counter of a built place; a film of the pour |
+| A cafe, restaurant or shop | A world from the real room (`cafe`, `street`) | A scan of the room if it must be recognised; a film page for the food |
+| A hotel, a let, a venue | A captured place (`courtyard`) | A built world of the grounds with one scanned room |
+| An architect or developer | A film of the fly-through (`film`) | A built world of the site for the pages the film does not cover |
+| A software company | A world that shows what moves (`network`, `factory`) | A `device` page with the real screens |
+| A maker, a repairer | A thing taken apart (`watch`) | Their bench as a world (`desk`), or scanned |
+| A boxed or gift product | A product: `carton` | The street it is delivered to |
+| A person (a portfolio) | A world out of their own things (`desk`, `valley`) | A `device` page for screen work |
+| A studio, a consultancy | A world of how they work (`factory`, `harbour`) | |
+| A gallery, an artist | A world that is the hang (`gallery`) | Pictures that ripple in the scene; a scan of the real room |
+
 ## Choosing
 
+- The owner's material decides the kind before taste does (`interview.md`): print artwork
+  makes a product, footage a film, a scan a place, a story a world.
 - A real place beats a metaphor. If the subject has one, use it.
 - Count the chapters of copy against the places of the world. Each needs one.
+- Think what in it gives under a hand: the dust of a workshop, the bubbles of a reef, the
+  fireflies of a garden at night, the thing on the stage itself (`world-design.md`, "What
+  answers the hand"). One or two, or none where the place is stone.
 - Prefer the world whose end is the visitor's next step.
 - Check the kind against the devices that matter: an interior is the cheapest to draw, wide
   open country with hundreds of trees the dearest. Every example holds sixty pictures a
@@ -187,7 +277,10 @@ The same place, changing as the visitor scrolls. Any kind of world.
 
 ## What the starter does not do yet
 
-Say so when a brief needs one of these, and build it for that site:
+Say so when a brief needs one of these, and build it for that site. Two things once on this
+list are now built: **parts that turn on a hinge**, slide, spin or come apart are the `moving`
+kit (`moving-parts.md`), and **words in the world** are an `ASSETS` entry with `text`
+(`architecture.md`).
 
 - **Things that move as a body**: fish in shoals, birds in a flock. The air (`AIR`, built) has
   points that drift each on its own (held round the camera, in a band of heights, or `at` one
@@ -197,13 +290,7 @@ Say so when a brief needs one of these, and build it for that site:
   flat. A swell that lifts boats needs the boats moved with it.
 - **People and animals**: none are built. Simple figures can be made with the builder; likenesses
   need models.
-- **Parts that turn on a hinge**: a door, a lid, a book's leaves, a lever, a press screw.
-  `turn` in the builder is a fixed placement, and arriving on the timeline only grows a part
-  in. Build each moving part as its own geometry about its own hinge, in a page's `Scene`,
-  posed every frame from the ride (`getRide().t` or `.world`), and give that journey
-  `sceneMoves: "ride"`. Test that no camera stop comes near a moving part, and that parts that
-  close on each other never pass through: the world's own camera test sees only `BUILT`.
-- **Text in the world**: words drawn in the world rather than pinned as notes. Draw them to a
-  canvas texture on a plane in a page's `Scene`. A logo or a picture (an image file) goes in
-  `ASSETS` instead.
+- **Things that bend**: cloth, a flag, a page turning as paper does, a cable swinging. The
+  `moving` kit moves rigid parts about a pivot; what bends needs its own geometry moved point
+  by point in a page's `Scene`.
 - **Sound**: none. If the brief wants it, it starts on a tap and is off by default.

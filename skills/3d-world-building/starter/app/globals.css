@@ -85,9 +85,11 @@ a {
 
 .wordmark {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 0.6rem;
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -96,11 +98,30 @@ a {
   height: 1.5rem;
 }
 
+/* The name and the links each keep to one line. Where the links do not fit beside the name (a
+   phone, a long name), they scroll sideways within the bar instead of wrapping it to two lines. */
 .desktop-nav {
   display: flex;
+  min-width: 0;
   gap: 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Room for a link's focus ring, which a scrolling box would otherwise cut off. */
+  margin: -0.3rem;
+  padding: 0.3rem;
   font-family: var(--mono);
   font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .nav-shell {
+    gap: 0.9rem;
+  }
+
+  .desktop-nav {
+    gap: 0.9rem;
+  }
 }
 
 .desktop-nav a {
@@ -187,6 +208,12 @@ a {
   border-color: var(--j-button);
   background: var(--j-button);
   color: var(--j-on-button);
+}
+
+/* While the picker is up, the footer keeps room for it under its links, so the foot of the page
+   is never covered. It goes with the picker. */
+body:has(.theme-picker) .site-footer {
+  padding-bottom: 3.75rem;
 }
 
 /* On a phone, or any screen short of height (a phone held sideways), the picker keeps to one line

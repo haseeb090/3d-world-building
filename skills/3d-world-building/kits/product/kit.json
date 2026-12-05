@@ -1,0 +1,14 @@
+{
+  "is": "a product on a stage: real forms (can, bottle, jar, tube, pouch, card, box, phone, tablet, laptop) from a shape and the owner's flat artwork, in studio light, a set that takes the flavour's colours, with cut-outs round it and a picture of it where there is no WebGL",
+  "scene": [
+    "world/Products",
+    "world/Set",
+    "world/Sprites"
+  ],
+  "backdrop": [
+    "product/Illusion"
+  ],
+  "over": [],
+  "needs": {},
+  "with": []
+}

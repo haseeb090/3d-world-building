@@ -1,5 +1,5 @@
 import { CATWALK, CELL, EVERYTHING, LINE, OPEN } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { rail, timeline, toward } from "./rig.js"
 
 // A second page: another ride through the same hall. It is the smallest complete journey: copy
 // it, with its route and its page, to add one (see README.md here for everything a journey can
@@ -13,7 +13,6 @@ const at = timeline(beats)
 // From the clear lane in front of the open dock door, looking back up the line the home page came
 // down; then up on the catwalk over the weld cell. Facing back, left and right swap: the camera
 // stands on the world's +x side of the line so that the line falls on the right of the view.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
 const door = [OPEN + 0.2, 2.5, -66.4]
 // Half way between two trusses, so no hanger of the catwalk stands in front of the lens.
 const over = [CATWALK.x, CATWALK.deck + 1.7, CELL.z + 9.85]

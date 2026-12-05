@@ -183,11 +183,12 @@ export const SCATTER = [
 export const WATER = [{ at: [POND.x, WATER_LEVEL, POND.z], size: [POND.radius * 2 + 2, POND.radius * 2 + 2], color: PAINT.water, waves: 0.25 }]
 
 // Maple leaves coming down over the approach.
-export const AIR = [{ kind: "leaves", count: 220, color: PAINT.maple, size: 0.24 }]
+export const AIR = [{ kind: "leaves", count: 220, color: PAINT.maple, size: 0.24, shy: 0.12 }]
 
 // The two great lanterns before the hall give light of their own, which shows as the day goes.
 export const LAMPS = [-15, 15].map((x) => ({ at: [x, 2.3, -112], color: PAINT.glow, power: 40, reach: 22 }))
 
 // Low, warm light: shadows worked out closer in than open country wants.
 export const ASSETS = []
-export const SETTING = { shadow: [40, 300] }
+// The morning's mist still lies on the lawns and the pond, in banks that drift.
+export const SETTING = { shadow: [40, 300], mist: 3.5, mistTop: 6 }

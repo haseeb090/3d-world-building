@@ -1,5 +1,5 @@
 import { ANSWER, CORE, DEVICE, EXCHANGE, GATEWAY } from "../world/world.js"
-import { bearing, rail, timeline } from "./rig.js"
+import { bearing, rail, stop, timeline, toward } from "./rig.js"
 
 // The home journey: one message followed from the device it leaves, out at the edge of the
 // network, along its links through the hubs, to the node where it is answered. The route is
@@ -14,14 +14,6 @@ const beats = [
 ]
 const at = timeline(beats)
 
-// The view from one point toward another, as `rail` wants it: used twice, it makes a stop.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
-// A stop: two keys a short drift apart with the one view. The copy stands on the left, so the
-// camera keeps to the left of the route and looks across it to the right.
-const stop = (from, to, target, lens, t0, t1) => {
-  const view = toward(from, target)
-  return [rail(t0, from, view, lens), rail(t1, to, view, lens)]
-}
 const HIGH = [-36, 30, 74]
 const WHOLE = toward(HIGH, [22, 4, -62])
 const up = (point, rise) => [point[0], point[1] + rise, point[2]]

@@ -1,5 +1,177 @@
 # Changelog
 
+## 1.0.0
+
+Four kinds of site where there was one: a world built in code, a product on a stage, a film
+played by the scroll, and a real place scanned on a phone. A site carries only the kinds it uses.
+
+- **Kits.** A kind of experience is a kit: files of its own, added by `new-site.cjs` with the
+  example that needs it or later by `add-kit.cjs`. The starter stays a world and its rides. A
+  site with no kits is the site 0.4 made.
+- **Products** (`--kind product --form can --label art.png`). A can, a bottle, a jar, a tube,
+  a pouch, a card, a box, a phone, a tablet or a laptop, built from its real measures with the
+  owner's flat print artwork laid on it, so the lettering is theirs. It turns, changes
+  flavour with the page's accent, peels its label flat, opens and comes apart as the page
+  scrolls. Cut-outs of what goes with it move round it in one draw call. With no WebGL the
+  product is still drawn, turning, on a flat canvas. No 3D model is needed or wanted.
+- **A product page that looks like a product shoot.** A box is a real folding carton: card
+  with a thickness, tuck and dust flaps that open, an inner bag, a sheet that unfolds to its
+  net. A can opens: the tab lifts and is pressed flat, the mouth is open under it. Foil,
+  embossing and spot varnish come from masks of the owner's own artwork (`finish.cjs`). The set
+  is a painted studio sweep with its own clouding, a shadow or a play of light cast across it,
+  and shade where things stand; props take the same finishes as the product. The other
+  flavours stand out of focus behind the one on show and change places with it (`beside`), the
+  visitor picks with real buttons (`<Variants>`), and the page's colours follow. Soft copies of
+  the cut-outs drift at mid distance and far off, and the view shifts a little with the
+  pointer, so there is depth to look into. `?render=full` and `?render=lite` hold either
+  picture, to look at one on a machine that would be given the other.
+- **The owner's pictures, made ready.** `label-check.cjs` says whether artwork is the shape
+  and sharpness its pack needs before it is used; `cutout.cjs` and `sprites.cjs` cut
+  photographs out and pack them; `profile.cjs` reads a pack's outline from one photograph;
+  `finish.cjs` makes the maps for foil and embossing. None needs a model or a service.
+- **Films** (`--kind film`). Frames from a video, a render or a ride of this skill baked
+  into stills, played by the scroll on a flat canvas. A page of films fetches no three.js at
+  all. `film-frames.cjs` makes the frames, a half-size set, a set cut for a phone held
+  upright, and the posters, and says what each weighs. It finds black bars and cuts them off
+  (`--crop auto`), keeps a moving subject in the phone's cut (`--focus` with keys), lays a
+  wide film across the top of a phone with the copy below it (`--fit top`), says whether the
+  phone's set will look sharp, and writes a contact sheet to look at. `bake-ride.cjs` turns
+  any ride into stills and a video.
+- **Section stops** (`stops: true` in a journey). One turn of the wheel, key or swipe takes
+  the page to the next beat. Keys, links, Tab, the scrollbar and the footer work as before, and
+  under reduced motion the page scrolls freely. `shoot.cjs --stops` takes a picture of each
+  rest.
+- **Captured places** (`--kind place`). A room or a garden scanned on a phone as a gaussian
+  splat, set down in the world and ridden on the same rails as anything built, with built
+  things beside it. `place-check.cjs` reads a scan before it is used: how heavy, which way is
+  up, how big, and the line that places it. The guide covers capturing, cleaning, privacy and
+  what a scan cannot do.
+- **Parts that move with the ride** (the `moving` kit). Lids on hinges, drawers, hands and
+  gear trains that turn at the speeds their teeth give, layers that come apart on one number,
+  each with a finish of its own. A journey says what each does as `poses`.
+- **Words in the world.** `ASSETS` takes `text`: lettering drawn in the site's own fonts on
+  anything built, and on a moving part.
+- **Effects** (the `effects` kit). The page's own pictures drawn by the scene so they ripple
+  under the pointer; a lens that pulls focus between stops; a change of page that is a move of
+  the camera, a wipe, an iris, a rift or a field of dots. Each is off until a page asks for it.
+- **A visit that opens with a move of its own** (`arrive`, the effects kit). The first page
+  waits under a sheet of the theme's night, the site's mark on it, until the scene has drawn;
+  then the night opens in a circle from the mark, or the scene shows in a small window that
+  grows, or the site's name stands across the screen with the scene through its letters, or the
+  night goes off into dots, or tears in two. The hero's lines come up one after another.
+  `?arrive=dots` tries another on a page that has one. `inset` draws the scene in from the
+  screen's edges as the page goes on: the hero that shrinks into a frame. No sheet for reduced
+  motion or where no script runs.
+- **Richer shading, in every world.** A world is worked out once, as it loads, into a small
+  block of cells that every built pixel reads: the foot of a wall, the ground under a table,
+  the corner of a room and the gap between two crates are darker, as they are. It takes no
+  further pass, so a phone that draws no shadows has it too, and there it stands in for
+  them. Scattered things (a tree, a boat, a chair) are darker toward their own foot.
+  `SETTING.shade` says how deep. A machine that cannot keep up lets it go by itself, and a
+  browser with no graphics card is never given it.
+- **A scene that answers the hand.** Air parts round the pointer and scatters from a click,
+  then drifts back (`shy` on an `AIR` set), and air held at a place can be a whirl (`swirl`):
+  the network's motes turn round its core, the reef's bubbles climb in a column from the
+  wreck. A product leans to the mouse (`tilt`), rocks on its foot when it is clicked
+  (`knock`), turns over to its next face (the `flip` pose) and shows a second picture under
+  its label through a lens (`under`): the phone shows what is behind its screen. Its cut-outs
+  keep clear of the hand and can whirl up out of it (`move: "whirl"`), as the carton's leaves
+  do. In the page, a picture can have a second one under it (`<Picture under>`: the gallery's
+  paintings have their pencil drawings), a card leans (`<Tilt>`) and a block opens through a
+  shape (`<Reveal>`). A pose can land on a spring (`"spring"`). A phone is given the tap, and
+  reduced motion none of it. `world-design.md`, "What answers the hand", says when each earns
+  its place.
+- **Light seen in the air** (`BEAMS`). The cone under a street lamp, a projector's throw, a
+  desk lamp's pool, the sun through a window, a skylight or the surface of the sea. Three
+  shapes in one draw call; sunlight follows the sun through the hour and every palette.
+- **Air that lies low.** The fog is thicker along the ground than above it and takes the
+  sun's colour toward the sun. At `SETTING.mist` 3 and more it lies in banks that drift: the
+  valley, the temple and the harbour have a morning's mist.
+- **A still where WebGL cannot run** (`poster`). A journey names a picture of its opening view
+  (`shoot.cjs --poster`); the plain page shows it dimly behind the copy.
+- **Proof off this desk.** `devices.cjs` runs a site in Chrome, Firefox and WebKit at desktop
+  and phone sizes. `lan.cjs` gives the address a real phone opens, and the `devices` kit
+  shows a report on the phone's own screen. The stage now falls back to the plain page when the
+  graphics context is lost and does not come back.
+- **What a test build from a scan of a shop found.**
+  - `new-site.cjs --kind place --scan room.ply --room 6.4x4.2` builds a bare room from the
+    owner's own scan: sized from the room's two measures, cropped and cut as asked, written
+    as a small file, with four stops inside it and words that say what to replace. The
+    original scan is copied out of the site's history and never changed.
+  - `place-check.cjs` points at what to take out before a scan is shown: a person standing in
+    it, and loose clouds of splats in the air. `--walls` draws the four walls from inside and
+    a slice from above, with the cuts marked, so a cut is checked before it is made.
+  - What was cropped or cut out stays out: a test reads the file the site ships and fails on
+    any splat outside the crop or inside a cut.
+  - Under reduced motion a scan no longer vanishes for a moment after each change of stop:
+    the page keeps the last picture until the new view is sorted. `accesscheck.cjs` waits for
+    that before it compares pictures.
+  - `?splats=all` lifts the cap a processor-drawn picture is held to, for a still that shows
+    the scan as a graphics card draws it.
+- **three.js 0.187**, React Three Fiber 9.8, Next.js 16.5 and React 19.3. The examples draw
+  the same within a level or two in 255.
+- **Seven more examples**: `can`, `carton` and `device` (products), `film`, `courtyard`
+  (a place), `watch` (moving parts) and `gallery` (effects). The three products are the pages
+  of made-up brands, not demonstrations: Sollund, a sparkling water in three flavours;
+  Wrenfold, a tea in a foiled carton; Neap, a tide app on a phone, a tablet and a laptop.
+  `npx 3d-world-building worlds` lists them by kind.
+- **Four of the first examples, finished.** The street stood as a strip of plain houses in the
+  air: it is now part of a town, with roofs, chimneys and lit windows behind it, shop windows
+  with glazing bars and what they sell standing in them, name boards, a shop or two shut for
+  the night, parked cars, trees wound with lights, two crossings and a clock tower over the
+  door at its end. The planet under the station has soft coasts, shallows, cloud and a lit rim
+  of air along its horizon, in place of colours that stepped from one triangle to the next.
+  The harbour's quay has what a working quay has: crane rails, lamps, a life ring, fish boxes,
+  rope, nets hung to dry, ladders down the wall, and doors on its warehouses. Long grass and
+  meadow flowers grow beside the valley's path.
+- **The interview asks the kind first**, from what the owner can hand over: print artwork
+  makes a product page, footage a film, a scan a place, an idea a world.
+- **A playground in the live demo.** Drop your own label on a can, a bottle, a box or a
+  phone, turn it in studio light, and copy the command that makes the site. It says whether the
+  picture is the right shape. Nothing is uploaded.
+- **What a test build of a film site found.**
+  - The first beat of a page is its opening screen whatever its key (it had to be called
+    `hero` or `intro`).
+  - The checking scripts find a site's pages themselves; the hand-kept route list is gone.
+  - `NEVER` in `data/site.js` lists what the owner ruled out, and a test fails if any of it
+    appears in the site's words.
+  - A site served under a sub-path (`basePath`) finds its own pictures, frames, labels and
+    scans: `asset()`.
+  - A journeys file whose name starts with `_` is shared by pages and is not a page.
+  - `finalcheck.cjs` says whether a film page fetched three.js; `shoot.cjs --query` adds a
+    query string (`theme=chalk`).
+  - The guides gained: a form as the next step (a real route, an honest failure, a privacy
+    notice), the brand's fonts with `next/font` worked through, and light cards in a bright
+    room.
+- **What a test build of a drinks site found.**
+  - Each flavour's label is laid by its own shape. A second flavour whose artwork was made for
+    another pack used to be stretched round the can like the first; now it goes on as a front
+    label, and `--label a.png,b.png,c.png` takes every flavour at once and reports on each.
+  - With no WebGL, the flat picture of the product no longer loses its label when a pose tips
+    it (`turn: [x, y, z]`), draws a box's flat sheet at its true height, and draws every product
+    on a page at one scale.
+  - `label-check.cjs` no longer says a label goes all the way round and has no seam in one
+    breath, and its preview lays the picture as the site will, never stretched.
+  - A product can say which part of its print faces the visitor (`front: 0.31`), for a label
+    whose seam is at its edges and whose name is not in the middle.
+  - A product's cards follow the palette: dark sheets on a dark one.
+  - Cut-outs can rise out of an opened pack (`rise`), and a product can turn slowly while the
+    page rests (`spin`).
+  - A product whose page opens on its second or third flavour wears that one from the first
+    picture. It used to show the first of the list until the page was scrolled.
+  - A test fails when a theme names a font the site never loads: a brand's face named in a
+    stack and not wired with `next/font` used to fall back silently on every visitor's screen.
+  - `rig.js` gained `stop` and `phoneStop`, the two camera helpers every example carried a copy
+    of: a stop the visitor reads at, and that stop framed for a phone with the copy docked below.
+  - The owner's files are opened and read before anything is built on them: a logo whose
+    lettering spelt a different name from its label was found only once it was in the header.
+    The guide says what to do when a file is plainly wrong and the owner cannot be asked.
+  - The palette picker no longer covers the footer's links at the foot of a page on a phone.
+  - The guides gained: poses ride the same paced clock as the camera (a beat where only the
+    product moves needs a camera move of its own), page rules that hold when a page is renamed,
+    light cards kept off a dark palette, what the `NEVER` test does not read, and what to report
+    when Firefox or WebKit cannot be installed.
+
 ## 0.4.1
 
 What a test build from the published 0.4.0 found, with an owner's idea, brand, logo, photographs

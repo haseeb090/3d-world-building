@@ -1,0 +1,12 @@
+{
+  "is": "the page's pictures drawn by the scene (they ripple, lean with the scroll, arrive with a wipe, and can show a second picture through a lens at the pointer), a lens that pulls focus between stops, a visit that opens with a move of its own (an iris, a frame, a word, dots, a rift), changes of page that are moves rather than cuts, cards that lean to the mouse and blocks that open through a shape",
+  "scene": [
+    "world/Pictures",
+    "world/Lens"
+  ],
+  "over": [
+    "passage/Passage",
+    "arrival/Arrival",
+    "arrival/Inset"
+  ]
+}

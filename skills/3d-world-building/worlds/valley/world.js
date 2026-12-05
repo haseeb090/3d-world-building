@@ -129,21 +129,49 @@ function strew(count, fits, size, tall = true) {
   return spots
 }
 
+// What grows beside the path: tufts of long grass and meadow flowers. They are small and there
+// are many, so they are put only where the walk passes close enough to see them, a few strides
+// either side of it, and each is a handful of triangles.
+const tuft = createBuilder()
+for (let blade = 0; blade < 9; blade++) {
+  const around = (blade / 9) * Math.PI * 2 + (blade % 2) * 0.4
+  const out = blade ? 0.06 + (blade % 3) * 0.05 : 0
+  tuft.cone(0.035, 0.34 + ((blade * 5) % 7) * 0.07, { at: [Math.cos(around) * out, 0, Math.sin(around) * out], turn: [Math.sin(around) * out * 3.2, 0, -Math.cos(around) * out * 3.2], color: blade % 2 ? PAINT.leafLight : PAINT.leaf, sides: 3 })
+}
+const flower = createBuilder()
+flower.cone(0.02, 0.5, { color: PAINT.leaf, sides: 3 })
+flower.ball(0.055, { at: [0, 0.52, 0], color: "#ffffff" })
+
+function verge(count, clear, reach, tints) {
+  const spots = []
+  for (let index = 0; index < count; index++) {
+    const z = between(-480, -30)
+    const x = river(z) + PATH + (random() < 0.5 ? -1 : 1) * between(clear, reach)
+    // Not in the water, and not up through the planks of the bridge.
+    if (height(x, z) < WATER_LEVEL + 0.5 || (Math.abs(z - BRIDGE.z) < 2.6 && x > BRIDGE.x - 13.5)) continue
+    spots.push({ at: ground(x, z, -0.05), turn: between(0, Math.PI * 2), scale: between(0.8, 1.3), tint: tints[Math.floor(random() * tints.length)] })
+  }
+  return spots
+}
+
 export const SCATTER = [
   { geometry: pine.geometry(), spots: strew(520, (away, x, z) => away > 34 && steepAt(x, z) < 0.85 && random() < smoothstep(20, 150, away) + 0.25, [0.8, 1.8]) },
   { geometry: broadleaf.geometry(), spots: strew(110, (away) => away > 13 && away < 80, [0.8, 1.4]) },
   { geometry: rock.geometry(), spots: strew(140, (away, x, z) => away < 26 || steepAt(x, z) > 0.7, [0.4, 1.9], false) },
+  { geometry: tuft.geometry(), spots: verge(1100, 2.6, 9, ["#ffffff", "#dcebb8", "#c4dd9a"]) },
+  { geometry: flower.geometry(), spots: verge(320, 3.4, 8, ["#ffffff", "#ffe27a", "#c9d4ff"]) },
 ]
 
 // A river: it moves, but gently.
 export const WATER = [{ at: [0, WATER_LEVEL, -300], size: [260, 980], color: PAINT.water, waves: 0.6 }]
 
 // Seed and pollen catching the morning light, wherever the visitor is.
-export const AIR = [{ kind: "dust", count: 340, box: [44, 18, 44], size: 0.08, color: "#fff6d6", drift: 0.8 }]
+export const AIR = [{ kind: "dust", count: 340, box: [44, 18, 44], size: 0.08, color: "#fff6d6", drift: 0.8, shy: 0.1 }]
 
 // A world file names all eight things the scene takes (TERRAIN, BUILT, SCATTER, WATER, AIR,
 // LAMPS, ASSETS, SETTING), empty where it has none. Open country is lit by the sun and the sky
 // alone, and the scene's own settings suit it.
 export const LAMPS = []
 export const ASSETS = []
-export const SETTING = {}
+// The morning's mist still lies along the river, in banks that drift.
+export const SETTING = { mist: 2.5, mistTop: 7 }

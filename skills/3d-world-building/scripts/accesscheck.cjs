@@ -130,6 +130,9 @@ async function reduced(browser, viewport) {
         window.scrollTo({ top: line <= 1.5 * innerHeight ? line / 1.5 : line - innerHeight / 2, behavior: "instant" })
       }, fraction)
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+      // A scan holds the last picture until it has sorted its splats for the new view (the place
+      // kit marks <html data-journey-settling> meanwhile).
+      await page.waitForFunction(() => !("journeySettling" in document.documentElement.dataset), null, { timeout: 5000 })
     }
     // Keep HTML layout and native scrolling, but compare only the rendered world.
     await page.addStyleTag({ content: ".journey-main, .site-header, .site-footer, .theme-picker {visibility:hidden!important}" })

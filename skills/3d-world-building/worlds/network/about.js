@@ -1,5 +1,5 @@
 import { ANSWER, CORE, EVERYTHING } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { rail, timeline, toward } from "./rig.js"
 
 // A second page: another ride through the same world. It is the smallest complete journey:
 // copy it, with its route and its page, to add one (see README.md here for everything a
@@ -13,7 +13,6 @@ const at = timeline(beats)
 // From beyond the node where the message was answered, looking back along its route toward the
 // edge it came from. Facing back the way the home page came, left and right swap: the camera
 // keeps to the route's far side, so the route is still on the right of the view.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
 const far = [84, 30, -224]
 const near = [92, 28, -124]
 const WHOLE = toward(far, [52, 8, -130])

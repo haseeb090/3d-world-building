@@ -38,6 +38,7 @@ const out = path.resolve(args.out || "frames")
   for (const route of routes) {
     await page.goto(base + "/" + (route === "home" ? "" : route), { waitUntil: "load", timeout: 180000 })
     await page.waitForSelector(".journey-stage[data-ready]", { timeout: 120000 })
+    await page.addStyleTag({ content: "html { scroll-snap-type: none !important; }" }) // section stops would move every point to a stop
     await page.evaluate(() => document.fonts.ready.then(() => true))
     await page.waitForLoadState("networkidle").catch(() => {})
     await page.waitForTimeout(5000)

@@ -1,5 +1,5 @@
 import { CAPSULE, PLANET, RING, TRUSS } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { rail, stop, timeline, toward } from "./rig.js"
 
 // The home journey: in toward the station from far out, past the ring, along the wings of
 // panels, to where a capsule waits at the back port. There is no hour in orbit, so the light
@@ -12,14 +12,6 @@ const beats = [
 ]
 const at = timeline(beats)
 
-// The view from one point toward another, as `rail` wants it: used twice, it makes a stop.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
-// A stop: two keys a short drift apart with the one view. The copy stands on the left, so the
-// camera keeps to the station's left and looks across it to the right.
-const stop = (from, to, target, lens, t0, t1) => {
-  const view = toward(from, target)
-  return [rail(t0, from, view, lens), rail(t1, to, view, lens)]
-}
 const FAR = toward([-70, 46, 190], [-38, -6, -40])
 
 export const HOME = {

@@ -1,16 +1,11 @@
 import { BENCH, EVERYTHING } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { stop, timeline } from "./rig.js"
 
 const beats = [
   { key: "intro", chapter: "structure" },
   { key: "more", chapter: "care" },
 ]
 const at = timeline(beats)
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
-const stop = (from, to, target, lens, first, last) => {
-  const view = toward(from, target)
-  return [rail(first, from, view, lens), rail(last, to, view, lens)]
-}
 
 export const ABOUT = {
   id: "about",

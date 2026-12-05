@@ -1,0 +1,47 @@
+/* A film page's backdrop (FilmStage.js) and its poster (FilmPoster.js). No colour of their own:
+   until either has a picture, the shell's veil shows, in the theme's. */
+.journey-root .journey-film {
+  position: absolute;
+  inset: 0;
+}
+
+.journey-root .journey-film canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+/* The frame the canvas takes over with is the poster's own, laid out the same: no fade. Under a
+   picture laid at the top of a phone (portrait fit "top"), the theme's night. */
+.journey-root .journey-film[data-ready] {
+  background: var(--j-night);
+}
+
+.journey-root .journey-film[data-ready] canvas {
+  opacity: 1;
+}
+
+.journey-film-poster {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--journey-focus);
+  pointer-events: none;
+}
+
+/* A tall window shows the portrait poster, placed as the canvas places the portrait set. */
+@media (orientation: portrait) {
+  .journey-film-poster {
+    background: var(--j-night);
+    object-fit: var(--journey-fit-tall);
+    object-position: var(--journey-focus-tall);
+  }
+}
+
+.journey-root:has(.journey-film[data-ready]) .journey-film-poster {
+  visibility: hidden;
+}

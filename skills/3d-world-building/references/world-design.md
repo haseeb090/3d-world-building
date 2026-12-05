@@ -89,15 +89,17 @@ What each kind asked of the engine, learnt building them:
 - **Under a roof, the shadows must cover the hall.** Outside the sun's shadow box everything
   counts as lit, so `shadow[0]` must reach the far end of what the view shows under the roof. A
   phone or a slow machine draws no shadows at all: an interior lit through its roof reads evenly
-  lit there, so give it lamps of its own that carry the room without the sun.
+  lit there, so give it lamps of its own that carry the room without the sun. (The shade where
+  things meet is still drawn there, so corners and the feet of things keep their form.)
 - **A hall's lamps burn all day.** Light of a thing's own shows by the hour's `glowLife`, which
   daylight turns down; a theme for a hall holds it up (the factory's `shift` theme shows how).
 - **A sun overhead lights twice as hard** as a low one. Under water or beneath a skylight, turn
   `light` down against the presets.
 - **Under water, the air is even** (`SETTING.evenFog`), and a bed below 0 tells the shadows where
   to fall (`SETTING.floor`).
-- **Not in a world file:** light shafts, caustics and the underside of a water surface need a
-  page `Scene` or a style of their own in `style.js`; everything built is one opaque material.
+- **Not in a world file:** caustics and the underside of a water surface need a page `Scene` or
+  a style of their own in `style.js`; everything built is one opaque material. Shafts of light
+  are in the world file now (`BEAMS`, below).
 - **One tone a look:** the light's `ui` turns the bare copy, the panels and the notes together.
   A scene that is pale below and dark above cannot have both; choose by where the copy sits.
 
@@ -193,6 +195,61 @@ lightest and the darkest ground the ride crosses.
 - **Light of a thing's own** (`glow` on a part): windows, lanterns, signs, screens, a lamp
   head. It shows most at night, costs nothing to draw, and lights nothing else; where the light
   must fall on the ground, add a real lamp (`LAMPS`) as well, and keep those few.
+- **Shade where things meet** comes with every world and asks for nothing: the foot of a wall,
+  the ground under a table, the corner of a room, the gap between two crates and the inside of a
+  wood are darker, because less of the sky reaches them. The world is worked out once, as it
+  loads, into a small block of cells that every built pixel reads (`world/shade.js`); it costs
+  two to four reads of one texture a pixel, and a phone that draws no shadows still has it
+  (a browser with no graphics card at all goes without: `performance.md`). Where no shadows
+  are drawn it holds back three quarters of the sun's light as well as the sky's, and so stands
+  in for them: the ground under a table is dark on a phone too. Where they are drawn it only
+  deepens them.
+  `SETTING.shade` says how deep (0 none, 1 as given, up to about 1.6 for a world of hard
+  daylight). It is the shade of what stands close by: a pixel looks no further than about
+  six metres, so a hall's roof does not darken its whole floor. Its fineness follows from
+  the size of what it covers: a room is shaded to a
+  tenth of a metre, a cinema to a quarter, a harbour to a metre and a half. It covers what
+  was built (`BUILT`), and leaves out a backdrop far behind it (a skyline beyond a desk's
+  window) so the cells are spent where the visitor looks. Say where yourself with
+  `SETTING.shadeBox` (`[x0, y0, z0, x1, y1, z1]`) when the subject is scattered and not built
+  (a reef of coral), or is one small part of a wide world (a village in a valley: the box
+  round the village, so it is shaded to the house and not to the hill).
+  Scattered things shade by their own shape, and each is also drawn darker toward its own
+  foot, however small: a tree, a rock, a chair, a boat on the water. One that stands on nothing (a lamp hung
+  from a roof, a fish, a satellite) says `afloat: true` in its `SCATTER` entry.
+  What the shade cannot do is follow a thing that moves, or one that grows in on the journey
+  (`b.at`): those are shaded by what stands round them and shade nothing themselves.
+  The coarser the cells, the fainter the shade, and past three metres a cell there is none:
+  a wide world wants its `shadeBox`. Where nothing stands on anything (orbit, a diagram of a
+  network) set `shade: 0`.
+  `SETTING.rim` is the sky's light glancing off the edges of upright and round things (0.2).
+- **Light seen in the air** (`BEAMS`): the cone under a street lamp, a projector's throw, the
+  sun through a window or down through water. A lamp is a bright spot and a lit patch with
+  nothing between them until the air between is lit too, and then the room has depth.
+  Three shapes (`world/beam.js`): round (`from`, `to`, `width: [near, far]`), square (`from`,
+  `to`, `size`, `grow`) and sunlight through an opening (`through`, `size` or a round
+  `width`, `length`, and `turn` or `roof: true`), which follows the sun through the hour and
+  every palette and goes when the sun is down. Each has a `color`, a `strength` and `when` it
+  shows ("night", "day", "always"). Keep the strength low: 0.05 to 0.15 is lit air, 0.3 is a
+  glass cone, and several in a row add up. A beam fades out toward the ground it lands on, so
+  it leaves no line there. All of a world's beams are one draw call. The lighter picture has
+  no shadows and is brighter all over, so there a beam lightens what is behind it by what that
+  has left to give and cannot burn out to white; look at a bright room with beams in it under
+  `?render=lite` all the same. Give one to every lamp
+  head that glows and every window the sun comes through, and none where there is no light
+  to explain it.
+- **Air that lies low** (`SETTING.mist`). The world's air is thicker along the ground than
+  above it (`world/haze.js`): a valley floor fades before the hill beside it does, and from
+  the air the country is clear. It lies in banks that drift at a slow walk, thick here and
+  almost clear there, which is what makes it mist and not a grey veil. `mist` 1 is open
+  country, where it is barely seen; 3 to 4 is a misty morning, with the banks lying on a
+  lake, along a river, round the feet of a temple's trees; 0 is none (a room, or anywhere
+  `evenFog` is set). `mistTop` is the height in metres by which it has thinned to about a
+  third (14 as given; 5 to 7 for mist that trees and roofs stand out of), and a bank is about
+  twelve times that across. It is measured from `SETTING.floor`, the height of the world's
+  ground. Toward the sun the air takes the sun's colour (`sunHaze`, 0 to 1). It is
+  the middle distance, not a white-out: look at the far view after raising it, and bring it
+  down if the colour has gone out of the country.
 - **Colour point by point** (`paint` on a part): stripes on a lighthouse, a hull below the
   waterline, continents on a planet, a gradient up a wall. It colours corners, not pixels: a
   line falls only where the shape has points, so give a turned profile enough of them for a
@@ -222,12 +279,69 @@ lightest and the darkest ground the ride crosses.
 - **Nothing comes out of the scene toward the visitor.** A thing that is clicked answers within
   the world; an overlay that takes over the view breaks the ride.
 
+### What answers the hand
+
+The scroll moves the visitor through the world; the pointer is their hand in it. A world that
+gives a little under the hand feels made. One that does nothing feels like a film, and one
+where everything bounces feels like a toy. Give a site one or two answers, each belonging to
+the thing that gives it.
+
+| What gives | How | Where it is written |
+|---|---|---|
+| The air parts round the pointer and scatters from a click, then drifts back | `shy` on an `AIR` set (0.08 to 0.16) | `world/Air.js`, `architecture.md` |
+| Air caught in a whirl: leaves in a corner, sparks over a forge, bubbles from a vent, motes round a lamp | `swirl` and `funnel` on an `AIR` set held `at` a place | the same |
+| A product leans to the mouse, rocks when it is clicked, shows what is under its label through a lens, turns over to its other face | `tilt`, `knock`, `under`, the `flip` pose | `products.md`, "The moves" |
+| What goes with a product keeps clear of the hand, or whirls up out of it | `shy` and `move: "whirl"` on a `SPRITES` set | the same |
+| A picture in the page ripples, and shows a second picture through a lens | `<Picture>` and its `under` | `effects.md` |
+| A card leans to the mouse; a block opens through a shape as it comes into view | `<Tilt>`, `<Reveal>` | `effects.md` |
+| A part lands a little past its place and settles | the `"spring"` ease of a pose | `journeys/README.md` |
+| Photographed frames played by the scroll | the film kind | `films.md` |
+
+- **It answers; it never asks.** Nothing a visitor needs is found only by pointing. A phone
+  has no hover and is given the tap alone, a keyboard has neither, and reduced motion is given
+  none of it. Whatever a lens shows is also said in the copy.
+- **The answer is the thing's own.** Dust parts, bubbles scatter, a can rocks on its foot, a
+  card leans. Choose what in this world would really give under a hand and leave the rest
+  still: a stone wall that wobbles has stopped being stone.
+- **Small, and soon over.** An answer starts at once, is over in a second or two, and leaves
+  the world exactly as it was. Nothing chases the pointer, and nothing goes on moving because
+  the pointer once passed.
+- **Say it once, where it is.** A few words in the panel beside it ("hold the pointer on it")
+  are enough. No hint drawn in the scene, no cursor of the site's own.
+- **Cost is not the reason to add one.** Each is a few lines in a shader that already runs, or
+  one transform on one element; none adds a pass or a draw call, and all of them run in the
+  lighter picture too. The only question is whether the site is better for it.
+
 ## The last screen
 
 End the home page on the visitor's next step, in one view: the closing words, the thing in the
 world that stands for that step, and the way to take it, whichever suits the step (a button, a
 booking, a download, a contact form), with the footer beneath. The engine can frame a thing of the scene into a box the page keeps free for it
 (`stand` in the journey API).
+
+### Where the next step is a form
+
+The starter has no form: it is ordinary web work, built in the page layer on the theme's
+variables, inside the last beat's sheet. What it has to get right:
+
+- **A real form.** Labelled fields, `autocomplete`, `required`, a submit button that says what it
+  does, a `role="status"` line when sent and a `role="alert"` line when not. It works without
+  the scene and without WebGL.
+- **Somewhere to go.** A site cannot send email by itself. Post to a route handler
+  (`app/api/<name>/route.js`) that checks the entry on the server and hands it to the owner's
+  mail or form service, whose address is an environment variable. Ask the owner which service;
+  do not pick one for them or put a key in the code.
+- **Honest when it cannot send.** Until the service is set, the handler refuses (503) and the
+  page tells the visitor the address to write to. A form that says "thank you" and sends
+  nothing loses a real person's enquiry.
+- **Privacy.** A form that takes a name or an email needs a line beside it saying who receives
+  it and what for, and a notice the owner supplies. Ask for it; do not invent a policy. Report
+  it as missing if it is.
+- **In the ride.** A form sits in a beat like any copy, and a `stops: true` page does not fight
+  it: typing and Tab stay in the form. Link to it from the header or a button by its chapter
+  (`#journey-<chapter>`).
+- **Checking.** Submit to the local build only. Never submit a live form
+  (`references/review-and-shipping.md`).
 
 ## The concept stage
 

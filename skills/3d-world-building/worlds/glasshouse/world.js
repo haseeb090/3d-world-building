@@ -243,7 +243,7 @@ export const WATER = []
 export const LAMPS = []
 export const AIR = [{
   kind: "dust", count: 170, box: [20, 11, 42], band: [0.2, 9.5],
-  size: 0.025, drift: 0.15, fall: -0.012, color: "#fff4ca",
+  size: 0.025, drift: 0.15, fall: -0.012, color: "#fff4ca", shy: 0.1,
 }]
 export const ASSETS = []
 export const SETTING = { sun: 0.82, ambient: 1.58, fog: 0.05, shadow: [18, 26], sunAt: 55, bias: [-0.0003, 0.018], near: 0.08 }

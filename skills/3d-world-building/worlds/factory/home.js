@@ -1,5 +1,5 @@
 import { CATWALK, CELL, LINE, OPEN, TORCH } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { rail, stop, timeline, toward } from "./rig.js"
 
 // The home journey: from the catwalk high in the roof, down to the floor beside the presses,
 // along the line past the weld cell, to the loading dock, where a door stands open to the yard.
@@ -15,12 +15,6 @@ const beats = [
 ]
 const at = timeline(beats)
 
-// The view from one point toward another, as `rail` wants it: used twice, it makes a stop.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
-const stop = (from, to, target, lens, t0, t1) => {
-  const view = toward(from, target)
-  return [rail(t0, from, view, lens), rail(t1, to, view, lens)]
-}
 const EYE = CATWALK.deck + 1.7
 
 export const HOME = {

@@ -1,5 +1,5 @@
 import { EVERYTHING, PAGODA } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { rail, timeline, toward } from "./rig.js"
 
 // A second page: another ride through the same world. It is the smallest complete journey:
 // copy it, with its route and its page, to add one (see README.md here for everything a
@@ -11,7 +11,6 @@ const beats = [
 const at = timeline(beats)
 
 // The pagoda, from the court: first whole, then from near its foot, looking up.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
 const far = [-4, 2.6, -112]
 const near = [-22, 2.2, -132]
 const WHOLE = toward(far, [PAGODA.x + 9, 11, PAGODA.z])

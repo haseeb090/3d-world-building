@@ -50,5 +50,71 @@
   "cinema": {
     "theme": "velvet",
     "is": "an Art Deco picture palace: a lit marquee, an auditorium of velvet seats and a gilded proscenium around the screen"
+  },
+  "watch": {
+    "theme": "bench",
+    "is": "a small thing that moves: a pocket watch on a watchmaker's bench at forty times life, whose lid opens and whose layers come apart with the scroll, gears meshed",
+    "kind": "world",
+    "kits": [
+      "moving"
+    ]
+  },
+  "gallery": {
+    "theme": "gallery",
+    "is": "a gallery under a long skylight: framed works on white walls, a piece on a plinth, a doorway to a room beyond; the effects kit's pictures, lens and change of page",
+    "kind": "world",
+    "kits": [
+      "effects"
+    ]
+  },
+  "can": {
+    "name": "Sollund",
+    "theme": "chill",
+    "is": "a product: a cold can of sparkling water on a painted studio sweep, water light playing over the backdrop, the other two flavours standing behind it; its label wrapped from one flat picture, the tab lifted and the fizz up, three flavours to choose, peeled flat and taken apart on the second page",
+    "kind": "product",
+    "form": "can",
+    "kits": [
+      "product",
+      "effects"
+    ]
+  },
+  "carton": {
+    "name": "Wrenfold",
+    "theme": "steep",
+    "is": "a product: a printed carton of whole-leaf tea on a photographer's paper sweep, a cup poured beside it; its top opens on real flaps, an inner bag comes up, three blends to choose, the sheet unfolded and the foil catching the light",
+    "kind": "product",
+    "form": "box",
+    "kits": [
+      "product",
+      "effects"
+    ]
+  },
+  "device": {
+    "name": "Neap",
+    "theme": "neap",
+    "is": "a product: a tide app on a phone in a night studio, its three screens to choose between, its notice lifting off the glass, the same app on a laptop and a tablet, the app's own signs soft in the dark behind",
+    "kind": "product",
+    "form": "phone",
+    "kits": [
+      "product",
+      "effects"
+    ]
+  },
+  "film": {
+    "theme": "folio",
+    "is": "a film, not a world: frames played by the scroll on a flat canvas with no 3D, here a paper theatre drawn as SVG when the site is made",
+    "kind": "film",
+    "kits": [
+      "film"
+    ]
+  },
+  "courtyard": {
+    "theme": "lichen",
+    "is": "a captured place: a walled courtyard garden as a gaussian-splat scan (a stand-in computed when the site is made), with the lane and the gate built in code round it",
+    "kind": "place",
+    "kits": [
+      "place",
+      "moving"
+    ]
   }
 }

@@ -1,14 +1,17 @@
 # How it fits together
 
-A new site is laid down by `scripts/new-site.cjs` from two places: the starter (`starter/`),
-which is the whole app except its world, and one example world (`worlds/`). This file explains
-the ideas, so that a change lands in the right place.
+A new site is laid down by `scripts/new-site.cjs` from three places: the starter (`starter/`),
+which is the whole app except its world; one example (`worlds/`); and the kits that example's
+kind of experience needs (`kits/`). This file explains the ideas, so that a change lands in the
+right place.
 
 ## The stack
 
-Next.js (App Router), React 19, `@react-three/fiber` 9, three.js 0.170, plain CSS. No animation
-library, no drei, no post-processing passes, and no loaded files unless a brief brings them (`ASSETS`: the owner's models, photographs, logo).
-The starter was built and run on Next.js 16.4, React 19.2, fiber 9.6 and three 0.170.
+Next.js (App Router), React 19, `@react-three/fiber` 9, three.js 0.187, plain CSS. No animation
+library, no drei, and no loaded files unless a brief brings them (`ASSETS`: the owner's models,
+photographs, logo). A starter site has no post-processing pass and no dependency beyond these;
+a kit may bring one of each, and only a site that takes the kit pays for it.
+The starter was built and run on Next.js 16.5, React 19.3, fiber 9.8 and three 0.187.
 
 If the installed Next.js is newer than the one you know, read its own docs in
 `node_modules/next/dist/docs/` before writing anything Next-specific. Conventions have changed
@@ -18,9 +21,10 @@ between versions.
 
 | Layer | Where | What it is | Changes from site to site |
 |---|---|---|---|
-| The engine | `components/journey/` (`store`, `path`, `Stage`, `JourneyPage`, `JourneyShell`, `Loader`, `shared/`, `journeys/rig.js`) | The frame loop and its pacing, the scroll and the page's beats, the shell that keeps one scene running, the loader's logic, the sky | Never |
-| World building | `components/journey/world/` (`build.js`, `terrain.js`, `Scatter.js`, `style.js`, `Scene.js`) | The tools a world is made with, and the scene that draws whatever it is handed | Rarely: a new shape, a new shading style |
+| The engine | `components/journey/` (`store`, `path`, `Stage`, `JourneyPage`, `JourneyShell`, `renderer`, `Loader`, `asset`, `shared/`, `journeys/rig.js`) | The frame loop and its pacing, the scroll and the page's beats, the shell that keeps one scene running, the loader's logic, the sky | Never |
+| World building | `components/journey/world/` (`build.js`, `terrain.js`, `Scatter.js`, `style.js`, `shade.js`, `haze.js`, `beam.js`, `Beams.js`, `Air.js`, `hand.js`, `Scene.js`) | The tools a world is made with, how it is shaded and what its air does, and the scene that draws whatever it is handed | Rarely: a new shape, a new shading style |
 | The site | `world/world.js`, `theme.js`, `journeys/`, `routes/`, `journey.css`, `loader.css`, `notes.js`, `app/`, `data/` | The world, the look, the rides, the words | Entirely |
+| Kits | Files of their own beside the engine's, listed in `components/journey/kits.js` and `world/kits.js` | One more kind of experience each: a product on a stage, a film, parts that move, effects, a captured place | By which a site has, never by hand |
 
 ## How data moves
 
@@ -28,10 +32,13 @@ between versions.
 app/(journey)/layout.js
   JourneyShell (client)                 mounts the scene ONCE, and the loader, then the page
     Stage  (ssr: false)            <Canvas frameloop="never"> + Driver, which owns the frame loop
-      Scene (components/journey/Scene.js) each picture: camera from the rail, the light, then the world
-        sky, terrain, what is built, what is scattered, water, lamps, the page's own Scene
+      Scene (components/journey/world/Scene.js) each picture: camera from the rail, the light, then the world
+        sky, terrain, what is built, what is scattered, water, lamps,
+        the kits' scene parts (SCENE_PARTS), the page's own Scene
+    the kits' backdrop parts (BACKDROP_PARTS): a film's own stage, the picture where there is no WebGL
     Loader                         the warm-up mark over the canvas, behind the HTML
     {children}                        the page
+    the kits' parts over the page (OVER_PARTS): the cover a change of page is made under
       <XRoute>  ->  <JourneyPage journey={...} panel={...}>
                                       beats as tall <section>s of real HTML, the chapter rail,
                                       the notes, and the scroll reading
@@ -71,12 +78,13 @@ has none, because the bundler wants every name there):
 |---|---|---|
 | `TERRAIN` | Ground that is not flat: `{ geometry, heightAt }`, or `null` | `createTerrain({ height(x, z), paint(x, z, y, steep) })` |
 | `BUILT` | Everything fixed, as one geometry | `createBuilder()`: box, cylinder, cone, ball, lathe, extrude, tube, slab, roof, wall, group, and `add` for any three.js geometry. Any part may take `glow` (light of its own) and `paint` (colour point by point) |
-| `SCATTER` | Small things set down many times: `[{ geometry, spots }]` | A builder for the thing, a list of `{ at, turn, scale, tint }`; `turn` is radians about the vertical, or `[x, y, z]` to tilt |
+| `SCATTER` | Small things set down many times: `[{ geometry, spots }]` | A builder for the thing, a list of `{ at, turn, scale, tint }`; `turn` is radians about the vertical, or `[x, y, z]` to tilt. Each is drawn darker toward its foot; `afloat: true` on the entry for what stands on nothing |
 | `WATER` | Level sheets that move and give back the sky: `[{ at, size, color, waves }]` | `waves` 0 for a still pond, 1 a harbour, 2 open sea. The waves are only in the light, so the sheet stays flat and nothing pokes through it |
-| `AIR` | What drifts in the air: `[{ kind, ...changes }]` | `world/Air.js`: dust, snow, rain, leaves, fireflies, embers, bubbles, each one draw call of points moved on the GPU, in a box that goes with the camera (or a `band` of heights, or held `at` one place). Change `count`, `color`, `size`, `fall`, `drift`, `glow`, `night`, `maxPx` |
+| `AIR` | What drifts in the air: `[{ kind, ...changes }]` | `world/Air.js`: dust, snow, rain, leaves, fireflies, embers, bubbles, each one draw call of points moved on the GPU, in a box that goes with the camera (or a `band` of heights, or held `at` one place). Change `count`, `color`, `size`, `fall`, `drift`, `glow`, `night`, `maxPx`. A set held `at` a place may be a whirl (`swirl`: turns a second, with `funnel` for how narrow its foot is), and any set may be `shy` of the pointer: it parts round it and scatters from a click (`world-design.md`, "What answers the hand") |
+| `BEAMS` (optional) | Light seen in the air: `[{ from, to, width }]` round, `[{ from, to, size, grow }]` square, `[{ through, size, length, turn, roof }]` the sun through an opening | `world/beam.js` and `world/Beams.js`: one draw call for all of them, added to the picture (laid over softly in the lighter one); `color`, `strength`, `when` ("night", "day", "always"), `fade`. Sunlight follows the sun |
 | `LAMPS` | Lights of the world's own: `[{ at, color, power, reach }]` | Keep to a handful: each is worked out for every lit pixel |
-| `ASSETS` | What is loaded from files: the owner's models, photographs and logo. `[{ model, at, turn, height, up, shadow }]` or `[{ image, at, turn, width, glow, px }]` | `world/Assets.js`, which waits under the loader for each file, compiles it before showing it and leaves out one that fails. Make them small first (`owner-material.md`) |
-| `SETTING` | How the world is lit and seen: sun, ambient, fog (and `evenFog`), shadow range, the sun's distance, shadow bias, the near plane, the `floor` shadows fall on, and the sun's height where it is the world's (`sunY`) | See the top of `world/Scene.js`; an interior sets nearly all of them |
+| `ASSETS` | What is loaded from files: the owner's models, photographs and logo. `[{ model, at, turn, height, up, shadow }]`, `[{ image, at, turn, width, glow, px }]` or words drawn in the site's own fonts, `[{ text, at, turn, width, color, font, glow }]` | `world/Assets.js`, which waits under the loader for each file, compiles it before showing it and leaves out one that fails. Make them small first (`owner-material.md`) |
+| `SETTING` | How the world is lit and seen: sun, ambient, fog (and `evenFog`), the air lying low (`mist`, `mistTop`) and taking the sun's colour (`sunHaze`), the shade where things meet (`shade`, `shadeBox`) and the sky on their edges (`rim`), shadow range, the sun's distance, shadow bias, the near plane, the `floor` shadows fall on, and the sun's height where it is the world's (`sunY`) | See the top of `world/Scene.js`; an interior sets nearly all of them |
 
 It also exports the places its journeys name, and `EVERYTHING` (the moment by which all of it
 stands). It uses three.js for geometry only, so the tests load it in Node.
@@ -92,6 +100,63 @@ paper, the journey's light (`daybreak(...)`, or stops written by hand), the shad
 the fonts. `app/layout.js` writes each theme out as CSS variables (`--j-*`), and no stylesheet
 names a colour of its own. While more than one theme is in the file a picker shows them
 (`components/site/ThemePicker.js`), and `?theme=name` asks for one.
+
+## Kits: one more kind of experience
+
+The starter is a world and its rides. A **kit** adds one more kind of experience to a site as
+files of its own, so a site carries only the kinds it uses and a world site is no heavier for
+the rest.
+
+```
+kits/<name>/kit.json     what it is and how it joins the site
+kits/<name>/files/       copied into the site as they lie: components/journey/..., public/...
+kits/<name>/setup.cjs    optional: run once the files are in, with the options the command was given
+```
+
+`kit.json` names the modules that join the engine, each under `components/journey/`:
+
+| Key | Drawn | Given |
+|---|---|---|
+| `scene` | Inside the scene, after the world and before the page's own `Scene` | `{ world, setting, look, fogDensity, lite }` |
+| `backdrop` | Behind the page, beside the scene's canvas | `{ mode, journey }`: `mode` is "full", "lite" or "html" |
+| `over` | Over the page | `{ mode, journey }` |
+
+and `needs` (dependencies the site's `package.json` takes on) and `with` (kits it cannot work
+without). A site remembers its kits in `journey.kits.json`, and the scripts write the two lists
+the engine reads from that record: `components/journey/world/kits.js` (`SCENE_PARTS`) and
+`components/journey/kits.js` (`BACKDROP_PARTS`, `OVER_PARTS`). Both are empty in a site with
+none. Never edit them by hand: `scripts/add-kit.cjs <site> <kit>` adds a kit to a site that
+exists, and `new-site.cjs` adds the ones its example names.
+
+Three seams in the engine are what let a kit stay out of its files:
+
+- **A kit's things are listed in the world file under a name of the kit's own** (`PRODUCTS`,
+  `MOVING`, `PLACES`). The scene hands the world to each part through a copy, so a name the
+  world file does not export is simply undefined: only the eight names are required.
+- **A thing that moves with the ride has a pose track.** A journey's
+  `poses: { id: [[t, pose], ...] }` says where each thing stands at each moment
+  (`world/pose.js`: `poseTrack`, `applyPose`, `checkTrack`). A journey with `poses` has its
+  shadows redrawn whenever the ride moves, and only then. A part that moves for another reason
+  (a visitor's drag, the clock) asks for a picture with `stirScene()` and for new shadows with
+  `stirShadows()` (`store.js`), and must stop asking once it is still, so the scene can rest.
+- **The visitor's hand is one thing, kept once.** `world/hand.js` holds where the pointer's
+  line of sight runs through the world (eased, so nothing snaps to it), how lately a mouse
+  moved, and the last click; the scene moves it once a frame (`moveHand`). A shader that
+  should answer it takes `handUniforms()` and `HAND_GLSL`'s `handPush(place, shy, vary)`, as
+  the air and a product's cut-outs do, and costs a few lines of vertex shader and no pass. A
+  touch has no hover, so it is given the tap alone; reduced motion is given neither.
+- **A thing that should settle uses the one spring.** `spring.js` (`springStep(state, target,
+  delta, stiffness, damping)`, `atRest`) steps in fixed slices, so it comes to rest the same
+  way at any frame rate, and says when it has, so its owner can stop asking for pictures. A
+  pose track's `"spring"` ease is the same look for a move the scroll plays.
+- **A journey with `film` is not the 3D stage's to draw.** The shell does not mount the stage
+  until a page needs it, the driver rests, and the film's own stage steps the ride
+  (`stepRide`) and says when its first frame is up. A site of films alone never fetches
+  three.js.
+
+Which kit does what, and when each is the right choice, is in the guide for its kind:
+`references/products.md`, `films.md`, `moving-parts.md`, `effects.md`, `places.md`,
+`devices.md`.
 
 ## What makes it a website and not a demo
 
@@ -126,7 +191,8 @@ and the page with its metadata. In a new site `journeys/about.js`, `routes/About
   error is logged, the copy and the notes show, and the scene is blank. `globals.css` sets
   `isolation: isolate` on `.journey-root` for this. Look at a picture before trusting a clean log.
 - **Every world exports all eight names.** The scene imports the world as a whole, and the
-  bundler refuses a name that is not there.
+  bundler refuses a name that is not there. A kit's own name (`PRODUCTS`, `MOVING`) is read
+  through a copy of the world instead, so it may be left out.
 - **File names differ by more than case.** Windows does not tell `world/Book.js` from
   `world/book.js`: writing one silently replaced the other in a test build. Name a component
   and the module it draws differently (`BookScene.js`, `book.js`).

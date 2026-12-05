@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber"
 import { useEffect, useMemo, useRef } from "react"
 import * as THREE from "three"
 import { getRide } from "../store"
+import { HAND_GLSL, handUniforms } from "./hand"
 import { GLOW } from "./style"
 
 // Things in the air: dust in a shaft of light, snow, rain, falling leaves or petals, fireflies,
@@ -29,6 +30,17 @@ import { GLOW } from "./style"
 //   maxPx   the largest a point may be drawn, in CSS pixels, before it fades: one that drifts
 //           up to the lens would otherwise be a soft blot across the view (dots 20, rings 28;
 //           streaks and flakes are not held, they are meant to pass close)
+//   swirl   turns a second: with `at`, the set is a whirl round the upright line through `at`
+//           and not a drift (leaves caught in a corner, sparks over a forge, bubbles from a
+//           vent). The box is its size: as wide and deep as its top, as tall as it stands.
+//           The inner points go round faster; below 0 it turns the other way. `fall` still
+//           says whether they sink or climb as they go round
+//   funnel  0 to 1, with `swirl`: how much narrower its foot is than its top (0.7 unless said;
+//           0 is a column)
+//   shy     the points keep clear of the pointer, and scatter from a click and come back: how
+//           far from the line of sight under the pointer, for each metre they are away (0.08 a
+//           small gap, 0.16 a wide one). Felt with a mouse; on a touch screen only the tap is,
+//           and under reduced motion neither
 // The colours here are placeholders like everything else in KINDS: set the world's own.
 export const KINDS = {
   dust: { count: 260, box: [26, 12, 26], color: "#fff3da", size: 0.05, fall: -0.03, drift: 0.4, glow: 0.4, shape: "dot", opacity: 0.7 },
@@ -52,18 +64,38 @@ const VERTEX = /* glsl */ `
   uniform float uMaxPx;
   uniform vec3 uCentre;
   uniform vec3 uBox;
+  uniform vec2 uSwirl;
+  uniform float uShy;
   varying float vFade;
   varying float vPhase;
+  ${HAND_GLSL}
   void main() {
     float phase = aSeed.w * 6.2831853;
-    vec3 p = aSeed.xyz * uBox;
-    p.y -= uFallen;
-    p.x += (sin(uTime * 0.61 + phase) + 0.5 * sin(uTime * 0.23 + phase * 3.0)) * uDrift;
-    p.z += cos(uTime * 0.47 + phase * 2.0) * uDrift;
-    // The air is tiled: each point stands in the copy of its tile nearest the box's centre.
-    vec3 local = mod(p - uCentre + uBox * 0.5, uBox) - uBox * 0.5;
-    vec3 edge = abs(local) / (uBox * 0.5);
-    vec4 view = viewMatrix * vec4(uCentre + local, 1.0);
+    vec3 local;
+    vec3 edge;
+    if (uSwirl.x != 0.0) {
+      // A whirl: each point goes round the box's upright middle line on a ring of its own, the
+      // inner rings faster, and the ring widens as the point climbs. How fast one turns hangs
+      // on nothing that changes, so where it is can be worked out from the clock alone.
+      float high = fract(aSeed.y - uFallen / uBox.y);
+      float ring = 0.14 + 0.86 * sqrt(aSeed.x);
+      float turn = phase + uTime * uSwirl.x * 6.2831853 / pow(ring, 0.7);
+      float wide = ring * mix(1.0 - uSwirl.y, 1.0, high) + uDrift * sin(uTime * 0.7 + phase * 3.0) / uBox.x;
+      local = vec3(cos(turn) * wide * uBox.x * 0.5, (high - 0.5) * uBox.y, sin(turn) * wide * uBox.z * 0.5);
+      edge = vec3(0.0, abs(high - 0.5) * 2.0, 0.0);
+    } else {
+      vec3 p = aSeed.xyz * uBox;
+      p.y -= uFallen;
+      p.x += (sin(uTime * 0.61 + phase) + 0.5 * sin(uTime * 0.23 + phase * 3.0)) * uDrift;
+      p.z += cos(uTime * 0.47 + phase * 2.0) * uDrift;
+      // The air is tiled: each point stands in the copy of its tile nearest the box's centre.
+      local = mod(p - uCentre + uBox * 0.5, uBox) - uBox * 0.5;
+      edge = abs(local) / (uBox * 0.5);
+    }
+    // What is shy of the hand parts round the pointer and scatters from a click.
+    vec3 place = uCentre + local;
+    place += handPush(place, uShy, aSeed.z);
+    vec4 view = viewMatrix * vec4(place, 1.0);
     float depth = -view.z;
     // Thin out at the box's walls, so none blinks in or out, and close to the eye, where one would
     // be drawn as a blot across the view (the larger the thing, the further off it goes).
@@ -151,6 +183,9 @@ export default function Air({ set, look, lite, index = 0 }) {
         uMaxPx: { value: kind.maxPx ?? MAX_PX[kind.shape] ?? 20 },
         uCentre: { value: new THREE.Vector3() },
         uBox: { value: new THREE.Vector3(...kind.box) },
+        uSwirl: { value: new THREE.Vector2(kind.at ? kind.swirl || 0 : 0, kind.funnel ?? 0.7) },
+        uShy: { value: kind.shy || 0 },
+        ...handUniforms(),
         uColor: { value: new THREE.Color(kind.color) },
         uOpacity: { value: kind.opacity ?? 1 },
         uShape: { value: SHAPES[kind.shape] ?? 0 },

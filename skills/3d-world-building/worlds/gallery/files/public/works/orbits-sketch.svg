@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M50 0H0V50" fill="none" stroke="#b9c3cf" stroke-width="1" opacity="0.55"/>
+    </pattern>
+    <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <path d="M0 7H14" stroke="#3d4047" stroke-width="2.2" opacity="0.7"/>
+    </pattern>
+    <pattern id="wash" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-52)">
+      <path d="M0 11H22" stroke="#3f61cf" stroke-width="1.6" opacity="0.42"/>
+    </pattern>
+    <pattern id="gold" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(64)">
+      <path d="M0 6H12" stroke="#c98f12" stroke-width="1.8" opacity="0.6"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="1000" fill="#ece6d7"/>
+  <rect width="800" height="1000" fill="url(#grid)"/>
+  <g fill="none" stroke="#6f737c" stroke-width="1.2" stroke-dasharray="3 9" stroke-linecap="round">
+    <path d="M400 40V960"/>
+    <path d="M30 430H770"/>
+    <path d="M520 400V880"/>
+    <path d="M110 790H360"/>
+    <path d="M232 690V890"/>
+    <path d="M400 430L648 238"/>
+    <path d="M400 430L232 790"/>
+  </g>
+  <g fill="none" stroke="#3d4047" stroke-linecap="round">
+    <circle cx="400" cy="430" r="250" fill="url(#wash)" stroke-width="2.4"/>
+    <circle cx="401.5" cy="428.5" r="252" stroke-width="1" opacity="0.5"/>
+    <path d="M330 640A190 190 0 0 0 710 640Z" fill="url(#hatch)" stroke-width="2.4"/>
+    <path d="M304 640H736" stroke-width="1.2" opacity="0.7"/>
+    <circle cx="232" cy="790" r="74" fill="url(#gold)" stroke-width="2.2"/>
+    <circle cx="648" cy="238" r="24" stroke="#c24a2a" stroke-width="2.4"/>
+    <path d="M636 238H660M648 226V250" stroke="#c24a2a" stroke-width="1.4"/>
+    <path d="M120 900Q400 820 690 900" stroke-width="2.2"/>
+    <path d="M96 912Q400 806 712 908" stroke-width="1" opacity="0.4"/>
+  </g>
+  <g fill="none" stroke="#3d4047" stroke-width="1.6" stroke-linecap="round" opacity="0.8">
+    <path d="M662 250A318 318 0 0 1 700 536"/>
+    <path d="M92 510A318 318 0 0 1 240 155"/>
+    <path d="M300 128A318 318 0 0 1 470 120"/>
+    <path d="M388 430H412M400 418V442"/>
+    <path d="M510 640H530M520 630V650"/>
+    <path d="M224 790H240M232 782V798"/>
+  </g>
+  <g stroke="#3d4047" stroke-width="1.4" stroke-linecap="round" opacity="0.75">
+    <path d="M150 422V438M650 422V438M392 180H408M392 680H408"/>
+    <path d="M330 632V648M710 632V648M158 782V798M306 782V798"/>
+  </g>
+</svg>

@@ -1,0 +1,84 @@
+/* The product kit's page side: the picture drawn where there is no WebGL, the turning pictures
+   a page sets in its copy, and the hand that shows a product can be turned. No colour of its
+   own: the pictures bring theirs. */
+
+.journey-backdrop .journey-illusion {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+}
+
+.journey-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Over a product that turns with a drag: the pointer says so, and text is not selected while it
+   is held. */
+html[data-journey-grab="over"] body {
+  cursor: grab;
+}
+
+html[data-journey-grab="held"] body,
+html[data-journey-grab="held"] body * {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* The pictures a product can show, as buttons in a panel (product/Variants.js). */
+.product-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1rem 1.25rem;
+}
+
+.product-variants:last-child {
+  margin-bottom: 0;
+}
+
+.product-variants__one {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.7rem;
+  border: 1px solid var(--journey-line, currentColor);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.94rem;
+  cursor: pointer;
+  transition: border-color 200ms ease-out, background-color 200ms ease-out;
+}
+
+.product-variants__one:hover {
+  border-color: currentColor;
+}
+
+.product-variants__one[aria-pressed="true"] {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.product-variants__one:focus-visible {
+  outline: 2px solid var(--j-accent, currentColor);
+  outline-offset: 2px;
+}
+
+.product-variants__dot {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
+}
+
+.journey-root[data-renderer="html"] .product-variants {
+  display: none;
+}

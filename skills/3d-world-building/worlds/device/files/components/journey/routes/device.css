@@ -1,0 +1,119 @@
+/* The words as cards in the set's own tone, on every page of the site whatever it is called
+   ([data-journey]). The theme's light stops decide it (`ui`): a light set takes light cards with
+   ink type, where the engine's dark sheet would be a slab; a dark palette (ui: 0) takes dark
+   sheets with paper type, and the cue and notes turn with it. Only the theme's own colours; the
+   accent stays for the button. [data-ui] so this outranks the engine's tone rules whichever
+   stylesheet comes first. */
+.journey-main[data-journey][data-ui="light"] {
+  --journey-sheet: rgb(var(--j-paper-rgb) / 0.94);
+  --journey-text: var(--j-ink);
+  --journey-text-2: var(--j-ink-3);
+  --journey-muted: var(--j-ink-muted);
+  --journey-link: var(--j-accent-deep);
+  --journey-line: rgb(var(--j-ink-rgb) / 0.14);
+  --journey-shadow: 0 1px 2px rgb(var(--j-ink-rgb) / 0.1), 0 16px 36px -14px rgb(var(--j-ink-rgb) / 0.3);
+}
+
+.journey-main[data-journey][data-ui="dark"] {
+  --journey-sheet: rgb(var(--j-ink-2-rgb) / 0.92);
+  --journey-text: var(--j-paper);
+  --journey-text-2: var(--j-paper-3);
+  --journey-muted: var(--j-paper-muted);
+  --journey-link: var(--j-accent-light);
+  --journey-line: rgb(var(--j-paper-rgb) / 0.16);
+  --journey-shadow: 0 1px 2px rgb(var(--j-night-rgb) / 0.3), 0 16px 36px -14px rgb(var(--j-night-rgb) / 0.6);
+}
+
+.journey-main[data-journey] .journey-panel--sheet {
+  border: 1px solid color-mix(in srgb, var(--journey-line) 50%, transparent);
+  border-radius: 6px;
+  backdrop-filter: blur(6px);
+}
+
+.journey-main[data-journey] .journey-panel--sheet .text-link {
+  border-bottom-color: currentColor;
+  color: var(--journey-link);
+}
+
+/* Behind the scene, and all there is with no WebGL: the set's own look, the night's tone over a
+   floor touched with the screen's accent, which follows the screen on show. */
+.journey-root.journey-root:has(.journey-main[data-journey][data-ui="light"]) {
+  --journey-veil: linear-gradient(rgb(var(--j-paper-rgb)) 0%, rgb(var(--j-paper-rgb)) 48%, color-mix(in srgb, rgb(var(--j-accent-rgb)) 50%, rgb(var(--j-paper-rgb))) 74%, color-mix(in srgb, rgb(var(--j-accent-rgb)) 66%, rgb(var(--j-paper-rgb))) 100%);
+}
+
+.journey-root.journey-root:has(.journey-main[data-journey][data-ui="dark"]) {
+  --journey-veil: linear-gradient(rgb(var(--j-night-rgb)) 0%, rgb(var(--j-night-rgb)) 48%, color-mix(in srgb, rgb(var(--j-accent-rgb)) 24%, rgb(var(--j-night-rgb))) 74%, color-mix(in srgb, rgb(var(--j-accent-rgb)) 36%, rgb(var(--j-night-rgb))) 100%);
+}
+
+/* The home page's last beat keeps a box beside its copy for the phone to stand in. */
+.journey-main .journey-stand {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.journey-main .journey-stand > .journey-panel--sheet {
+  flex: 0 1 31rem;
+  align-self: center;
+}
+
+.journey-main .journey-stand__box {
+  flex: 0 1 26rem;
+  min-height: min(62vh, 36rem);
+  border-radius: 10px;
+  outline-offset: 6px;
+  touch-action: pan-y pinch-zoom;
+}
+
+.journey-main .journey-stand__box:focus-visible {
+  outline: 2px solid var(--j-accent);
+}
+
+/* A phone or a short window shows no box: the phone stays on the rail above the copy. */
+@media (max-width: 767px), (max-height: 520px) {
+  .journey-main .journey-stand__box {
+    display: none;
+  }
+}
+
+/* On a phone every sheet, the first too, is docked at the foot of the screen and kept short, so
+   the whole phone stands clear above it at every stop. */
+@media (max-width: 767px) {
+  .journey-main[data-journey] .journey-beat--opening {
+    justify-content: flex-end;
+    padding-bottom: 4.2rem;
+  }
+
+  .journey-main[data-journey] :is(.journey-panel--sheet, .journey-panel--hero, .journey-panel--title) {
+    position: sticky;
+    top: auto;
+    bottom: 4.2rem;
+    padding: 1.1rem 1.2rem 1.2rem;
+  }
+
+  .journey-main[data-journey] :is(.journey-panel--hero, .journey-panel--title) h1 {
+    font-size: 1.85rem;
+    line-height: 1.05;
+  }
+
+  .journey-main[data-journey] .journey-panel--sheet h2 {
+    font-size: 1.3rem;
+  }
+
+  .journey-main[data-journey] :is(.journey-panel--sheet, .journey-panel--hero, .journey-panel--title) p {
+    margin-block: 0.5rem;
+    font-size: 0.94rem;
+    line-height: 1.45;
+  }
+}
+
+/* The app's name over the page's title, small and spaced. */
+.journey-main .device-kicker {
+  margin: 0 0 0.9rem;
+  color: var(--journey-link, var(--j-accent-light));
+  font-family: var(--j-note-font, inherit);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}

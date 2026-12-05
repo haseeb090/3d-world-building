@@ -1,5 +1,5 @@
 import { EVERYTHING, WINDOW } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { rail, timeline, toward } from "./rig.js"
 
 // A second page: another ride through the same desk. It is the smallest complete journey: copy
 // it, with its route and its page, to add one (see README.md here for everything a journey can
@@ -12,7 +12,6 @@ const at = timeline(beats)
 
 // First from straight over the desk, as a plan of it, then down at the back of the desk, looking
 // out of the window at the evening the home page only glimpses.
-const toward = (from, to) => [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
 const above = [-5.0, 20, 3.4]
 const sill = [1.4, 3.5, -0.6]
 const PLAN = toward(above, [-5.0, 0, -0.8])
