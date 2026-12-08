@@ -440,9 +440,14 @@ Version 1.1.0. What was checked, and what was not:
 
 - **The two examples new in 1.1.0** (`vista` and `swarm`, with the depth and particles kits)
   were scaffolded, tested and built on Windows 11 with Node 22.17, and every beat of both pages
-  pictured in headless Chrome at desktop and phone sizes, drawn on the processor. They have not
-  been run on Linux or macOS, in other browsers, or measured on a graphics card. The depth maps
-  were made on the processor by `depth-map.cjs` with the small Depth Anything V2 model.
+  pictured in headless Chrome at desktop and phone sizes, drawn on the processor. On Linux
+  (Ubuntu, under WSL) both were tested and built on Node 22.17 and on Node 20.9, served by Node
+  there and scrolled through in headless Chrome with no errors. They have not been run on macOS,
+  in other browsers, or measured on a graphics card. The depth maps were made on the processor
+  by `depth-map.cjs` with the small Depth Anything V2 model.
+- **All twenty-two, as published.** On Linux (Ubuntu, under WSL), 1.1.0 was installed from the npm
+  registry, and every example was started from it, tested and built on Node 22.17, with no
+  warnings. On Windows and on Linux, `npx skills add` put down the same files as the package.
 - **The twenty examples before them** were scaffolded, tested and built for production on Windows 11 with
   Node 22.17, and each page opened in Chrome for a working scene and no errors. On Linux
   (Ubuntu, under WSL) the package was installed from its tarball, and every example was started
