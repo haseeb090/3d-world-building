@@ -16,6 +16,14 @@
 //     "needs": { "package": "^1.0.0" },  dependencies the site's package.json takes on
 //     "with": ["other-kit"] }            kits this one cannot work without
 //
+// A site may carry kits of its own, in journey-kits/<name>/: a kit.json in the same form, and a
+// setup.cjs if it has one. Their files are in the site already, or in a files/ folder beside
+// them. A site kit with the name of one of the skill's is ignored: the skill's is used.
+//
+// A kit can also be named by its folder, wherever that is (a path holding a kit.json). Its
+// kit.json and setup.cjs are copied into journey-kits/<folder name>/ and its files into the site,
+// so later runs know it by name.
+//
 // A site remembers its kits in journey.kits.json, and the two lists the engine reads
 // (components/journey/world/kits.js and components/journey/kits.js) are written from that.
 // Used by new-site.cjs and add-kit.cjs.
@@ -33,15 +41,23 @@ const walk = (folder, each, under = "") => {
   }
 }
 
-// Every kit the skill has: { name: its kit.json }.
-function list() {
-  const folder = path.join(skill, "kits")
-  if (!fs.existsSync(folder)) return {}
-  return Object.fromEntries(
-    fs.readdirSync(folder, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(folder, entry.name, "kit.json")))
-      .map((entry) => [entry.name, JSON.parse(fs.readFileSync(path.join(folder, entry.name, "kit.json"), "utf8"))])
-  )
+// The folder each kit was read from, kept out of the kit.json objects so no record carries a path.
+const homes = new WeakMap()
+
+// Every kit the skill has, and the site's own when a site is given: { name: its kit.json }.
+function list(target) {
+  const all = {}
+  for (const folder of [path.join(skill, "kits"), target && path.join(target, "journey-kits")]) {
+    if (!folder || !fs.existsSync(folder)) continue
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+      const file = path.join(folder, entry.name, "kit.json")
+      // The skill's kits are read first, so a site kit of the same name is passed over.
+      if (!entry.isDirectory() || all[entry.name] || !fs.existsSync(file)) continue
+      all[entry.name] = JSON.parse(fs.readFileSync(file, "utf8"))
+      homes.set(all[entry.name], path.join(folder, entry.name))
+    }
+  }
+  return all
 }
 
 // The kits asked for and the ones they cannot work without, each once, in an order that puts a
@@ -78,7 +94,7 @@ function listFile(lead, groups, from) {
 }
 
 // Writes the two lists the engine reads from the kits the site has.
-function writeLists(target, names, all = list()) {
+function writeLists(target, names, all = list(target)) {
   const of = (key) => names.flatMap((name) => all[name]?.[key] || [])
   fs.writeFileSync(
     path.join(target, ENGINE, "world", "kits.js"),
@@ -106,11 +122,30 @@ function writeLists(target, names, all = list()) {
 }
 
 // Puts kits into a site: their files, what they need, the lists, then each one's setup.
+// A name may be a kit's folder instead: it becomes one of the site's own kits (above).
 // A file the site already has is left alone unless `force`: the site's own edits outrank a kit's.
 // Returns { added: [kit names], kept: [files left alone], files: count, set: [kits the site
 // already had, set up again because options were given] }.
 function install(target, names, { options = {}, force = false } = {}) {
-  const all = list()
+  let all = list(target)
+  // A kit named by its folder: that folder, by the kit's name, for its files and setup this time.
+  const named = {}
+  names = names.map((name) => {
+    if (all[name] || !fs.existsSync(path.join(name, "kit.json"))) return name
+    const folder = path.resolve(name)
+    const base = path.basename(folder)
+    if (homes.get(all[base]) === path.join(skill, "kits", base)) throw new Error(`${name}: the skill has a kit called ${base} already; give the folder another name`)
+    const kept = path.join(target, "journey-kits", base)
+    fs.mkdirSync(kept, { recursive: true })
+    for (const file of ["kit.json", "setup.cjs"]) {
+      if (fs.existsSync(path.join(folder, file))) fs.copyFileSync(path.join(folder, file), path.join(kept, file))
+      else fs.rmSync(path.join(kept, file), { force: true })
+    }
+    named[base] = folder
+    return base
+  })
+  if (Object.keys(named).length) all = list(target)
+  const from = (name) => named[name] || homes.get(all[name])
   const record = path.join(target, "journey.kits.json")
   const have = readJson(record, { kits: [] }).kits
   const wanted = resolve([...have, ...names], all)
@@ -118,16 +153,16 @@ function install(target, names, { options = {}, force = false } = {}) {
   const kept = []
   let files = 0
   for (const name of added) {
-    const from = path.join(skill, "kits", name, "files")
-    if (!fs.existsSync(from)) continue
-    walk(from, (file) => {
+    const source = path.join(from(name), "files")
+    if (!fs.existsSync(source)) continue
+    walk(source, (file) => {
       const to = path.join(target, file === "gitignore" ? ".gitignore" : file)
       if (fs.existsSync(to) && !force) {
-        if (!fs.readFileSync(to).equals(fs.readFileSync(path.join(from, file)))) kept.push(file.replace(/\\/g, "/"))
+        if (!fs.readFileSync(to).equals(fs.readFileSync(path.join(source, file)))) kept.push(file.replace(/\\/g, "/"))
         return
       }
       fs.mkdirSync(path.dirname(to), { recursive: true })
-      fs.copyFileSync(path.join(from, file), to)
+      fs.copyFileSync(path.join(source, file), to)
       files++
     })
   }
@@ -144,7 +179,7 @@ function install(target, names, { options = {}, force = false } = {}) {
   const again = Object.keys(options).length ? names.filter((name) => have.includes(name)) : []
   const set = []
   for (const name of wanted.filter((name) => added.includes(name) || again.includes(name))) {
-    const setup = path.join(skill, "kits", name, "setup.cjs")
+    const setup = path.join(from(name), "setup.cjs")
     if (!fs.existsSync(setup)) continue
     require(setup)({ target, options, skill })
     if (again.includes(name)) set.push(name)

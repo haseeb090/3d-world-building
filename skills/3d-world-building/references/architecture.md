@@ -128,6 +128,11 @@ the engine reads from that record: `components/journey/world/kits.js` (`SCENE_PA
 none. Never edit them by hand: `scripts/add-kit.cjs <site> <kit>` adds a kit to a site that
 exists, and `new-site.cjs` adds the ones its example names.
 
+A kit can come from outside the skill. `scripts/add-kit.cjs <site> <path to a kit folder>`
+copies it in: its files into the site, and its `kit.json` (and `setup.cjs`) into the site's
+`journey-kits/<folder name>/`, so later runs still know it by name. A site kit with the name of
+one of the skill's is passed over.
+
 Three seams in the engine are what let a kit stay out of its files:
 
 - **A kit's things are listed in the world file under a name of the kit's own** (`PRODUCTS`,

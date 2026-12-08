@@ -2,18 +2,20 @@
 // a film, parts that move, a captured place), as files of its own.
 //
 //   node <skill>/scripts/add-kit.cjs <site folder> <kit>[,<kit>] [--force] [--option value ...]
-//   node <skill>/scripts/add-kit.cjs                       lists the kits
+//   node <skill>/scripts/add-kit.cjs <site folder> <kit folder>     a kit from outside the skill
+//   node <skill>/scripts/add-kit.cjs [<site folder>]                lists the kits (and the site's own)
 //
 // It copies the kit's files, adds what it needs to package.json (run `npm install` after),
 // writes the two lists the engine reads, and runs the kit's own setup. A file the site already
 // has is left alone and named, since the site's own edits outrank a kit's; --force replaces it.
 // Options it does not know are handed to the kit's setup (--label art.png, for the product kit).
 // Naming a kit the site already has, with options, runs its setup again: that changes the label.
+// A kit named by its folder is copied in: its kit.json (and setup.cjs) is kept in the site's
+// journey-kits/<folder name>/, so later runs know it by that name.
 const fs = require("fs")
 const path = require("path")
 const kits = require("./kits.cjs")
 
-const all = kits.list()
 // Words in order: an option takes the word after it, unless that is an option too.
 const options = {}
 const words = []
@@ -24,9 +26,10 @@ for (let index = 0; index < args.length; index++) {
   else options[args[index].slice(2)] = args[index + 1] && !args[index + 1].startsWith("--") ? args[++index] : true
 }
 const [folder, names] = words
+const all = kits.list(folder && path.resolve(folder))
 if (!folder || !names) {
   const width = Math.max(4, ...Object.keys(all).map((name) => name.length)) + 2
-  console.log(`usage: node add-kit.cjs <site folder> <kit>[,<kit>] [--force]\n\n${Object.entries(all).map(([name, kit]) => "  " + name.padEnd(width) + kit.is).join("\n") || "  (no kits)"}`)
+  console.log(`usage: node add-kit.cjs <site folder> <kit or kit folder>[,<kit>] [--force]\n\n${Object.entries(all).map(([name, kit]) => "  " + name.padEnd(width) + kit.is).join("\n") || "  (no kits)"}`)
   process.exit(folder ? 1 : 0)
 }
 const target = path.resolve(folder)

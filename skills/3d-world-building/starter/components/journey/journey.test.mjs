@@ -129,7 +129,8 @@ test("the world is whole", () => {
   }
   // A site of films alone draws no world: its world file is there only for the scene to read.
   if (journeys.every((journey) => journey.film)) return
-  assert.ok(world.TERRAIN || world.BUILT, "the world has ground or something built")
+  // A world may be photographs in depth or a cloud of points alone (the depth and particles kits).
+  assert.ok(world.TERRAIN || world.BUILT || world.DEPTHS?.length || world.PARTICLES?.length, "the world has ground, something built, a photograph in depth or a cloud")
   if (world.TERRAIN) whole(world.TERRAIN.geometry, "the terrain")
   if (world.BUILT) whole(world.BUILT, "what is built")
   for (const [index, set] of (world.SCATTER || []).entries()) {

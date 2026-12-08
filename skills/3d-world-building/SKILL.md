@@ -1,7 +1,7 @@
 ---
 name: 3d-world-building
 license: MIT
-description: Build a website the visitor travels through by scrolling (Next.js App Router, React Three Fiber, three.js). Four kinds - a 3D world made in code (a valley, a cafe, orbit); a product on a stage built from its own print artwork with no model (a can, a bottle, a box, a device), which turns, opens and comes apart; a film of photoreal frames played by the scroll; a real place scanned on a phone. It interviews, builds on what the owner has (their idea, brand, label artwork, footage, photographs, models, scans), proposes options designed from the brief, scaffolds a running site, audits every frame and tunes it for weak devices. Use it whenever the user asks for a 3D website, a 3D journey or walkthrough, a cinematic, immersive or scroll-story site, a 3D product or packaging page, a scroll-driven video site, a 3D portfolio or landing page, a virtual tour, or wants to extend, restyle, audit or optimise one, even if they only say "make my site more cinematic", "show our can in 3D" or "turn my shop into an experience".
+description: Build a website the visitor travels through by scrolling (Next.js, React Three Fiber, three.js). Four kinds - a 3D world made in code (a valley, a cafe, orbit); a product on a stage built from its own print artwork with no model (a can, a box, a device), which turns, opens and comes apart; a film of photoreal frames played by the scroll; a real place scanned on a phone. Any can add photographs in 3D depth and particle clouds that morph into shapes. It interviews, builds on what the owner has (brand, artwork, footage, photos, models, scans), scaffolds a running site, audits every frame and tunes it for weak devices. Use it whenever the user asks for a 3D website, a 3D journey or walkthrough, a cinematic, immersive or scroll-story site, a 3D product or packaging page, a scroll-driven video site, 3D parallax photos or particle effects, a 3D portfolio or landing page, a virtual tour, or wants to extend, restyle, audit or optimise one, even if they only say "make my site more cinematic" or "show our can in 3D".
 ---
 
 # 3D World Building
@@ -21,10 +21,12 @@ What the scene holds is one of four kinds, and the best sites mix them:
 | **A place** | A real room or garden, ridden on the same rails | A scan made on a phone | `references/places.md` |
 
 Whichever it is, a site may also have parts that hinge, slide, turn and come apart with the ride
-(`references/moving-parts.md`), and page pictures that ripple in the scene, a lens that pulls
-focus and changes of page that are moves, not cuts (`references/effects.md`). Each of these
-joins a site as a **kit**: files of its own that a site takes on only when it uses them, so a
-world site is no heavier for the rest. And any of them may give a little under the visitor's
+(`references/moving-parts.md`), page pictures that ripple in the scene, a lens that pulls
+focus and changes of page that are moves, not cuts (`references/effects.md`), the owner's
+photographs stood up in their own depth (`references/depth.md`), and clouds of points that
+become a word, a galaxy, a photograph (`references/particles.md`). Each of these joins a site
+as a **kit**: files of its own that a site takes on only when it uses them, so a world site is
+no heavier for the rest. And any of them may give a little under the visitor's
 hand: air that parts round the pointer, a product that leans to it and rocks when it is
 clicked, a picture with another under it (`references/world-design.md`, "What answers the
 hand"). One or two to a site, chosen for what the thing is.
@@ -32,7 +34,7 @@ hand"). One or two to a site, chosen for what the thing is.
 The skill carries no look of its own. The world or stage, its palette, its light, how things
 are shaded and how the notes are drawn are all designed for the site in hand, from its own
 brief. What it does carry is what makes that fast and safe: a builder for any kind of world,
-forms for any kind of pack, twenty working examples across the four kinds, an engine that paces
+forms for any kind of pack, twenty-two working examples across the four kinds, an engine that paces
 itself, the order of work, and the lessons of the builds before it.
 
 ## What is in this folder
@@ -49,10 +51,12 @@ itself, the order of work, and the lessons of the builds before it.
 | `references/places.md` | A scanned place: capturing, cleaning, making it small, privacy, rails inside a scan | When a real place must be recognised |
 | `references/moving-parts.md` | Parts that hinge, slide, turn and come apart with the ride; meshing gears; text in the world | When something in the scene must move |
 | `references/effects.md` | Page pictures drawn in the scene (and a second picture under one), a lens, changes of page, cards that lean and blocks that open: when each earns its place and what it costs | Before adding any of them |
+| `references/depth.md` | Photographs stood up in their own depth: depth maps, layers, clean plates, holding and flying through | When the owner's photographs are the point |
+| `references/particles.md` | Clouds of points that become one shape after another: words, logos, forms, photographs, models | When one thing becoming another is the story |
 | `references/devices.md` | Checking in other browser engines and on the owner's own phone | Before a site ships |
 | `scripts/new-site.cjs` | One command that lays down a new site that already builds and rides | To start a site |
-| `worlds/` | Twenty working examples. `worlds/index.json` says what each is and of which kind. | Start from the nearest and consult the others for technique |
-| `kits/` | What a site takes on for one more kind of experience: `product`, `film`, `place`, `moving`, `effects`, `devices` | Added by `new-site.cjs` with the example, or later by `scripts/add-kit.cjs`. Never copied by hand. |
+| `worlds/` | Twenty-two working examples. `worlds/index.json` says what each is and of which kind. | Start from the nearest and consult the others for technique |
+| `kits/` | What a site takes on for one more kind of experience: `product`, `film`, `place`, `moving`, `effects`, `depth`, `particles`, `devices` | Added by `new-site.cjs` with the example, or later by `scripts/add-kit.cjs`. Never copied by hand. A kit written for one site (a `kit.json` and its `files/`) is added the same way from its folder, `add-kit.cjs <site> <folder>`, and kept in the site's `journey-kits/`, so the next site can take it too. |
 | `starter/` | The new site's own files: the builder, terrain, scatter and shading, the theme, the app | To see what a new site begins as |
 | `starter/components/journey/journeys/README.md` | The journey API: every field a page can set | When writing a page |
 | `references/architecture.md` | How the engine and the world-building layer fit together | Before changing either |

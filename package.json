@@ -1,6 +1,6 @@
 {
   "name": "3d-world-building",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "An agent skill for Claude Code, Codex, Grok Build (formerly Cursor) and other agents: it builds websites a visitor travels through by scrolling. A 3D world made in code, a product on a stage from its own print artwork, a film played by the scroll, or a real place scanned on a phone.",
   "license": "MIT",
   "author": "Haseeb Khizar (https://github.com/haseeb090)",
@@ -47,6 +47,9 @@
     "packaging",
     "scroll-video",
     "gaussian-splatting",
+    "parallax",
+    "depth-map",
+    "particles",
     "immersive",
     "scrollytelling",
     "scroll",

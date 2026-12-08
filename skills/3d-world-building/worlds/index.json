@@ -116,5 +116,21 @@
       "place",
       "moving"
     ]
+  },
+  "vista": {
+    "theme": "alpine",
+    "is": "photographs in depth: four landscape photographs, each stood up into 3D from its own depth map, the camera drifting in front of each and flying through it to the next; the first is cut into layers, pulls focus and comes apart on the second page",
+    "kind": "world",
+    "kits": [
+      "depth"
+    ]
+  },
+  "swarm": {
+    "theme": "obsidian",
+    "is": "one thing changing: a cloud of forty-eight thousand lit beads in the dark that is a word, then a galaxy, a double helix, a photograph made of its own dust and a globe; blown apart and gathered on the second page",
+    "kind": "world",
+    "kits": [
+      "particles"
+    ]
   }
 }

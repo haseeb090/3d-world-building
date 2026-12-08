@@ -48,7 +48,7 @@ by platform, and the parts that read the GPU's load (`gpu.cjs`) are Windows only
 |---|---|
 | `new-site.cjs <folder> [--world name] [--theme name] [--kit name]` | Lays down a new site from `starter/`, one example and the kits that example needs. It builds and rides as it stands. Nothing is installed and nothing outside the folder is touched. |
 | `new-site.cjs <folder> --kind product --form can --label art.png` | The same, from the first example of a kind (`world`, `product`, `film`, `place`) and form. An option it does not know (`--label`) is handed to the example and its kits, which put the owner's own file in. |
-| `add-kit.cjs <site folder> <kit>[,<kit>]` | Adds a kit to a site that exists: its files, what it needs in `package.json`, and the two lists the engine reads. A file the site already has is left alone and named (`--force` replaces it). With no arguments it lists the kits. `kits.cjs` is what both scripts share. |
+| `add-kit.cjs <site folder> <kit>[,<kit>]` | Adds a kit to a site that exists: its files, what it needs in `package.json`, and the two lists the engine reads. A file the site already has is left alone and named (`--force` replaces it). A path in place of a name adds a kit written for that site or another (a folder with a `kit.json`), kept in the site's `journey-kits/`. With no arguments it lists the kits. `kits.cjs` is what both scripts share. |
 
 ## The owner's pictures
 
@@ -62,6 +62,8 @@ They use `sharp` only (Next.js brings it), and need no server and no browser.
 | `profile.cjs <photo> [--height mm]` | A round thing's outline as a lathe profile for a form of its own, with a check picture. |
 | `sprites.cjs <pictures...>` | Every cut-out in the pictures, packed into one atlas with its cells as JSON. |
 | `finish.cjs <label> --foil <colour or mask> [--emboss mask] [--varnish mask] [--gleam 0.24] [--edge px]` | Roughness, metalness and normal maps for foil, embossing and spot varnish (a gloss over matt print). `--edge` is how wide a raised part's slope is: narrow for small type. With `--varnish` alone it writes the roughness map only. |
+| `depth-map.cjs <photo>... [--out folder] [--model small\|base] [--yes]` | A depth map for each photograph (white near, black far), guessed by Depth Anything V2 on the processor. Unlike the rest it needs tools installed once per machine outside the site (about 480 MB, `--setup` says how) and a model fetched on the first run (`--yes`; small is 99 MB, Apache-2.0; base is non-commercial only). Ask the owner before both. `references/depth.md`. |
+| `depth-layers.cjs <photo> <depth> [--layers 4] [--fill clean.png] [--out folder]` | Cuts a photograph into layers where its depth falls into bands and fills in on each what the nearer ones hid (from round the hole, or from a clean plate), with `layers.json` for the depth kit. |
 
 ## The owner's footage and scan
 

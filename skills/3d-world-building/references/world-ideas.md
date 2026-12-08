@@ -23,6 +23,7 @@ default palette are in `worlds/index.json`.
 - Products on a stage
 - Films
 - Captured places
+- Photographs in depth
 - By trade
 - Choosing, and what the starter does not do yet
 
@@ -169,6 +170,10 @@ out, and build and scatter in open air.
   space and gathering into an order. Suits a catalogue, a brand with no physical place.
 - **A network made visible.** Nodes as lamps, links as tubes, one message followed along them.
   Suits software whose subject is connection, when no real place will do.
+- **One thing changing.** Start from `swarm`: a cloud of points in the dark that is the owner's
+  word, then a galaxy, a helix, their photograph made of its own dust, their mark
+  (`particles.md`). Suits a launch, a brand, a studio, research: a page that is one idea
+  becoming another, where each change is something the copy can name.
 
 ## Journeys through time
 
@@ -244,6 +249,20 @@ from `courtyard`.
 - **A workshop bench.** The maker's own tools where they lie. Suits a portfolio where the
   place is the proof.
 
+## Photographs in depth
+
+Start from `vista` (`depth.md`). The owner's own photographs, each stood up from its depth
+map: the camera holds where each was taken and drifts, so the near things slide across the far,
+then flies through it into the next. A window, not a room: for walking round, a scan is better.
+
+- **A view and the way to it.** The drive in, the terrace, the view at dusk. Suits a lodge, a
+  vineyard, a retreat: anyone who sells a place by what can be seen from it.
+- **A photographer's or traveller's work.** Each photograph a stop, the focus pulled from the
+  near to the far while the caption is read.
+- **A walk.** A trail, a garden, a coast path, photographed stop by stop from the path itself.
+- **The real view at the end of a world.** A ride through a world made in code that arrives at
+  the photograph from the owner's own terrace.
+
 ## By trade
 
 Where to begin for a brief that names its trade and little else.
@@ -264,7 +283,8 @@ Where to begin for a brief that names its trade and little else.
 ## Choosing
 
 - The owner's material decides the kind before taste does (`interview.md`): print artwork
-  makes a product, footage a film, a scan a place, a story a world.
+  makes a product, footage a film, a scan a place, photographs of a view a world of them in
+  depth, a story a world.
 - A real place beats a metaphor. If the subject has one, use it.
 - Count the chapters of copy against the places of the world. Each needs one.
 - Think what in it gives under a hand: the dust of a workshop, the bubbles of a reef, the

@@ -1,0 +1,27 @@
+{
+  "width": 1536,
+  "height": 1024,
+  "cuts": [
+    39,
+    117,
+    197
+  ],
+  "layers": [
+    {
+      "image": "0.webp",
+      "depth": "0-depth.png"
+    },
+    {
+      "image": "1.webp",
+      "depth": "1-depth.png"
+    },
+    {
+      "image": "2.webp",
+      "depth": "2-depth.png"
+    },
+    {
+      "image": "3.webp",
+      "depth": "3-depth.png"
+    }
+  ]
+}

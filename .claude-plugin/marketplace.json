@@ -9,8 +9,8 @@
     {
       "name": "3d-world-building",
       "source": "./",
-      "description": "An agent skill that builds websites a visitor travels through by scrolling: a 3D world made in code, a product on a stage built from its own print artwork, a film played by the scroll, or a real place scanned on a phone. Designed from your brief and brand, on what you already have.",
-      "version": "1.0.0",
+      "description": "An agent skill that builds websites a visitor travels through by scrolling: a 3D world made in code, a product on a stage built from its own print artwork, a film played by the scroll, or a real place scanned on a phone, with photographs in 3D depth and particle clouds that take shapes. Designed from your brief and brand, on what you already have.",
+      "version": "1.1.0",
       "author": {
         "name": "Haseeb Khizar",
         "url": "https://github.com/haseeb090"

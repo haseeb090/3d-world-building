@@ -17,7 +17,7 @@
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000">
   <img alt="three.js r187" src="https://img.shields.io/badge/three.js-r187-049EF4">
   <img alt="React Three Fiber 9" src="https://img.shields.io/badge/React_Three_Fiber-9-2D2D2D">
-  <img alt="Examples: 20" src="https://img.shields.io/badge/examples-20-2F6F8F">
+  <img alt="Examples: 22" src="https://img.shields.io/badge/examples-22-2F6F8F">
 </p>
 
 ```bash
@@ -60,6 +60,12 @@ you pick a form, drop your artwork, and see it turning in the browser with the s
 uses. It says whether the picture is the right shape and gives the one command that makes the
 site. Nothing is uploaded.
 
+**Have photographs?** Any kind of site can stand them up in their own depth, so the near rocks
+slide across the far peaks as the visitor scrolls (the `depth` kit). `depth-map.cjs` makes the
+depth on your own processor with an open model it fetches once, when you say so: no account, no
+key, no upload. And any site can have a cloud of points that becomes your word, your mark and
+your photograph in turn (the `particles` kit). The `vista` and `swarm` examples below show each.
+
 ## A scene that answers the hand
 
 The scroll moves the visitor through the site. The pointer, and a finger on a phone, get an
@@ -86,12 +92,12 @@ words. A phone is given the tap, a keyboard is given neither, and a visitor who 
 less motion is given none of it. The gallery, the carton and the phone app among the examples
 below each use some of these.
 
-## Twenty examples to start from
+## Twenty-two examples to start from
 
 Every site starts from the example nearest its subject, already riding in the first minute. Then
 the agent designs the site's own world, palette and light from its brief. The examples are
-placeholders that prove the machinery: fifteen worlds, three products, a film and a captured
-place. Between them they show how to build landscapes, interiors, mechanisms, abstract spaces,
+placeholders that prove the machinery: seventeen worlds (one of them made of photographs, one
+a single cloud of points), three products, a film and a captured place. Between them they show how to build landscapes, interiors, mechanisms, abstract spaces,
 packaging and devices.
 
 <table>
@@ -137,6 +143,10 @@ packaging and devices.
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-courtyard.jpg" alt="A red maple over gravel in a walled courtyard, a stone lantern and a bench, drawn as soft points of colour"><br><b><code>courtyard</code></b> · a captured place<br><sub>A garden as a gaussian-splat scan, ridden like a world, with the lane and the gate built in code round it. The scan here is a stand-in computed when the site is made.</sub><br><sub><i>Suits a garden, a venue, a shop or a room a visitor would want to stand in.</i></sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-vista.jpg" alt="A mountain lake at first light, peaks lit gold and mirrored in still water under mist, a larch and lichened rocks close in front"><br><b><code>vista</code></b> · photographs in depth<br><sub>Four photographs, each stood up in 3D from its own depth map: the near rocks slide across the far peaks as you scroll, the focus is pulled from the shore to the mountains, and each photograph dissolves into the next as the camera pushes in. On the second page the lake comes apart into the sheets it was cut into. The photographs are generated stand-ins.</sub><br><sub><i>Suits a lodge, a vineyard, a walk, a photographer: anyone with a view to sell.</i></sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/haseeb090/3d-world-building/main/docs/world-swarm.jpg" alt="A spiral galaxy of small lit beads, gold at its heart and blue at the ends of its arms, on black"><br><b><code>swarm</code></b> · one thing changing<br><sub>Forty-eight thousand lit beads in the dark that are a word, then a galaxy, a double helix, a photograph made of its own dust and a globe, each change crossing the cloud as a wave, worked out on the graphics card. On the second page it is blown apart and gathered again.</sub><br><sub><i>Suits a launch, a brand, a studio, research: one idea becoming another.</i></sub></td>
     <td width="50%" valign="top"></td>
   </tr>
 </table>
@@ -396,17 +406,20 @@ kinds it uses: a world site has no product code in it, and a film site downloads
 skills/3d-world-building/
   SKILL.md                 where an agent starts: the order of work and the rules
   references/              interview, the owner's own material, world ideas, world design,
-                           products, films, places, moving parts, effects, material tools,
+                           products, films, places, moving parts, effects, photographs in
+                           depth, particle clouds, material tools,
                            architecture, copy motion, performance, measuring, devices,
                            review and shipping
   scripts/new-site.cjs     the scaffolder
   scripts/                 capture, check and measure tools; and the ones that make an
                            owner's material ready: label-check, cutout, sprites, profile,
-                           finish, film-frames, bake-ride, place-check
+                           finish, film-frames, bake-ride, place-check, depth-map,
+                           depth-layers
   starter/                 the app a new site begins as: the engine, the builder,
                            terrain, scatter, air, water, shading, the theme
   kits/                    what a site takes on for one more kind of experience:
-                           product, film, place, moving, effects, devices
+                           product, film, place, moving, effects, depth, particles,
+                           devices; and a kit written for one site, added from its folder
   worlds/                  the examples and their index
   agents/openai.yaml       how Codex shows the skill
 ```
@@ -423,9 +436,14 @@ skills/3d-world-building/
 
 ## Status
 
-Version 1.0.0. What was checked, and what was not:
+Version 1.1.0. What was checked, and what was not:
 
-- **Every example** (twenty) was scaffolded, tested and built for production on Windows 11 with
+- **The two examples new in 1.1.0** (`vista` and `swarm`, with the depth and particles kits)
+  were scaffolded, tested and built on Windows 11 with Node 22.17, and every beat of both pages
+  pictured in headless Chrome at desktop and phone sizes, drawn on the processor. They have not
+  been run on Linux or macOS, in other browsers, or measured on a graphics card. The depth maps
+  were made on the processor by `depth-map.cjs` with the small Depth Anything V2 model.
+- **The twenty examples before them** were scaffolded, tested and built for production on Windows 11 with
   Node 22.17, and each page opened in Chrome for a working scene and no errors. On Linux
   (Ubuntu, under WSL) the package was installed from its tarball, and every example was started
   with its own command, tested and built on Node 22.17, and four of them (valley, street, can,

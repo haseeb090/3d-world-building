@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.1.0
+
+Photographs in depth, clouds that take shapes, and kits a site writes for itself.
+
+- **Photographs in depth** (the `depth` kit, `references/depth.md`). A photograph and its depth
+  map are stood in the world as what the camera saw: every pixel put out along its own line of
+  sight. From where it was taken it is exactly the photograph; from anywhere near, it has true
+  parallax. A journey raises it from a flat print into its depth, pulls focus from the near to
+  the far as a lens does, takes it apart into its layers, and dissolves one photograph into the
+  next as the camera pushes in. It turns a little toward the pointer. Where a near edge stands
+  against the far, a layer fades onto the one behind it, filled in where it was hidden.
+- **Depth maps on your own machine.** `depth-map.cjs` guesses a photograph's depth with Depth
+  Anything V2 on the processor: no graphics card, no account, no key, nothing uploaded. Its
+  tools are installed once per machine, outside any site, and the model (99 MB, Apache-2.0) is
+  fetched only when you pass `--yes`. `depth-layers.cjs` cuts a photograph into layers where
+  its depth falls into bands, and fills in what each nearer layer hid, from round the hole or
+  from a clean plate.
+- **Clouds that take shapes** (the `particles` kit, `references/particles.md`). Tens of
+  thousands of points that are a word in the page's own font, a logo, a photograph made of its
+  own dust, a model's surface, or a form from numbers (sphere, galaxy, torus, ring, helix,
+  wave, cube, grid), one after another with the scroll. Each change crosses the cloud as a wave
+  and the points swing off the straight line on their way. Every shape is made once, as the
+  page loads; where each point is, is worked out on the graphics card, and nothing moves while
+  the page is still. Three looks: lit beads, light of their own, and dust. The points part round
+  the pointer. A machine that cannot keep up draws every other point, so the shape stays whole.
+- **Two new examples.** `vista`: four photographs in depth, with focus pulls and dissolves,
+  and a paper theatre of the first on the second page. `swarm`: one cloud of 48,000 beads in
+  the dark, a word that becomes a galaxy, a helix, a photograph and a globe. The photographs in
+  both are generated stand-ins and say so.
+- **Kits a site writes for itself.** `add-kit.cjs <site> <folder>` adds a kit from any folder
+  with a `kit.json`, and keeps it in the site's `journey-kits/`, so the next site can take it
+  too. `add-kit.cjs <site>` lists the site's own kits beside the skill's.
+- A world may now be photographs or a cloud alone, with no ground and nothing built.
+
 ## 1.0.0
 
 Four kinds of site where there was one: a world built in code, a product on a stage, a film
