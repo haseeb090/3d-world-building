@@ -615,8 +615,9 @@ Version 2.0.0. What was checked, and what was not:
   pacing rules, the lighter picture and the tests that hold them are the same engine's; the pictures
   ask more of a card than they did in 1.1. `measuring.md` in the skill has the scripts, and your agent
   can run them on your site.
-- **Not repeated since 1.1:** Linux, the install from the npm registry, and Node 20.9. Nothing has been
-  run on macOS.
+- **On Linux** all thirty-seven were set up from the packed npm package, tested and built on Ubuntu with
+  Node 20.9, and GitHub tests and builds them again on Ubuntu with Node 22 to make the live gallery.
+- **Not repeated since 1.1:** the install from the npm registry itself. Nothing has been run on macOS.
 - **The owner's material.** The kits were tried by three agents, each given only the skill and a
   made-up client's files (three drinks labels and a packshot, a ten-second clip, a phone scan of
   a shop), and their sites were marked against a written rubric. Those files were made by code.
