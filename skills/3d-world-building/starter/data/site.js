@@ -13,12 +13,16 @@ export const navigation = [
   { href: "/about", label: "About" },
 ]
 
+// The title is what the browser's tab, a search engine and a shared link show. It may be given the way
+// the heading is set, in lines (a list, or breaks in it). A page without one does not build.
 export function createPageMetadata({ title, description = site.description, path = "/" }) {
+  const words = [title].flat().join(" ").replace(/\s+/g, " ").trim()
+  if (!words) throw new Error(`The page at ${path} has no title: give createPageMetadata one`)
   return {
-    title: path === "/" ? { absolute: title } : title,
+    title: path === "/" ? { absolute: words } : words,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, siteName: site.name, type: "website" },
+    openGraph: { title: words, description, url: path, siteName: site.name, type: "website" },
   }
 }
 

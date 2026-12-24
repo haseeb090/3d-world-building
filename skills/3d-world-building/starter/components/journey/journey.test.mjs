@@ -853,6 +853,14 @@ test("an address that is not there has a page of the site's own, with a way back
   assert.ok(action?.[0] && action[1]?.startsWith("/"), "LOST_COPY.action leads back into the site")
 })
 
+test("a page has a title in words, however its heading is set", async () => {
+  const { createPageMetadata } = await import("../../data/site.js")
+  const titled = (title) => createPageMetadata({ title, path: "/about" })
+  assert.equal(titled(["Hung up", "to dry"]).title, "Hung up to dry")
+  assert.equal(titled("A tooth for\nevery link").openGraph.title, "A tooth for every link")
+  assert.throws(() => titled(undefined), /no title/)
+})
+
 test("a journey's poster is a picture the site has", () => {
   // The still shown where WebGL cannot run (`poster`; `scripts/shoot.cjs --poster` takes it).
   for (const journey of journeys.filter((item) => item.poster)) {

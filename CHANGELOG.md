@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.1
+
+- **Three pages have their title.** The second pages of `cycle`, `letterpress` and `factory` set their
+  heading in lines, and the title for the browser's tab and for a shared link could not read one set
+  that way: it came out empty. A title now reads a heading however it is set, and a page without one
+  does not build.
+- `factory`'s headings had no space between their lines in the page's text, so a search engine read
+  "Pressedto shape". They have one now. Nothing is drawn differently.
+
 ## 2.0.0
 
 Pictures that look photographed. Everything a site is drawn with was made again: what things are made

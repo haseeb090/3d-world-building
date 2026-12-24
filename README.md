@@ -591,7 +591,8 @@ skills/3d-world-building/
 
 ## Status
 
-Version 2.0.0. What was checked, and what was not:
+Version 2.0.1. It gives three pages the title they lacked in 2.0.0 and draws nothing differently, so what
+was looked at for 2.0.0 stands. What was checked, and what was not:
 
 - **All thirty-seven examples** were scaffolded, tested and built for production on Windows 11 with
   Node 22.17, and served as static files, as the live gallery is.
@@ -617,7 +618,10 @@ Version 2.0.0. What was checked, and what was not:
   can run them on your site.
 - **On Linux** all thirty-seven were set up from the packed npm package, tested and built on Ubuntu with
   Node 20.9, and GitHub tests and builds them again on Ubuntu with Node 22 to make the live gallery.
-- **Not repeated since 1.1:** the install from the npm registry itself. Nothing has been run on macOS.
+- **From the npm registry** 2.0.0 was installed the way a stranger would. All thirty-seven were tested and
+  built from it on Ubuntu with Node 22, and seven on Windows 11, one of them with a label of its own.
+  What it puts in an agent, and what the Claude Code plugin brings, are the same files. Nothing has
+  been run on macOS.
 - **The owner's material.** The kits were tried by three agents, each given only the skill and a
   made-up client's files (three drinks labels and a packshot, a ten-second clip, a phone scan of
   a shop), and their sites were marked against a written rubric. Those files were made by code.
