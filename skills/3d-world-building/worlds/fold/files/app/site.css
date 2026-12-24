@@ -1,0 +1,152 @@
+/* Fold: big, round-shouldered type straight on cobalt. */
+.wordmark {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* Before the room is drawn, and where it cannot be: its wall, and on the second page lit paper. */
+.journey-root {
+  --journey-veil: linear-gradient(#0a2f86, #1546ae 45%, #1749b2);
+}
+
+.journey-root:has(.journey-main[data-ui="light"]) {
+  --journey-veil: linear-gradient(#f0dbb6, #e9cd9c);
+}
+
+.journey-main[data-ui] {
+  --journey-shade: 12%;
+}
+
+.journey-main[data-ui="light"] {
+  --journey-scrim: #f4e3c3;
+}
+
+/* The wall is deep enough for white type as it is: the header needs no shade of its own. */
+body:has(.journey-main) .site-header::before {
+  opacity: 0.25;
+}
+
+.journey-main .journey-panel--hero {
+  max-width: none;
+}
+
+.journey-main .journey-panel--hero h1 {
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.86;
+  text-wrap: balance;
+}
+
+/* On a wide window the opening words stand at its head, on the wall, over the sheet: the title at
+   one end, the rest at the other, and the bare stand between them. */
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-beat--opening {
+    --head: clamp(4.4rem, 13vh, 8rem);
+    justify-content: flex-start;
+    padding-top: var(--head);
+  }
+
+  /* They keep their place until they go: so near the top, they would run under the header. */
+  .journey-main .journey-beat--opening .journey-panel {
+    position: sticky;
+    top: var(--head);
+  }
+
+  /* On the strip of bare table between the sheet and the edge. */
+  .journey-main .journey-cue {
+    bottom: 13.5vh;
+  }
+}
+
+@media (min-width: 768px) and (min-height: 601px) and (orientation: landscape) {
+  .journey-main .journey-panel--hero {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 19vw, 20rem);
+    grid-template-rows: auto 1fr;
+    column-gap: 2rem;
+  }
+
+  .journey-main .journey-panel--hero h1 {
+    max-width: 5.6em;
+    grid-row: 1 / span 2;
+  }
+
+  .journey-main .journey-panel--hero .journey-lede {
+    margin: 0.35rem 0 1.5rem;
+  }
+}
+
+.journey-main .journey-panel--title h1,
+.journey-main .journey-panel--sheet h2 {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+}
+
+/* A phone held sideways has little height: it keeps the page's own small type (journey.css), in a
+   column narrow enough to stand clear of the paper. */
+@media (min-height: 601px) {
+  .journey-main .journey-panel--hero h1 {
+    margin-bottom: 1.2rem;
+    font-size: clamp(3.4rem, 8.8vw, 10rem);
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    font-size: clamp(2.6rem, 4.9vw, 5.2rem);
+  }
+
+  .journey-main .journey-panel--sheet p,
+  .journey-main .journey-lede {
+    font-size: clamp(1.1rem, 1.35vw, 1.32rem);
+    line-height: 1.45;
+  }
+}
+
+@media (max-height: 600px) {
+  .journey-main :is(.journey-panel--hero, .journey-panel--title) .journey-lede {
+    max-width: 20rem;
+  }
+}
+
+/* (Sideways, a phone has the lamp's ring where the lines would end.) */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-panel--title .journey-lede {
+    max-width: 31vw;
+  }
+}
+
+/* As much of a small window as of a large one, so the words never reach the paper. */
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-panel--sheet {
+    max-width: clamp(18rem, 29vw, 32rem);
+  }
+}
+
+/* (In a tall window white things stand behind it.) */
+@media (orientation: portrait) {
+  body:has(.journey-main) .site-header::before {
+    opacity: 1;
+  }
+}
+
+.journey-main .journey-panel--sheet p,
+.journey-main .journey-lede {
+  max-width: 28rem;
+  font-weight: 450;
+}
+
+/* A plain rounded slab, cut like the paper: one corner square. */
+.primary-button {
+  --round: 1.1rem 1.1rem 0.15rem 1.1rem;
+  padding: 1rem 1.6rem;
+  font-size: 1.08rem;
+  font-weight: 650;
+}
+
+@media (max-height: 600px) {
+  .primary-button {
+    padding-block: 0.7rem;
+  }
+}

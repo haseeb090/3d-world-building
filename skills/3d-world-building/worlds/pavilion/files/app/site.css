@@ -1,0 +1,470 @@
+/* Pavilion: laid out as an architect's monograph. One very large line across the head of the
+   picture, hairlines, and a narrow column of text low down, each beat's on its own column of twelve.
+   Along the foot stand the hours of the day, under the arc the sun goes through: a small sun moves
+   along it as the page is read. */
+.wordmark {
+  gap: 0.75rem;
+  font-size: 1.06rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.wordmark__mark {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.desktop-nav {
+  font-size: 0.95rem;
+}
+
+.nav-shell {
+  padding-bottom: clamp(0.7rem, 1.6vh, 0.95rem);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+}
+
+.journey-main .journey-panel :is(h1, h2) {
+  font-stretch: 86%;
+  font-weight: 420;
+  letter-spacing: -0.035em;
+  line-height: 0.86;
+}
+
+.journey-main .journey-panel--sheet p,
+.journey-main .journey-lede {
+  color: var(--journey-text);
+  font-size: 1.02rem;
+  letter-spacing: 0.002em;
+  line-height: 1.5;
+}
+
+/* The shade behind the words leans to no colour: sunlit concrete and the lamps stay warm in it. */
+.journey-main[data-journey][data-ui="dark"] {
+  --journey-scrim: #15171a;
+}
+
+/* A light title may cross the lamp and the evening sky: it brings its own dusk. */
+.journey-main[data-ui="dark"] .journey-panel > :is(h1, h2) {
+  text-shadow: 0 0 0.06em rgb(21 23 26 / 0.4), 0 0 0.28em rgb(21 23 26 / 0.5), 0 0 0.7em rgb(21 23 26 / 0.45);
+}
+
+/* The words under a title. (Sticky where it stands anyway: from its `bottom` the page knows where
+   the picture is to be darkened.) */
+.journey-main .column {
+  position: sticky;
+}
+
+.journey-main .journey-panel .column > * {
+  max-width: none;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.journey-main .journey-panel .column > * + * {
+  margin-top: 1.1rem;
+}
+
+/* The button is one line of the column, ruled off, with an arrow at its end. */
+.journey-main :is(.primary-button, .text-link) {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid var(--journey-line);
+  background: none;
+  color: var(--journey-text);
+  font-size: 1.02rem;
+  font-weight: 500;
+  line-height: 1.3;
+  pointer-events: auto;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+/* Only the words that show can be pressed. */
+.journey-main .journey-beat:is([data-words="next"], [data-words="past"]) .journey-panel a {
+  pointer-events: none;
+}
+
+.journey-main .journey-panel--bare .primary-button:hover {
+  background: none;
+}
+
+.journey-main :is(.primary-button, .text-link):hover {
+  box-shadow: none;
+  translate: none;
+}
+
+.journey-main :is(.primary-button, .text-link)::after {
+  content: "\2192";
+  transition: translate 300ms var(--ease-out);
+}
+
+.journey-main :is(.primary-button, .text-link):hover::after {
+  translate: 0.3rem 0;
+}
+
+/* The notes are drawn as fine as the drawings. */
+.journey-main .journey-cue path,
+.journey-main .journey-note .journey-note__marks path {
+  stroke: var(--journey-mark);
+  stroke-width: 1;
+}
+
+.journey-main .journey-note .journey-note__text b {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* A phone, and any window taller than it is wide: the words stand at the foot. */
+@media (max-width: 767px) and (min-height: 481px), (orientation: portrait) {
+  .journey-main .journey-panel > :is(h1, h2) {
+    margin-bottom: 0.25em;
+    font-size: clamp(3.1rem, 16.4vw, 6.8rem);
+    text-wrap: balance;
+  }
+
+  /* It reaches up behind the title, so that the shade does. */
+  .journey-main .column {
+    bottom: 4.2rem;
+    margin-top: -5rem;
+    padding-top: 5rem;
+  }
+
+  .journey-main:has(.journey-beat--evening[data-words="up"]) {
+    --journey-shade-foot: 64%;
+  }
+
+  /* In the morning the title lies on the water: the mist comes up thinner behind it. */
+  .journey-main[data-ui="light"]::before {
+    background: linear-gradient(transparent calc(var(--copy-y, 60vh) - 26vw), color-mix(in srgb, var(--journey-scrim) 72%, transparent) calc(var(--copy-y, 60vh) + 5rem), color-mix(in srgb, var(--journey-scrim) 88%, transparent) calc(var(--copy-y, 60vh) + 11rem));
+  }
+}
+
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-main {
+    --journey-beat: 165vh;
+    --big: min(13.55vw, 28vh);
+    --plate-foot: clamp(4.4rem, 7.6vh, 4.8rem); /* the footer comes in under it */
+  }
+
+  /* (The palettes on trial stand between its two ends, and need no room of their own under it.) */
+  body:has(.journey-main) .site-footer {
+    padding-block: 0;
+  }
+
+  .site-footer .footer-base {
+    padding-bottom: 0.9rem;
+  }
+
+  .journey-main .journey-beat--right {
+    padding-right: var(--gutter);
+  }
+
+  .journey-main .journey-beat--opening {
+    justify-content: flex-start;
+    padding-block: 0;
+  }
+
+  /* A beat's panel is the whole window, in twelve columns. It stands still for as long as its beat
+     lasts (it may reach half a window past either end of it), and its words come and go in place. */
+  .journey-main .journey-panel,
+  .journey-main :is(.journey-panel--hero, .journey-panel--title, .journey-panel--sheet) {
+    --copy: 10;
+    top: 0;
+    display: grid;
+    max-width: none;
+    height: 100svh;
+    flex: none;
+    padding: clamp(6.2rem, 13vh, 7.4rem) 0 var(--plate-foot);
+    column-gap: 1.5rem;
+    grid-template: auto 1fr auto / repeat(12, minmax(0, 1fr));
+    pointer-events: none;
+  }
+
+  .journey-main[data-live] .journey-panel {
+    position: sticky;
+    margin-block: -50svh;
+  }
+
+  .journey-main[data-live] .journey-beat--opening .journey-panel {
+    margin-block: 0 -66svh;
+  }
+
+  .journey-main[data-live] .journey-beat:last-child .journey-panel {
+    margin-bottom: -4rem;
+  }
+
+  .journey-main .journey-panel a {
+    scroll-margin-bottom: 60svh;
+  }
+
+  .journey-main .journey-panel > :is(h1, h2) {
+    margin: 0 0 0 -0.045em;
+    font-size: var(--big);
+    grid-column: var(--title, 1) / -1;
+    grid-row: 1;
+    white-space: nowrap;
+  }
+
+  .journey-main .column {
+    bottom: var(--plate-foot);
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--journey-line);
+    grid-column: var(--copy) / span 3;
+    grid-row: 3;
+  }
+
+  /* Under the roof the words stand where the picture is quiet: on the paving, and on the rug. */
+  .journey-main .journey-beat--wall .journey-panel {
+    --title: 7;
+    --copy: 7;
+  }
+
+  /* (Clear of the sun that comes through the birch.) */
+  .journey-main .journey-beat--wall .column {
+    padding-right: 1.6rem;
+  }
+
+  .journey-main .journey-beat--room .journey-panel {
+    --title: 4;
+    --copy: 6;
+  }
+
+  .journey-main .journey-beat--more .journey-panel {
+    --title: 4;
+    --copy: 4;
+  }
+
+  /* From above, the pool is the page: the title lies on it. */
+  .journey-main .journey-panel--title {
+    --title: 4;
+    --copy: 8;
+    grid-template-rows: 1fr auto auto;
+  }
+
+  .journey-main .journey-panel--title > h1 {
+    grid-row: 3;
+  }
+
+  .journey-main .journey-panel--title .column {
+    bottom: calc(var(--plate-foot) + var(--big) * 0.86 + 1.6rem);
+    margin-bottom: 1.6rem;
+    grid-row: 2;
+  }
+
+  /* The hours are always there, and so is the little shade under them. The words bring their own: a
+     thin one on the morning's mist, and none on water that is dark by itself. */
+  .journey-main:has(.journey-rail)::before {
+    background: radial-gradient(40% 30% at 18% 96%, color-mix(in srgb, var(--journey-scrim) 64%, transparent), transparent);
+    opacity: 1;
+  }
+
+  /* (The water of the still that stands there without WebGL is darker than the morning's.) */
+  .journey-root.journey-root[data-flat] .journey-main:has(.journey-rail)::before {
+    background: radial-gradient(42% 30% at 17% 95%, color-mix(in srgb, var(--journey-scrim) 74%, transparent) 20%, transparent);
+    opacity: 1;
+  }
+
+  .journey-root[data-flat] .journey-main .journey-rail a span {
+    opacity: 1;
+  }
+
+  .journey-main[data-journey][data-ui="light"] {
+    --journey-shade: 46%;
+  }
+
+  .journey-main:has(:is(.journey-beat--evening, .journey-beat--intro)[data-words="up"]) {
+    --journey-shade: 0%;
+  }
+
+  /* The hours, under the sun's arc. */
+  .journey-main .journey-rail {
+    --high: clamp(1.6rem, 4.6vh, 2.9rem);
+    top: auto;
+    right: auto;
+    bottom: var(--plate-foot);
+    left: var(--gutter);
+    width: clamp(20rem, 34vw, 33rem);
+    transform: none;
+  }
+
+  .journey-main .journey-rail ol {
+    border-top: 1px solid var(--journey-line);
+    grid-template-columns: repeat(4, 1fr);
+    justify-items: start;
+  }
+
+  .journey-main .journey-rail li {
+    padding-top: 0.45rem;
+  }
+
+  .journey-main .journey-rail a::after {
+    display: none;
+  }
+
+  .journey-main .journey-rail a span,
+  .journey-main .journey-rail a:not([aria-current]) span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  .journey-main .journey-rail a:not([aria-current], :hover, :focus-visible) span {
+    opacity: 0.9;
+  }
+
+  .journey-main .journey-rail::before {
+    position: absolute;
+    height: calc(var(--high) * 2);
+    border: 1px solid var(--journey-line);
+    border-radius: 50%;
+    clip-path: inset(0 0 50%);
+    content: "";
+    inset: calc(var(--high) * -1) 0 auto;
+    pointer-events: none;
+  }
+
+  .journey-main .journey-rail::after {
+    --turn: calc(var(--journey-progress, 0) * 180deg);
+    position: absolute;
+    top: calc(var(--high) * -1 * sin(var(--turn)));
+    left: calc(50% - 50% * cos(var(--turn)));
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--j-accent);
+    content: "";
+    pointer-events: none;
+    translate: -50% -50%;
+  }
+
+  .journey-main .journey-cue {
+    bottom: var(--plate-foot);
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+
+  .journey-main[data-ui="light"] :is(.journey-rail a span, .journey-cue) {
+    text-shadow: none;
+  }
+}
+
+/* Between a phone and a desk the column takes a wider share. */
+@media (min-width: 768px) and (max-width: 1180px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-panel .column {
+    grid-column: 8 / -1;
+  }
+
+  .journey-main .journey-panel > :is(h1, h2) {
+    grid-column: 1 / -1;
+  }
+
+  .journey-main .journey-beat--wall .journey-panel > h2 {
+    justify-self: end;
+  }
+
+  /* (A window as high as that has the sky at its end: there it stands on the underside of the roof.) */
+  @media (min-height: 601px) {
+    .journey-main .journey-beat--wall .journey-panel > h2 {
+      grid-column: 7 / -1;
+      justify-self: start;
+    }
+  }
+
+  .journey-main .journey-cue {
+    display: none;
+  }
+}
+
+/* A phone held sideways has the same page, set closer, and no room for the notes beside the copy. */
+@media (min-width: 768px) and (orientation: landscape) and (max-height: 600px), (max-height: 480px) and (orientation: landscape) {
+  .journey-main {
+    --big: min(13.55vw, 25vh);
+  }
+
+  /* Here the words cross the house's light on the water. */
+  .journey-main:has(:is(.journey-beat--evening, .journey-beat--intro)[data-words="up"]) {
+    --journey-shade: 45%;
+  }
+
+  .journey-main :is(.journey-panel--hero, .journey-panel--title, .journey-panel--sheet) {
+    max-height: none;
+    padding-top: 4.5rem;
+    overflow: visible;
+  }
+
+  .journey-main .journey-panel .column {
+    grid-column: 6 / -1;
+  }
+
+  .journey-main .journey-panel--title .column {
+    bottom: var(--plate-foot);
+    margin-bottom: 0;
+    align-self: end;
+    grid-column: 8 / -1;
+    grid-row: 3;
+  }
+
+  .journey-main .journey-panel :is(p, .primary-button, .text-link) {
+    font-size: 0.94rem;
+    line-height: 1.4;
+  }
+
+  .journey-main .journey-rail {
+    width: 19rem;
+  }
+
+  .journey-main .journey-note {
+    display: none;
+  }
+
+  /* The title starts right under the header, so the header's shade ends at its rule. */
+  body:has(.journey-main) .site-header::before {
+    inset: 0;
+  }
+}
+
+/* (In the lowest the hours are the progress bar along the foot, which needs no shade.) */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-main {
+    --plate-foot: 1.6rem;
+  }
+
+  .journey-main .journey-beat:last-child {
+    --plate-foot: 3.4rem; /* the footer comes in under it */
+  }
+
+  .journey-main .journey-panel--sheet .column {
+    max-width: none;
+    padding-top: 0.6rem;
+  }
+
+  .journey-main .journey-panel--sheet .column :is(.primary-button, .text-link) {
+    padding-top: 0.6rem;
+  }
+
+  .journey-main:has(.journey-rail)::before {
+    opacity: 0;
+  }
+}
+
+/* An upright tablet has room for larger words. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .journey-main .journey-panel .column {
+    max-width: 36rem;
+  }
+
+  .journey-main .journey-panel :is(p, .primary-button, .text-link) {
+    font-size: 1.3rem;
+  }
+}
+
+/* An address that is not there: the plate ends where the footer begins. */
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-root[data-still] .journey-main .journey-panel--title {
+    height: auto;
+    flex: 1 0 auto;
+  }
+}

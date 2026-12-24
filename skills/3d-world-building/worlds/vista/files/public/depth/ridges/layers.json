@@ -1,0 +1,66 @@
+{
+ "width": 1536,
+ "height": 1024,
+ "layers": [
+  {
+   "name": "dusk",
+   "image": "dusk.webp",
+   "depth": "dusk-depth.png",
+   "box": [
+    0.0,
+    -0.35156,
+    1.0,
+    0.70312
+   ],
+   "near": 50.0908,
+   "far": 228.2609,
+   "flow": "dusk-flow.png"
+  },
+  {
+   "name": "ridge",
+   "image": "ridge.webp",
+   "depth": "ridge-depth.png",
+   "box": [
+    0.0,
+    0.37109,
+    1.0,
+    1.0
+   ],
+   "near": 17.6157,
+   "far": 48.1272,
+   "flow": "ridge-flow.png"
+  },
+  {
+   "name": "foot",
+   "image": "foot.webp",
+   "depth": "foot-depth.png",
+   "box": [
+    0.0,
+    0.71094,
+    0.72201,
+    1.0
+   ],
+   "near": 15.355,
+   "far": 26.6097
+  },
+  {
+   "name": "pines",
+   "image": "pines.webp",
+   "depth": "pines-depth.png",
+   "box": [
+    0.37109,
+    0.46875,
+    1.0,
+    1.0
+   ],
+   "near": 4.0,
+   "far": 10.9892,
+   "past": [
+    0,
+    0,
+    0.25,
+    0.6
+   ]
+  }
+ ]
+}

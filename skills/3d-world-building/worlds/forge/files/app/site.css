@@ -1,0 +1,202 @@
+/* Forge: capitals as narrow and as heavy as bar stock, right across the window. */
+.wordmark {
+  font-size: 1.7rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.desktop-nav {
+  font-size: 1.05rem;
+}
+
+/* The foot of the last picture is black: a shade there would only dull the last line of the words. */
+body:has(.journey-main) footer.site-footer::before {
+  content: none;
+}
+
+.journey-main {
+  --journey-start: 0.9; /* the copy stands at the foot of the window */
+  --journey-shade: 0%; /* and in the dark: a shade there would only take light off the steel */
+  --forge-foot: clamp(2.2rem, 6vh, 4rem);
+}
+
+/* On a phone too the first words stand in the dark, and the steel is just over them. */
+.journey-main:has(.journey-beat--opening[data-words="up"]) {
+  --journey-shade-foot: 0%;
+}
+
+/* The bar is drawn out by the scroll itself, and the first screen of that counts nearly twice. */
+.journey-main .journey-beat--drawn {
+  min-height: 170vh;
+}
+
+.journey-main .journey-rail a {
+  font-family: var(--body);
+  font-size: 0.95rem;
+}
+
+.journey-main .journey-panel :is(h1, h2) {
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 0.86;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.journey-main .journey-panel :is(p, .journey-lede) {
+  max-width: 25rem;
+  font-size: clamp(1.1rem, 1.3vw, 1.32rem);
+  line-height: 1.45;
+}
+
+.journey-main .journey-panel--title h1,
+.journey-main .journey-panel--sheet h2 {
+  font-size: clamp(3.4rem, min(8.3vw, 15.5svh), 13rem);
+  line-height: 0.93; /* a comma clears the capitals under it */
+}
+
+/* The way on is a bar of stock, cut square. */
+.primary-button {
+  --round: 2px;
+  padding: 0.95rem 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* In a low window the title of the opening reaches as far down as the rail: it stands lower there. */
+@media (min-width: 768px) and (min-aspect-ratio: 19/10) {
+  .journey-main .journey-rail {
+    top: 60%;
+  }
+}
+
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  /* The opening: the title from edge to edge along the top, the rest at the foot on the right. */
+  .journey-main .journey-beat--opening:has(.journey-panel--hero) {
+    align-items: stretch;
+    padding: clamp(4.6rem, 10.5vh, 6.4rem) var(--gutter) var(--forge-foot);
+  }
+
+  .journey-main .journey-panel--hero {
+    display: grid;
+    max-width: none;
+    flex: 1;
+    container-type: inline-size;
+    grid-template-columns: 1fr min(25rem, 36vw);
+    grid-template-rows: auto 1fr auto auto;
+  }
+
+  .journey-main .journey-panel--hero h1 {
+    margin: 0;
+    font-size: min(21cqi, 46svh);
+    grid-column: 1 / -1;
+    white-space: nowrap;
+  }
+
+  .journey-main .journey-panel--hero .journey-lede {
+    margin: 0 0 1.4rem;
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .journey-main .journey-panel--hero .journey-actions {
+    grid-column: 2;
+    grid-row: 4;
+  }
+
+  /* Every other one at the foot of the window: on the right while the knife is made, and once it is
+     whole on the left, under its handle and in line with the name. */
+  .journey-main .journey-beat:not(:has(.journey-panel--hero)) {
+    justify-content: flex-end;
+    padding-bottom: var(--forge-foot);
+  }
+
+  .journey-main .journey-beat:not(:has(~ .journey-beat)) {
+    padding-bottom: 1.2rem;
+  }
+
+  .journey-main .journey-panel:not(.journey-panel--hero) {
+    width: max(24rem, 40vw);
+    max-width: none;
+  }
+
+  .journey-main .journey-panel--sheet {
+    top: auto;
+    bottom: var(--forge-foot);
+  }
+}
+
+@media (max-width: 767px) and (min-height: 481px), (orientation: portrait) {
+  .journey-main .journey-panel--hero h1 {
+    font-size: min(30vw, 14svh); /* (the steel is seen over it, with a phone's own bars showing too) */
+  }
+
+  .journey-main .journey-panel--title h1,
+  .journey-main .journey-panel--sheet h2 {
+    font-size: clamp(3.2rem, 17vw, 5.4rem);
+  }
+}
+
+/* An upright tablet has room for larger words. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .journey-main .journey-panel--hero h1 {
+    font-size: 21vw;
+  }
+
+  .journey-main .journey-panel--title h1 {
+    font-size: 14vw;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    font-size: 13vw;
+  }
+
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    max-width: 31rem;
+    font-size: 1.3rem;
+  }
+}
+
+/* A phone held sideways: the opening's title a little smaller, so that all of it has room. */
+@media (max-height: 480px) and (orientation: landscape) {
+  /* (Beside the glowing end of the bar, not on it.) */
+  .journey-main .journey-beat--drawn {
+    padding-right: var(--gutter);
+  }
+
+  .journey-main .journey-beat--opening:has(.journey-panel--hero) {
+    padding-top: 3.4rem;
+  }
+
+  .journey-main .journey-panel--hero h1 {
+    font-size: min(18.8cqi, 38svh);
+  }
+
+  .journey-main .journey-lede {
+    margin-bottom: 0.7rem;
+    font-size: 0.92rem;
+    line-height: 1.4;
+  }
+
+  /* (The hot steel is at the middle: the words run along the foot, and the button ends their line.) */
+  .journey-main .journey-panel--hero {
+    align-items: end;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .journey-main .journey-panel--hero .journey-lede {
+    margin: 0;
+    grid-column: 1;
+  }
+
+  .journey-main .journey-panel--hero .journey-actions {
+    grid-row: 3;
+  }
+
+  .primary-button {
+    padding: 0.7rem 1.2rem;
+  }
+}

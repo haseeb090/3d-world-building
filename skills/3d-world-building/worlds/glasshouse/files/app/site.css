@@ -1,0 +1,129 @@
+/* The palm house: each view is a plate in a book of plants, its caption small and centred at the foot. */
+.wordmark {
+  font-size: 1.2rem;
+  font-weight: 400;
+}
+
+/* (The face stands high in its line: brought level with the links.) */
+.wordmark span {
+  translate: 0 0.08em;
+}
+
+.desktop-nav {
+  font-size: 1.06rem;
+}
+
+/* Up among the crowns the view is bright glass where the chapters are named: there they go dark. */
+.journey-main .journey-rail a {
+  transition: color 500ms var(--ease-out);
+}
+
+.journey-root:not([data-flat]) .journey-main:has(.journey-beat--canopy[data-here]) .journey-rail a {
+  --journey-halo: none;
+  --journey-scrim: transparent;
+  color: var(--j-ink);
+}
+
+.journey-main .journey-beat {
+  justify-content: flex-end;
+  padding-bottom: clamp(2.4rem, 5.5vh, 3.8rem);
+  text-align: center;
+}
+
+/* At a page's very end the last words go up before the footer, no further than they must. */
+.journey-main .journey-beat:where(:last-of-type:not(:first-of-type)) {
+  padding-bottom: 1rem;
+}
+
+.journey-main .journey-panel {
+  top: auto;
+  bottom: clamp(2.4rem, 5.5vh, 3.8rem);
+}
+
+.journey-main .journey-panel--hero,
+.journey-main .journey-panel--title {
+  bottom: auto;
+  max-width: 76rem;
+}
+
+.journey-main .journey-panel--hero h1 {
+  margin-bottom: 1.1rem;
+  font-size: clamp(3.2rem, 7.9vw, 8.6rem);
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+
+.journey-main .journey-panel--title h1 {
+  margin-bottom: 0.9rem;
+  font-size: clamp(2.6rem, 5vw, 5rem);
+  letter-spacing: -0.03em;
+}
+
+.journey-main .journey-panel--sheet {
+  max-width: 35rem;
+}
+
+.journey-main .journey-panel--sheet h2 {
+  margin-bottom: 0.6rem;
+  font-size: clamp(1.7rem, 2.5vw, 2.5rem);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.journey-main .journey-panel--sheet p,
+.journey-main .journey-lede {
+  margin-inline: auto;
+  color: var(--journey-text);
+  font-size: clamp(1.08rem, 1.22vw, 1.24rem);
+  line-height: 1.42;
+  text-wrap: balance;
+}
+
+.journey-main .journey-panel--sheet p {
+  max-width: 29em;
+  margin-bottom: 0.7rem;
+}
+
+.journey-main .journey-lede {
+  max-width: 52rem;
+  margin-bottom: 1.2rem;
+}
+
+.journey-main .journey-actions {
+  justify-content: center;
+}
+
+/* The button is a plant's label, held by two screws. */
+.primary-button {
+  --screw: color-mix(in srgb, var(--j-on-button) 58%, var(--j-button));
+  --round: 0.18rem;
+  position: relative;
+  padding: 0.95rem 2.1rem;
+  font-family: var(--display);
+}
+
+.primary-button::before {
+  position: absolute;
+  background:
+    radial-gradient(circle, var(--screw) 0 0.13rem, transparent 0.16rem) left center / 0.4rem 0.4rem no-repeat,
+    radial-gradient(circle, var(--screw) 0 0.13rem, transparent 0.16rem) right center / 0.4rem 0.4rem no-repeat;
+  content: "";
+  inset: 0 0.75rem;
+  pointer-events: none;
+}
+
+/* An upright tablet has room for larger words. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .journey-main .journey-panel--hero h1 {
+    font-size: 10.4vw;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    font-size: 4.9vw;
+  }
+
+  .journey-main .journey-panel--sheet p,
+  .journey-main .journey-lede {
+    font-size: 1.26rem;
+  }
+}

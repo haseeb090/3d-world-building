@@ -1,0 +1,144 @@
+/* Neap: one family, large and tight, at the left middle, straight on the sea. */
+.wordmark {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.desktop-nav {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-beat--opening {
+    justify-content: center;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    max-width: 7.2em; /* two short lines, clear of what stands on the water */
+  }
+}
+
+/* With no WebGL the devices are drawn on a plain night: the sky, the last light, the sea. */
+.journey-root[data-flat] .journey-backdrop {
+  background: linear-gradient(#030b1a, #123750 44%, #6ea6b4 59.7%, #0c2b3d 60%, #020710 88%);
+}
+
+.journey-main .journey-panel--hero {
+  max-width: 40rem;
+}
+
+.journey-main .journey-panel--hero h1 {
+  font-size: clamp(3rem, 6.4vw, 7.4rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 0.96;
+}
+
+.journey-main .journey-panel--title h1,
+.journey-main .journey-panel--sheet h2 {
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.journey-main .journey-panel--sheet h2 {
+  font-size: clamp(2.3rem, 4vw, 4.4rem);
+}
+
+/* A large window: the column grows with its type, so that a title breaks where it does on a smaller one. */
+@media (min-width: 1680px) and (orientation: landscape) {
+  .journey-main .journey-panel--hero {
+    max-width: 48rem;
+  }
+
+  .journey-main .journey-panel--sheet {
+    max-width: 32rem;
+  }
+}
+
+.journey-main .journey-panel--sheet p,
+.journey-main .journey-lede {
+  max-width: 26rem;
+  text-wrap: pretty;
+  font-size: clamp(1.05rem, 1.22vw, 1.26rem);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* The night runs through on its own long scroll: the point round the curve, the sea with it. */
+.journey-main .journey-beat[data-journey-beat="tide"] {
+  min-height: 300vh;
+}
+
+.primary-button,
+.journey-main .product-variants__one {
+  --round: 999px;
+  border-radius: 999px;
+}
+
+.primary-button {
+  padding: 0.95rem 1.6rem;
+  font-weight: 700;
+}
+
+/* An upright tablet has room for larger words. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .journey-main .journey-panel--hero h1 {
+    font-size: 9.2vw;
+  }
+
+  .journey-main .journey-panel--title h1 {
+    font-size: 8vw;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    font-size: 7vw;
+  }
+
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    max-width: 32rem;
+    font-size: 1.28rem;
+  }
+}
+
+/* A phone held sideways: the words keep to the left of the phone. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-panel--hero {
+    max-width: 46vw;
+  }
+
+  .journey-main .journey-panel--hero h1 {
+    font-size: min(13svh, 5.8vw);
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    font-size: min(10.6svh, 4.7vw);
+  }
+
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    max-width: 38vw;
+    font-size: 0.94rem;
+    line-height: 1.42;
+  }
+
+  /* (The tablet stands nearer to them.) */
+  .journey-main .journey-beat--yours .journey-panel--sheet p {
+    max-width: 35vw;
+  }
+
+  .primary-button {
+    padding: 0.65rem 1.2rem;
+  }
+}
+
+/* A squarer window (a tablet held sideways, half a large screen): the scene keeps its width there, so the
+   place of a thing in it goes by the window's width, and the words end before the tablet. */
+@media (min-width: 768px) and (orientation: landscape) and (max-aspect-ratio: 8/5) {
+  .journey-main .journey-beat--yours .journey-panel--sheet p {
+    max-width: calc(34.5vw - var(--gutter));
+  }
+}

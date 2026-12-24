@@ -1,0 +1,1464 @@
+/* The scene's page: beats, panels, the chapter rail, the cue, the notes, and the header and
+   footer over the world. Every colour here is a theme variable (--j-*, written out from
+   theme.js by app/layout.js), and the fonts are the theme's.
+
+   The page layer is where the site's own design starts from: type set straight on the scene, which
+   is shaded a little on the side the copy stands, and one neutral set of colour roles, in which
+   only links and the primary button take the accent. Design it for the subject in app/site.css;
+   keep the beats' heights, the panels' widths and the sticky top, which pace the ride. The page
+   says where the visitor is: data-here on the beat, data-words on each beat (next, up, past), data-side
+   on the page (the side the copy stands while it is up: left, right, center; none between), data-ui for
+   the scene's tone.
+
+   Registered so the tone swap can transition the tokens themselves. */
+@property --journey-text { syntax: "<color>"; inherits: true; initial-value: #808080; }
+@property --journey-text-2 { syntax: "<color>"; inherits: true; initial-value: #808080; }
+@property --journey-muted { syntax: "<color>"; inherits: true; initial-value: #808080; }
+@property --journey-link { syntax: "<color>"; inherits: true; initial-value: #808080; }
+@property --journey-line { syntax: "<color>"; inherits: true; initial-value: #808080; }
+@property --journey-bare { syntax: "<color>"; inherits: true; initial-value: #808080; }
+@property --journey-mark { syntax: "<color>"; inherits: true; initial-value: #808080; }
+@property --journey-pen { syntax: "<color>"; inherits: true; initial-value: #808080; }
+@property --journey-scrim { syntax: "<color>"; inherits: true; initial-value: #808080; }
+
+/* Dark scene: light type. */
+.journey-main {
+  --journey-text: var(--j-paper);
+  --journey-text-2: var(--j-paper-3);
+  --journey-muted: var(--j-paper-muted);
+  --journey-link: var(--j-accent-light);
+  --journey-line: rgb(var(--j-paper-rgb) / 0.22);
+  --journey-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  --journey-bare: var(--j-paper);
+  --journey-bare-shadow: 0 1px 24px rgb(var(--j-night-rgb) / 0.55);
+  --journey-mark: var(--j-paper);
+  --journey-pen: rgb(var(--j-soft-rgb));
+  --journey-halo: 0 0 3px rgb(var(--j-night-rgb) / 0.55), 0 0 9px rgb(var(--j-night-rgb) / 0.7), 0 0 20px rgb(var(--j-night-rgb) / 0.8);
+  --journey-scrim: var(--j-night);
+  --journey-shade: 68%; /* how deep the scene is shaded behind the copy */
+  --journey-shade-foot: 88%; /* and on a phone, where it stands at the foot of the picture */
+  --journey-beat: 135vh;
+  --journey-start: 0.5; /* how far down the window a beat begins to count: about where its copy comes to stand */
+  --copy-middle: 0.4;
+  position: relative;
+  overflow-x: clip; /* a box that stands out at the side would have a phone lay the whole page out wider */
+  transition:
+    --journey-text 500ms var(--ease-out), --journey-text-2 500ms var(--ease-out), --journey-muted 500ms var(--ease-out), --journey-link 500ms var(--ease-out), --journey-line 500ms var(--ease-out),
+    --journey-bare 500ms var(--ease-out), --journey-mark 500ms var(--ease-out), --journey-pen 500ms var(--ease-out),
+    --journey-scrim 500ms var(--ease-out);
+}
+
+/* Light scene: dark type. */
+.journey-main[data-ui="light"] {
+  --journey-text: var(--j-ink);
+  --journey-text-2: var(--j-ink-3);
+  --journey-muted: var(--j-ink-muted);
+  --journey-link: var(--j-accent-deep);
+  --journey-line: rgb(var(--j-ink-rgb) / 0.2);
+  --journey-shadow: 0 10px 30px rgb(var(--j-ink-2-rgb) / 0.12);
+  --journey-bare: var(--j-ink-2);
+  --journey-bare-shadow: none;
+  --journey-mark: var(--j-ink-2);
+  --journey-pen: var(--j-main);
+  --journey-halo: 0 0 1px var(--j-paper-2), 0 0 3px var(--j-paper-2), 0 0 7px var(--j-paper-2), 0 0 14px rgb(var(--j-paper-2-rgb) / 0.95);
+  --journey-scrim: var(--j-paper-2);
+  --journey-shade: 76%;
+}
+
+/* The site header is set straight on the scene, in the scene's tone, over a little shade at the head
+   of the window. */
+body:has(.journey-main) .site-header {
+  --journey-head: var(--j-night-rgb);
+  color: var(--j-paper);
+  text-shadow: 0 1px 2px rgb(var(--j-night-rgb) / 0.5), 0 0 14px rgb(var(--j-night-rgb) / 0.6);
+  transition: color 500ms var(--ease-out);
+}
+
+body:has(.journey-main[data-ui="light"]) .site-header {
+  --journey-head: var(--j-paper-2-rgb);
+  color: var(--j-ink);
+  text-shadow: none;
+}
+
+body:has(.journey-main) .site-header::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -3.5rem;
+  content: "";
+  pointer-events: none;
+}
+
+:where(body:has(.journey-main)) :where(.site-header)::before {
+  background: linear-gradient(rgb(var(--journey-head) / 0.62), rgb(var(--journey-head) / 0.34) 45%, rgb(var(--journey-head) / 0));
+}
+
+/* (Where no scene can be drawn it lies on the page's one still, and has to do for whatever that shows there.) */
+:where(body:has(.journey-root[data-flat])) :where(.site-header)::before {
+  background: linear-gradient(rgb(var(--journey-head) / 0.74), rgb(var(--journey-head) / 0.48) 45%, rgb(var(--journey-head) / 0));
+}
+
+.journey-main ::selection {
+  background: rgb(var(--j-soft-rgb));
+  color: var(--j-ink);
+}
+
+/* The stage is the shell's, behind every page. Until the scene has drawn, and for a moment each
+   time it cuts to another page's journey, it shows a veil: the sky of the theme's first light,
+   or of its last once the scene behind the copy is light, as a plain gradient. */
+.journey-root {
+  --journey-veil: linear-gradient(var(--j-veil-0) 0%, var(--j-veil-0) 26%, var(--j-veil-1) 62%, var(--j-veil-2) 100%);
+}
+
+.journey-root:has(.journey-main[data-ui="light"]) {
+  --journey-veil: linear-gradient(var(--j-veil-day-0) 0%, var(--j-veil-day-1) 48%, var(--j-veil-day-2) 100%);
+}
+
+.journey-backdrop {
+  position: fixed;
+  z-index: -1;
+  background: var(--journey-veil);
+  inset: 0;
+}
+
+.journey-root .journey-stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* Where WebGL cannot run: a still of the page's opening view (a journey's `poster`) stands where
+   the scene would, shaded behind the copy as the scene is. It is the one picture the page has, so
+   the copy keeps to the side that view leaves free, all the way down. */
+.journey-poster {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+}
+
+/* Words that hold only while there is a scene, such as how to turn a thing by hand, are left out of a page
+   where none can be drawn, and it may say something else in their place. */
+.journey-root[data-flat] .with-scene,
+.journey-root:not([data-flat]) .without-scene {
+  display: none;
+}
+
+@media (scripting: none) {
+  .with-scene {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  /* (A site shades its scene as little as each view allows. The still has the one shade, for them all;
+     the root said twice outranks the site's own.) */
+  .journey-root.journey-root[data-flat]:has(.journey-poster) .journey-main {
+    --journey-shade: 78%;
+  }
+
+  .journey-root.journey-root[data-flat]:has(.journey-poster) .journey-main[data-ui="light"] {
+    --journey-shade: 50%;
+  }
+
+  .journey-root:has(.journey-poster) .journey-main:has(.journey-beat--opening.journey-beat--left) .journey-beat {
+    align-items: flex-start;
+    padding-right: var(--gutter);
+  }
+
+  .journey-root:has(.journey-poster) .journey-main:has(.journey-beat--opening.journey-beat--right) .journey-beat {
+    align-items: flex-end;
+    padding-right: calc(var(--gutter) + 5rem);
+  }
+
+  .journey-root:has(.journey-poster) .journey-main:has(.journey-beat--opening.journey-beat--left)::before,
+  .journey-root:has(.journey-poster) .journey-main:has(.journey-beat--opening.journey-beat--right)::after {
+    opacity: 1;
+  }
+
+  .journey-root:has(.journey-poster) .journey-main:has(.journey-beat--opening.journey-beat--left)::after,
+  .journey-root:has(.journey-poster) .journey-main:has(.journey-beat--opening.journey-beat--right)::before {
+    opacity: 0;
+  }
+}
+
+/* A tall window shows the side of it where the subject stands, above the copy, and it sinks into the
+   colour the copy is shaded with. (The veil under it is a sky, and would stand between them as a pale
+   band.) */
+@media (orientation: portrait) {
+  .journey-poster {
+    height: 64%;
+    object-position: 70% 50%;
+  }
+
+  .journey-root.journey-root:has(.journey-poster) .journey-main::after {
+    height: auto;
+    background: linear-gradient(transparent 44%, var(--journey-scrim) 63.8%);
+    content: "";
+    inset: 0;
+    opacity: 1;
+  }
+
+  .journey-root:has(.journey-beat--opening.journey-beat--right) .journey-poster {
+    object-position: 30% 50%;
+  }
+}
+
+/* And the copy stands at the foot there, in the room under the still and in the full shade, on every
+   page: a site that sets its words at the head of a phone, or shades them less, does so for its scene.
+   (Said with the root twice, so that it outranks what the site's own sheet says of its scene.) */
+@media (max-width: 767px) and (min-height: 481px), (orientation: portrait) {
+  .journey-root.journey-root[data-flat]:has(.journey-poster) .journey-main {
+    --journey-start: 0.9;
+    --journey-shade-foot: 88%;
+  }
+
+  .journey-root.journey-root[data-flat]:has(.journey-poster) .journey-main .journey-beat {
+    justify-content: flex-end;
+  }
+
+  .journey-root.journey-root[data-flat]:has(.journey-poster) .journey-main .journey-beat .journey-panel {
+    position: sticky;
+    top: auto;
+    bottom: 4.2rem;
+  }
+}
+
+/* A page that is that picture and no more (StillPage.js): one window with the footer in it, whatever
+   length a site gives the opening of a ride. */
+body:has(> .journey-root[data-still]) {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
+.journey-root[data-still],
+.journey-root[data-still] .journey-main {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.journey-root.journey-root[data-still] .journey-main .journey-beat {
+  min-height: 0;
+  flex: 1 0 auto;
+}
+
+.journey-root.journey-root[data-still] .journey-main .journey-beat .journey-panel {
+  margin-block: 0;
+}
+
+.journey-root[data-still] .journey-main .journey-beat--center .journey-actions {
+  justify-content: center;
+}
+
+/* (It has its picture in full light from the first paint. The shade comes up behind the words once the
+   script says where they stand. Where no script will, the whole window is shaded.) */
+.journey-root.journey-root.journey-root[data-still] .journey-main:not([data-live])::before {
+  opacity: 1;
+}
+
+@media (scripting: enabled) {
+  .journey-root.journey-root.journey-root[data-still] .journey-main:not([data-live])::before {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-root.journey-root.journey-root[data-still] .journey-main:not([data-live])::after {
+    opacity: 0;
+  }
+}
+
+/* Hidden at once when the scene cuts; brought up slowly when it has something to show. */
+.journey-root .journey-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.journey-root .journey-stage[data-ready] canvas {
+  opacity: 1;
+  transition: opacity 1200ms var(--ease-out);
+}
+
+/* Beats: tall sections, each with one sticky panel. */
+.journey-main .journey-beat {
+  position: relative;
+  display: flex;
+  min-height: var(--journey-beat);
+  flex-direction: column;
+  align-items: flex-start;
+  padding-inline: var(--gutter);
+}
+
+.journey-main .journey-beat--right {
+  align-items: flex-end;
+  padding-right: calc(var(--gutter) + 5rem);
+}
+
+.journey-main .journey-beat--center {
+  align-items: center;
+}
+
+/* A page opens on its first beat, whatever its key: one screen, its title set on the scene. */
+.journey-main .journey-beat--opening {
+  min-height: 100svh;
+  justify-content: flex-end;
+  padding-top: 5rem;
+  padding-bottom: clamp(3.5rem, 13vh, 8.5rem);
+}
+
+.journey-main .journey-panel {
+  position: sticky;
+  top: clamp(5.5rem, 16vh, 9.5rem);
+  width: 100%;
+}
+
+.journey-main .journey-panel--hero,
+.journey-main .journey-panel--title {
+  position: relative;
+  top: auto;
+}
+
+/* Bare display text sits straight on the scene. */
+.journey-main .journey-panel--bare {
+  color: var(--journey-bare);
+  text-shadow: var(--journey-bare-shadow);
+}
+
+.journey-main .journey-panel--hero {
+  max-width: 44rem;
+}
+
+.journey-main .journey-panel--hero h1 {
+  margin: 0 0 1.4rem;
+  color: inherit;
+  font-size: clamp(2.9rem, 6.4vw, 6.6rem);
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+/* The first screen is readable from first paint. The type lifts gently into place. */
+@keyframes journey-arrive {
+  from {
+    transform: translateY(0.6rem);
+  }
+}
+
+@keyframes journey-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.journey-main .journey-panel--hero h1,
+.journey-main .journey-panel--title h1 {
+  animation: journey-arrive 600ms var(--ease-out) both;
+}
+
+.journey-main .journey-panel--hero .journey-lede,
+.journey-main .journey-panel--title > :not(h1) {
+  animation: journey-arrive 600ms var(--ease-out) 80ms both;
+}
+
+.journey-main .journey-panel--hero .journey-actions {
+  animation: journey-arrive 600ms var(--ease-out) 160ms both;
+}
+
+/* A word and a chevron at the foot of the first screen. It fades in once and then holds still
+   (nothing keeps running), and goes as soon as the visitor has started down. */
+.journey-main .journey-cue {
+  position: absolute;
+  bottom: clamp(1.2rem, 4.5vh, 2.4rem);
+  left: 50%;
+  display: grid;
+  margin: 0;
+  animation: journey-fade 600ms var(--ease-out) 240ms both;
+  color: var(--journey-mark);
+  font-family: var(--j-note-font);
+  font-size: 0.95rem;
+  font-weight: 600;
+  justify-items: center;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  opacity: clamp(0, calc(1 - var(--journey-progress, 0) * 90), 1);
+  pointer-events: none;
+  text-shadow: var(--journey-halo);
+  translate: -50% 0;
+  gap: 0.35rem;
+}
+
+.journey-main .journey-cue svg {
+  overflow: visible;
+}
+
+.journey-main .journey-cue path {
+  fill: none;
+  stroke: var(--journey-pen);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+/* With no script it could not go again, and the page scrolls as any other does. */
+@media (scripting: none) {
+  body .journey-main .journey-beat .journey-cue {
+    display: none;
+  }
+}
+
+/* A page's title: like the home hero, a size down. */
+.journey-main .journey-panel--title {
+  max-width: 42rem;
+}
+
+.journey-main .journey-panel--title h1 {
+  margin: 0 0 1.4rem;
+  color: inherit;
+  font-size: clamp(2.5rem, 4.8vw, 4.6rem);
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+  text-wrap: balance;
+}
+
+.journey-main .journey-lede {
+  max-width: 36rem;
+  margin: 0 0 2rem;
+  color: inherit;
+  font-size: clamp(1.05rem, 1.35vw, 1.22rem);
+  line-height: 1.6;
+  text-wrap: pretty; /* (no last line of one word) */
+}
+
+.journey-main .journey-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.8rem;
+}
+
+.journey-main .journey-panel--bare .primary-button {
+  text-shadow: none;
+}
+
+.journey-main .journey-panel--bare .primary-button:hover {
+  border-color: var(--j-button);
+  background: var(--j-button);
+}
+
+/* Copy on the scene: no box round it. */
+.journey-main .journey-panel--sheet {
+  max-width: 29rem;
+  color: var(--journey-text);
+}
+
+/* The scene is shaded instead, behind the copy and no further: a soft pool as large as the words need
+   (--copy-x, -y, -w, -h: where they stand in the window, from JourneyPage.js). One for the left and the
+   middle and one for the right, fixed to the window: they give way to each other as the copy changes
+   sides, and lie under all of it.
+   Behind light type the picture itself is darkened instead, as deep as --journey-shade says, and keeps
+   its colours (`data-filter`, world/filter.js): these are left out then, the header's with them. The
+   rules that draw them and take them out weigh nothing (`:where`), so a site that writes a background
+   of its own here has that, and the picture leaves it alone. */
+:where(.journey-main)::before,
+:where(.journey-main)::after {
+  background: radial-gradient(
+    calc(var(--copy-w, 29rem) * 0.7 + 14rem) calc(var(--copy-h, 20rem) * 0.7 + 12rem) at calc(var(--copy-x, 5vw) + var(--copy-w, 29rem) * var(--copy-middle)) calc(var(--copy-y, 16vh) + var(--copy-h, 20rem) * 0.5),
+    color-mix(in srgb, var(--journey-scrim) var(--journey-shade), transparent),
+    color-mix(in srgb, var(--journey-scrim) calc(var(--journey-shade) * 0.9), transparent) 34%,
+    color-mix(in srgb, var(--journey-scrim) calc(var(--journey-shade) * 0.52), transparent) 62%,
+    color-mix(in srgb, var(--journey-scrim) calc(var(--journey-shade) * 0.16), transparent) 84%,
+    transparent
+  );
+}
+
+:where(.journey-main[data-filter])::before,
+:where(.journey-main[data-filter])::after,
+:where(body:has(.journey-main[data-filter])) :where(.site-header)::before {
+  background: none;
+}
+
+.journey-main::before,
+.journey-main::after {
+  position: fixed;
+  z-index: -1;
+  content: "";
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 900ms var(--ease-out);
+}
+
+/* Until the page's script has run there is no scene, and nothing says where the words stand: all of the
+   window is shaded, so that they can be read from the first paint on. */
+.journey-root .journey-main:not([data-live])::before {
+  background: color-mix(in srgb, var(--journey-scrim) 82%, transparent);
+  opacity: 1;
+}
+
+.journey-root .journey-main:not([data-live])::after {
+  opacity: 0;
+}
+
+.journey-main[data-side="center"] {
+  --copy-middle: 0.5;
+}
+
+.journey-main:is([data-side="left"], [data-side="center"])::before,
+.journey-main[data-side="right"]::after {
+  opacity: 1;
+}
+
+/* The copy comes up as the camera comes to rest on its beat and is gone before it leaves (data-words:
+   next, up, past; `reading` in journeys/rig.js), and the shade behind it goes with it, so the picture
+   is clear while the camera moves. It comes in order: the heading, the words, what there is to press.
+   Without script it simply stands there. */
+.journey-main .journey-beat:is([data-words="next"], [data-words="past"]) .journey-panel {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.journey-main .journey-beat:is([data-words="next"], [data-words="past"]) .journey-panel > * {
+  opacity: 0;
+}
+
+/* So it does for a visitor a key has brought to it. */
+.journey-main .journey-beat .journey-panel:has(:focus-visible),
+.journey-main .journey-beat .journey-panel:has(:focus-visible) > * {
+  opacity: 1;
+  pointer-events: auto;
+  translate: none;
+}
+
+@supports not selector(:has(*)) {
+  .journey-main .journey-beat .journey-panel:focus-within,
+  .journey-main .journey-beat .journey-panel:focus-within > * {
+    opacity: 1;
+    pointer-events: auto;
+    translate: none;
+  }
+}
+
+/* The notes on the picture, said to a screen reader with the words of their beat: the marks themselves
+   are drawn, and come and go. */
+.journey-main .journey-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  list-style: none;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey-main .journey-beat[data-words] .journey-panel,
+  .journey-main .journey-beat[data-words] .journey-panel > * {
+    transition: opacity 350ms var(--ease-out), translate 350ms var(--ease-out);
+  }
+
+  .journey-main .journey-beat[data-words="up"] .journey-panel > * {
+    transition: opacity 800ms var(--ease-out) 120ms, translate 1000ms var(--ease-out) 120ms;
+  }
+
+  .journey-main .journey-beat[data-words="up"] .journey-panel > :nth-child(2) {
+    transition-delay: 220ms;
+  }
+
+  .journey-main .journey-beat[data-words="up"] .journey-panel > :nth-child(n + 3) {
+    transition-delay: 320ms;
+  }
+
+  /* What is to come waits a little lower, and what has been goes up a little. */
+  .journey-main .journey-beat[data-words="next"] .journey-panel > * {
+    translate: 0 1.6rem;
+  }
+
+  .journey-main .journey-beat[data-words="past"] .journey-panel > * {
+    translate: 0 -0.6rem;
+  }
+}
+
+.journey-main .journey-panel--wide {
+  max-width: 38rem;
+}
+
+.journey-main .journey-panel--sheet h2 {
+  margin: 0 0 1.1rem;
+  color: var(--journey-text);
+  font-size: clamp(2.1rem, 3.7vw, 3.7rem);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.journey-main .journey-panel--sheet h3 {
+  margin: 0 0 0.8rem;
+  color: var(--journey-text);
+  font-size: clamp(1.7rem, 2.5vw, 2.4rem);
+  line-height: 1.02;
+}
+
+.journey-main .journey-panel--sheet p {
+  margin: 0 0 1.2rem;
+  color: var(--journey-text-2);
+  font-size: 1.06rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.journey-main .journey-panel--sheet > :last-child {
+  margin-bottom: 0;
+}
+
+.journey-main .journey-panel--sheet .journey-panel__lead {
+  color: var(--journey-text);
+  font-size: clamp(1.12rem, 1.5vw, 1.3rem);
+  line-height: 1.4;
+}
+
+.journey-main .journey-panel--sheet .journey-panel__meta {
+  margin-bottom: 0.9rem;
+  color: var(--journey-muted);
+  font-size: 0.95rem;
+}
+
+.journey-main .journey-date {
+  display: block;
+  width: fit-content;
+  margin: 0 0 1rem;
+  color: var(--journey-muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.journey-main .journey-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-main .journey-tags li {
+  padding: 0.42rem 0.7rem;
+  border: 1px solid var(--journey-line);
+  border-radius: 999px;
+  color: var(--journey-text-2);
+  font-size: 0.78rem;
+}
+
+.journey-main .journey-panel--sheet .text-link {
+  border-bottom-color: var(--journey-text);
+  color: var(--journey-text);
+}
+
+.journey-main .journey-panel--sheet .text-link:hover {
+  border-bottom-color: var(--journey-link);
+  color: var(--journey-link);
+}
+
+.journey-main .journey-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+}
+
+/* A narrow sheet for a short thought. */
+.journey-main .journey-panel--compact {
+  max-width: 25rem;
+}
+
+/* Facts: a term, and what it comes to beside it. */
+.journey-main .journey-facts {
+  display: grid;
+  margin: 0 0 1.4rem;
+}
+
+.journey-main .journey-facts div {
+  display: grid;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--journey-line);
+  gap: 0.2rem 1.2rem;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+}
+
+.journey-main .journey-facts dt {
+  color: var(--journey-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.journey-main .journey-facts dd {
+  margin: 0;
+  color: var(--journey-text);
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+/* A small heading over a list inside a sheet, set off by a rule. */
+.journey-main .journey-panel--sheet .journey-panel__label {
+  margin: 1.3rem 0 0.7rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--journey-line);
+  color: var(--journey-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.journey-main .journey-panel--sheet > .journey-list:last-child {
+  margin-bottom: 0;
+}
+
+/* A plain list: a dash, then the thing. */
+.journey-main .journey-list {
+  display: grid;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.journey-main .journey-list li {
+  position: relative;
+  padding-left: 1.2rem;
+  color: var(--journey-text-2);
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.journey-main .journey-list li::before {
+  position: absolute;
+  top: 0.68em;
+  left: 0;
+  width: 0.5rem;
+  height: 2px;
+  background: var(--journey-muted);
+  content: "";
+}
+
+/* A grid of small headed items, two across. */
+.journey-main .journey-grid {
+  display: grid;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  gap: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+}
+
+.journey-main .journey-grid li {
+  padding: 0.8rem 1rem 0.8rem 0;
+  border-top: 1px solid var(--journey-line);
+}
+
+.journey-main .journey-grid h3 {
+  margin: 0 0 0.25rem;
+  color: var(--journey-text);
+  font-family: var(--display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.journey-main .journey-panel--sheet .journey-grid p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+/* A quiet line under something: where it came from, what it leaves out. */
+.journey-main .journey-panel--sheet .journey-caption {
+  color: var(--journey-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+/* The way back, at the head of a page that is one of many. */
+.journey-main .journey-back {
+  display: inline-flex;
+  margin-bottom: 1.2rem;
+}
+
+/* The way on, at the foot of a page: where the visitor goes next in the world. */
+.journey-main .journey-next {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--journey-text);
+  text-decoration: none;
+}
+
+.journey-main .journey-next strong {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--display);
+  font-size: clamp(1.7rem, 2.5vw, 2.4rem);
+  font-weight: 500;
+  gap: 0.5rem;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+.journey-main .journey-next strong svg {
+  width: 0.8em;
+  height: 0.8em;
+  transition: transform 300ms var(--ease-out);
+}
+
+.journey-main .journey-next:hover strong svg {
+  transform: translate(0.14em, -0.14em);
+}
+
+.journey-main .journey-next span {
+  color: var(--journey-muted);
+  font-size: 0.85rem;
+}
+
+.journey-main .journey-next:hover {
+  color: var(--journey-link);
+}
+
+.journey-main .journey-next:focus-visible {
+  outline: 2px solid var(--journey-link);
+  outline-offset: 6px;
+}
+
+/* A picture set into a sheet. */
+.journey-main .journey-figure {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 1.4rem;
+  border-radius: 8px;
+  background: var(--journey-line);
+  aspect-ratio: 16 / 10;
+}
+
+.journey-main .journey-figure img {
+  object-fit: cover;
+}
+
+/* The footer, under every page: one line at the foot of the scene, in its tone. Its shade reaches up over
+   the scene, and lies behind the last words of the page. */
+body:has(.journey-main) .site-footer {
+  color: var(--j-paper);
+  transition: color 500ms var(--ease-out);
+}
+
+body:has(.journey-main) .site-footer::before {
+  position: absolute;
+  z-index: -1;
+  inset: -4rem 0 0;
+  background: linear-gradient(rgb(var(--j-night-rgb) / 0), rgb(var(--j-night-rgb) / 0.66) 70%);
+  content: "";
+  pointer-events: none;
+}
+
+body:has(.journey-main[data-ui="light"]) .site-footer {
+  color: var(--j-ink);
+}
+
+body:has(.journey-main[data-ui="light"]) .site-footer::before {
+  background: linear-gradient(rgb(var(--j-paper-2-rgb) / 0), rgb(var(--j-paper-2-rgb) / 0.8) 70%);
+}
+
+body:has(.journey-main) .site-footer .footer-base {
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+}
+
+/* With a mouse the links stand a line apart. (What a finger has to touch is in globals.css.) */
+@media (hover: hover) and (pointer: fine) {
+  body:has(.journey-main) .site-footer .footer-base a {
+    display: flex;
+    min-height: 2rem;
+    align-items: center;
+  }
+}
+
+/* On a phone it is one line, in the room that is free under the last words: they need not move for it. */
+@media (max-width: 767px) and (min-height: 481px), (orientation: portrait) {
+  .site-footer {
+    padding-block: 0 1rem;
+  }
+
+  body:has(.journey-main) .site-footer .footer-base {
+    padding-block: 0.5rem 0;
+    gap: 0.2rem 1rem;
+  }
+}
+
+/* On a phone held sideways it is one close line: what it takes, the last words above it have to give. And the
+   header's shade is no deeper than the header, for the words begin right under that: it keeps its strength as
+   far down as the header's own words, and is gone at its foot. */
+@media (max-height: 480px) and (orientation: landscape) {
+  body:has(.journey-main) .site-header::before {
+    inset: 0;
+  }
+
+  :where(body:has(.journey-main:not([data-filter]))) :where(.site-header)::before {
+    background: linear-gradient(rgb(var(--journey-head) / 0.64), rgb(var(--journey-head) / 0.52) 62%, rgb(var(--journey-head) / 0));
+  }
+
+  .site-footer {
+    padding-block: 0.2rem 0.6rem;
+  }
+
+  body:has(.journey-main) .site-footer .footer-base {
+    padding-top: 0.5rem;
+  }
+}
+
+/* Notes: pinned to the scene. They sit over the scene and under the copy. The scene moves each
+   one to its point and sets --draw from 0 to 1 as the visitor scrolls into it: the leader is
+   drawn first, then the ring round the point, then the words are written, then the rule under
+   them. The element's origin is the point. The marks are plain (notes.js draws them) and
+   the words are in the theme's note font: a site that wants its notes drawn another way changes
+   these and that file. */
+.journey-main .journey-notes {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.journey-main .journey-note {
+  --draw: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  color: var(--journey-mark);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.journey-main .journey-note__marks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+.journey-main .journey-note__marks path {
+  fill: none;
+  stroke: var(--journey-pen);
+  stroke-dasharray: 1 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.journey-main .journey-note--lead .journey-note__marks path {
+  stroke-width: 2;
+}
+
+/* Each stroke has its own stretch of --draw. Nothing shows before its turn. */
+.journey-main .journey-note__leader {
+  opacity: clamp(0, var(--draw) * 60, 1);
+  stroke-dashoffset: calc(1 - clamp(0, var(--draw) / 0.34, 1));
+}
+
+.journey-main .journey-note__ring {
+  opacity: clamp(0, (var(--draw) - 0.3) * 60, 1);
+  stroke-dashoffset: calc(1 - clamp(0, (var(--draw) - 0.3) / 0.12, 1));
+}
+
+.journey-main .journey-note__rule {
+  opacity: clamp(0, (var(--draw) - 0.74) * 60, 1);
+  stroke-dashoffset: calc(1 - clamp(0, (var(--draw) - 0.74) / 0.26, 1));
+  transform: scaleX(var(--rule, 1));
+  transform-box: fill-box;
+}
+
+.journey-main .journey-note__text {
+  position: absolute;
+  bottom: calc(var(--ty) + 4px);
+  left: var(--tx);
+  display: grid;
+  width: max-content;
+  max-width: 19rem;
+  font-family: var(--j-note-font);
+  line-height: 1.15;
+  text-shadow: var(--journey-halo);
+}
+
+/* The words are written from left to right: a wipe that follows the pen. */
+.journey-main .journey-note__text b {
+  clip-path: inset(-30% calc((1 - clamp(0, (var(--draw) - 0.4) / 0.3, 1)) * 106% - 6%) -30% -4%);
+  font-size: 1.05rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.journey-main .journey-note--lead .journey-note__text b {
+  font-size: 1.2rem;
+}
+
+/* A long title is written on two lines, so it still fits beside its point. */
+.journey-main .journey-note--long .journey-note__text b {
+  text-wrap: balance;
+  white-space: normal;
+}
+
+.journey-main .journey-note__text em {
+  margin-top: 0.34rem;
+  clip-path: inset(-30% calc((1 - clamp(0, (var(--draw) - 0.6) / 0.36, 1)) * 106% - 6%) -30% -4%);
+  font-size: 0.84rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+/* Words to the left of the point: the marks are mirrored, the words keep reading left to right. */
+.journey-main .journey-note[data-side="left"] .journey-note__marks {
+  transform: scaleX(-1);
+}
+
+.journey-main .journey-note[data-side="left"] .journey-note__text {
+  right: var(--tx);
+  left: auto;
+  justify-items: end;
+  text-align: right;
+}
+
+/* Words below the point. */
+.journey-main .journey-note[data-side="below"] .journey-note__marks {
+  transform: scaleY(-1);
+}
+
+.journey-main .journey-note[data-side="below"] .journey-note__text {
+  top: calc(var(--ty) - 22px);
+  bottom: auto;
+}
+
+.journey-main .journey-note[data-side="below"] .journey-note__rule {
+  display: none;
+}
+
+/* Chapter rail: a tick a chapter, the one the visitor is in drawn out longer. The picture behind it may be
+   anything, a lamp or a snowfield, so name and ticks bring a little shade of their own. */
+.journey-main .journey-rail {
+  position: fixed;
+  z-index: 5;
+  top: 50%;
+  right: var(--gutter);
+  transform: translateY(-50%);
+}
+
+.journey-main .journey-rail ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  justify-items: end;
+  list-style: none;
+}
+
+.journey-main .journey-rail a {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--journey-mark);
+  font-family: var(--display);
+  font-size: 0.86rem;
+  text-decoration: none;
+}
+
+.journey-main .journey-rail a::after {
+  width: 34px;
+  height: 2px;
+  background: currentColor;
+  box-shadow: 0 0 5px color-mix(in srgb, var(--journey-scrim) 60%, transparent), 0 0 12px color-mix(in srgb, var(--journey-scrim) 40%, transparent);
+  content: "";
+  opacity: 0.55;
+  transform: scaleX(0.4);
+  transform-origin: right;
+  transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
+}
+
+.journey-main .journey-rail a:hover::after {
+  opacity: 1;
+  transform: scaleX(0.7);
+}
+
+.journey-main .journey-rail a span {
+  text-shadow: var(--journey-halo);
+}
+
+.journey-main .journey-rail a[aria-current]::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* Only the current chapter shows its name; the others keep it for screen readers. */
+.journey-main .journey-rail a:not([aria-current]) span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.journey-main .journey-rail a:hover span,
+.journey-main .journey-rail a:focus-visible span {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+
+.journey-main .journey-rail a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Phones, and every window taller than it is wide, which has the camera's tall framing too
+   (`cameraPortrait`): panels become sheets docked at the bottom; the rail becomes a progress bar.
+   A phone held sideways is a wide window, and a low one (further down). */
+@media (max-width: 767px) and (min-height: 481px), (orientation: portrait) {
+  .journey-main {
+    --journey-beat: 120vh;
+    --journey-start: 0.9;
+  }
+
+  .journey-main .journey-beat,
+  .journey-main .journey-beat--right,
+  .journey-main .journey-beat--center {
+    align-items: stretch;
+    justify-content: flex-end;
+    padding-inline: 1rem;
+    padding-bottom: 4.2rem;
+  }
+
+  /* The last words of the page stay where they are while the footer comes in under them. */
+  .journey-main .journey-beat:where(:last-of-type:not(:first-of-type)) {
+    padding-bottom: 1rem;
+  }
+
+  .journey-main .journey-panel,
+  .journey-main .journey-panel--sheet,
+  .journey-main .journey-panel--wide {
+    top: auto;
+    bottom: 4.2rem;
+    max-width: 36rem;
+  }
+
+  .journey-main .journey-panel--hero,
+  .journey-main .journey-panel--title {
+    bottom: auto;
+  }
+
+  .journey-main .journey-beat--center .journey-panel {
+    margin-inline: auto;
+  }
+
+  /* The scene is shaded from the foot of the window up, and the copy stands in the shade. */
+  :where(.journey-main)::before {
+    background: linear-gradient(
+      transparent calc(var(--copy-y, 60vh) - 9rem),
+      color-mix(in srgb, var(--journey-scrim) calc(var(--journey-shade-foot) * 0.34), transparent) calc(var(--copy-y, 60vh) - 4.5rem),
+      color-mix(in srgb, var(--journey-scrim) calc(var(--journey-shade-foot) * 0.82), transparent) var(--copy-y, 60vh),
+      color-mix(in srgb, var(--journey-scrim) var(--journey-shade-foot), transparent) calc(var(--copy-y, 60vh) + 8rem)
+    );
+  }
+
+  /* Where a site has set the words at the head of the window, it comes down from there. */
+  :where(.journey-main[data-words-head])::before {
+    background: linear-gradient(
+      color-mix(in srgb, var(--journey-scrim) var(--journey-shade-foot), transparent) calc(var(--copy-y) + var(--copy-h) - 8rem),
+      color-mix(in srgb, var(--journey-scrim) calc(var(--journey-shade-foot) * 0.82), transparent) calc(var(--copy-y) + var(--copy-h)),
+      color-mix(in srgb, var(--journey-scrim) calc(var(--journey-shade-foot) * 0.34), transparent) calc(var(--copy-y) + var(--copy-h) + 4.5rem),
+      transparent calc(var(--copy-y) + var(--copy-h) + 9rem)
+    );
+  }
+
+  .journey-main::before,
+  .journey-main:is([data-side="left"], [data-side="center"])::before {
+    opacity: 1;
+  }
+
+  .journey-main::after {
+    content: none;
+  }
+
+  :where(.journey-main[data-filter])::before {
+    background: none;
+  }
+
+  .journey-main[data-side="none"]::before {
+    opacity: 0;
+  }
+}
+
+/* Any phone, held either way, has no room for the marks at the side, a note's second line or the cue. */
+@media (max-width: 767px), (orientation: portrait), (max-height: 480px) {
+  .journey-main .journey-note__text em {
+    display: none;
+  }
+
+  .journey-main .journey-cue {
+    display: none;
+  }
+
+  /* (Named twice, to be stronger than a site's own marks in a wide window.) */
+  .journey-main .journey-rail.journey-rail {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: 3px;
+    background: rgb(var(--j-ink-rgb) / 0.35);
+    transform: none;
+  }
+
+  .journey-main .journey-rail.journey-rail ol,
+  .journey-main .journey-rail.journey-rail::before {
+    display: none;
+  }
+
+  .journey-main .journey-rail.journey-rail::after {
+    position: absolute;
+    width: auto;
+    height: auto;
+    inset: 0;
+    border-radius: 0;
+    background: var(--journey-mark);
+    box-shadow: none;
+    content: "";
+    transform: scaleX(var(--journey-progress, 0));
+    transform-origin: left center;
+    translate: none;
+  }
+}
+
+/* An upright tablet has the phone's arrangement with room to spare: the words line up with the header
+   and are set larger. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .journey-main .journey-beat,
+  .journey-main .journey-beat--right,
+  .journey-main .journey-beat--center {
+    padding-inline: var(--gutter);
+    padding-bottom: 5.4rem;
+  }
+
+  .journey-main .journey-beat:where(:last-of-type:not(:first-of-type)) {
+    padding-bottom: 1rem;
+  }
+
+  .journey-main .journey-panel:not(.journey-panel--hero, .journey-panel--title) {
+    bottom: 5.4rem;
+  }
+
+  .journey-main .journey-panel--hero h1 {
+    font-size: clamp(2.9rem, 8vw, 6.6rem);
+  }
+
+  .journey-main .journey-panel--title h1 {
+    font-size: clamp(2.5rem, 6.8vw, 5.4rem);
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    font-size: clamp(2.1rem, 5.8vw, 4.6rem);
+  }
+
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    font-size: 1.22rem;
+  }
+}
+
+/* Short screens (a phone held sideways, a small window): the copy keeps to the room between the
+   header and the foot, where the picker and the progress bar are. Smaller type first; a sheet that
+   still does not fit scrolls within itself rather than go under either. The scroll cue is left out,
+   as on phones: under the opening copy there is no room for it. */
+@media (max-height: 600px) {
+  .journey-main {
+    --journey-room-top: 4rem;
+    --journey-room-foot: 4.2rem;
+  }
+
+  .journey-main .journey-beat--opening {
+    padding-top: var(--journey-room-top);
+    padding-bottom: var(--journey-room-foot);
+  }
+
+  .journey-main .journey-panel--hero h1 {
+    margin-bottom: 0.7rem;
+    font-size: clamp(1.75rem, 9svh, 6rem);
+  }
+
+  .journey-main .journey-panel--title h1 {
+    margin-bottom: 0.7rem;
+    font-size: clamp(1.8rem, 9svh, 4.6rem);
+  }
+
+  .journey-main .journey-lede {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .journey-main .journey-panel--sheet {
+    max-height: calc(100svh - var(--journey-room-top) - var(--journey-room-foot));
+    padding: 1rem 1.25rem;
+    overflow-y: auto;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.3rem, 6svh, 3rem);
+  }
+
+  .journey-main .journey-panel--sheet h3 {
+    font-size: clamp(1.2rem, 5svh, 2.4rem);
+  }
+
+  .journey-main .journey-panel--sheet p {
+    margin-bottom: 0.7rem;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+
+  .journey-main .journey-cue {
+    display: none;
+  }
+}
+
+/* Wider than a phone, so the panels hang from the top, just under the header, and the foot holds
+   only the picker's one line (the progress rail is at the side). */
+@media (max-height: 600px) and (min-width: 768px), (max-height: 480px) and (orientation: landscape) {
+  .journey-main {
+    --journey-room-foot: 3.75rem;
+  }
+
+  .journey-main .journey-panel {
+    top: var(--journey-room-top);
+  }
+
+  /* The opening panels are not sticky: an offset would only push them down. */
+  .journey-main .journey-panel--hero,
+  .journey-main .journey-panel--title {
+    top: auto;
+  }
+}
+
+/* A phone held sideways: the words keep to a narrow column, closer set, beside what they speak of. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-main {
+    --journey-room-top: 3.4rem;
+    --journey-room-foot: 1.4rem;
+  }
+
+  .journey-main .journey-panel--sheet {
+    max-width: min(29rem, 42vw);
+    padding: 0.4rem 0;
+  }
+
+  .journey-main .journey-panel--hero h1 {
+    margin-bottom: 0.5rem;
+    font-size: min(clamp(1.7rem, 12svh, 3rem), 6.4vw);
+  }
+
+  .journey-main .journey-panel--title h1 {
+    margin-bottom: 0.5rem;
+    font-size: min(clamp(1.6rem, 10.5svh, 2.7rem), 5.6vw);
+  }
+
+  /* (No wider than half the window, or one at the right would begin at the left.) */
+  .journey-main :where(.journey-beat--right) .journey-panel--title {
+    max-width: 48vw;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    margin-bottom: 0.4rem;
+    font-size: min(clamp(1.35rem, 8svh, 2.2rem), 4.4vw);
+  }
+
+  .journey-main .journey-lede {
+    max-width: min(26rem, 44vw);
+    margin-bottom: 0.8rem;
+    font-size: 0.92rem;
+    line-height: 1.42;
+  }
+
+  .journey-main .journey-panel--sheet p {
+    margin-bottom: 0.5rem;
+    font-size: 0.86rem;
+    line-height: 1.42;
+  }
+}
+
+/* While palettes are on trial, the picker's two lines at the foot would cover the scroll cue: it
+   stands above them. (The picker goes once a theme is chosen, and the cue drops back.) */
+@media (min-height: 601px) and (min-width: 768px) {
+  body:has(.theme-picker) .journey-main .journey-cue {
+    bottom: 7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-root .journey-stage canvas,
+  .journey-main,
+  .journey-main::before,
+  .journey-main::after,
+  .journey-main *,
+  .journey-main *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* A busy opening view can have the smaller type and the column of its later stops (`sheet` in copy.js). */
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-main :is(.journey-panel--hero, .journey-panel--title).journey-panel--sheet {
+    max-width: clamp(19rem, 31vw, 28rem);
+  }
+  .journey-main .journey-panel--sheet h1 {
+    margin-bottom: 1rem;
+    font-size: clamp(2.35rem, 3.7vw, 3.6rem);
+    line-height: 0.99;
+  }
+}
+
+/* Section stops (a journey's `stops: true`): one gesture, one section. A wheel notch, a swipe
+   or a key brings the page to rest where the next beat is read, its middle at the middle of the
+   window (where the camera holds, and where reduced motion cuts to), and the camera plays the
+   move at its own pace. It is the browser's own scroll snapping, so touch, the keys, the
+   scrollbar, Tab, find-in-page and links to a beat all stay the browser's. The wheel alone is
+   taken by JourneyPage: snapping brings a short wheel or trackpad move back to where it began.
+   Each beat's mark sits above its middle by the part of a large viewport that --journey-start says (half
+   of it, or nine tenths on a phone) and snaps by its top: a phone's
+   address bar coming and going changes the small viewport, not the large, so the page stays
+   put. The footer is a stop of its own, or it could not be reached. Under reduced motion the
+   page scrolls freely: the scene already cuts from beat to beat. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.journey-main[data-journey-stops]) {
+    scroll-snap-type: y mandatory;
+  }
+
+  .journey-main[data-journey-stops] .journey-beat::before {
+    position: absolute;
+    top: calc(50% - var(--journey-start) * 100lvh);
+    left: 0;
+    width: 1px;
+    height: 1px;
+    content: "";
+    pointer-events: none;
+    scroll-snap-align: start;
+  }
+
+  body:has(.journey-main[data-journey-stops]) .site-footer {
+    scroll-snap-align: end;
+  }
+}
+/* End of section stops. */

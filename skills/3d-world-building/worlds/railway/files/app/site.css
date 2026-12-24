@@ -1,0 +1,511 @@
+/* Railway: a travel poster of the 1930s. One name in wide capitals at the head, set in the open sky;
+   a cream line round the window, its corners bitten out as on a ticket; and at the side the
+   chapters as stops on a line, with the train a red mark that runs along it. */
+.journey-main {
+  --journey-shade: 40%; /* a little is enough: the words stand where each picture is calm already */
+  --journey-shade-foot: 60%;
+  --journey-scrim: #1a1d20; /* next to no colour of its own: rock, gravel and grass keep theirs */
+  --frame: clamp(0.6rem, 1.15vw, 1.15rem); /* from the window's edge to the line */
+  --bite: clamp(0.9rem, 1.7vw, 1.6rem); /* how much is gone from each corner */
+  --frame-line: rgb(var(--j-paper-rgb) / 0.78);
+}
+
+/* The line: four sides, and a quarter of a ring in each corner. */
+.journey-main .journey-notes::before {
+  --ring: transparent calc(var(--bite) - 2px), var(--frame-line) calc(var(--bite) - 1.5px) calc(var(--bite) - 0.5px), transparent var(--bite);
+  --side: linear-gradient(var(--frame-line) 0 0);
+  position: fixed;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 0 0, var(--ring)) 0 0 / var(--bite) var(--bite),
+    radial-gradient(circle at 100% 0, var(--ring)) 100% 0 / var(--bite) var(--bite),
+    radial-gradient(circle at 0 100%, var(--ring)) 0 100% / var(--bite) var(--bite),
+    radial-gradient(circle at 100% 100%, var(--ring)) 100% 100% / var(--bite) var(--bite),
+    var(--side) 50% 0 / calc(100% - 2 * var(--bite)) 1.5px,
+    var(--side) 50% 100% / calc(100% - 2 * var(--bite)) 1.5px,
+    var(--side) 0 50% / 1.5px calc(100% - 2 * var(--bite)),
+    var(--side) 100% 50% / 1.5px calc(100% - 2 * var(--bite));
+  background-repeat: no-repeat;
+  content: "";
+  inset: max(var(--frame), var(--bar-top) + 0.35rem) var(--frame) var(--frame);
+}
+
+/* The head of the page is open sky: next to nothing is laid over it. */
+body:has(.journey-main) .site-header::before {
+  opacity: 0.25;
+}
+
+/* (The still that stands there with no WebGL has cloud and rock behind it.) */
+body:has(.journey-root[data-flat]) .site-header::before {
+  opacity: 0.9;
+}
+
+body {
+  --bar-pad: clamp(1.6rem, 3.6vh, 2.3rem);
+}
+
+.wordmark {
+  gap: 0.75rem;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.wordmark__mark {
+  width: 2.1rem;
+  height: 2.1rem;
+  translate: 0 -0.17rem;
+}
+
+.desktop-nav {
+  font-family: var(--display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.wordmark,
+.desktop-nav {
+  text-shadow: 0 1px 3px rgb(var(--j-night-rgb) / 0.7), 0 0 6px rgb(var(--j-night-rgb) / 0.55), 0 0 16px rgb(var(--j-night-rgb) / 0.9);
+}
+
+/* The way to the halt is long, and it is worth the time. */
+.journey-main .journey-beat--platform {
+  min-height: 220vh;
+  padding-bottom: 3.5rem;
+}
+
+/* The name of the place, at the head and in the middle: open sky, a little deeper behind the words. */
+.journey-main[data-side="center"] {
+  --journey-shade: 26%;
+}
+
+/* Over the gorge and beside the train they stand on rock and grass in the hill's own shade. */
+.journey-main:has(:is(.journey-beat--viaduct, .journey-beat--more)[data-words="up"]) {
+  --journey-shade: 22%;
+  --journey-shade-foot: 38%;
+}
+
+.journey-main:has(.journey-beat--carriage[data-words="up"]) {
+  --journey-shade: 14%;
+}
+
+.journey-main .journey-beat--opening {
+  justify-content: flex-start;
+  padding-top: clamp(5.4rem, 12.4vh, 7.6rem);
+}
+
+.journey-main .journey-panel--bare {
+  max-width: none;
+  text-align: center;
+  text-shadow: 0 1px 18px rgb(var(--j-night-rgb) / 0.5);
+}
+
+.journey-main .journey-panel--bare h1 {
+  margin: 0 0 0.9rem;
+  font-size: clamp(2.4rem, min(4.9vw, 9vh), 6.6rem);
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  line-height: 0.98;
+  text-indent: 0.055em; /* the space after the last letter, given back so the line is in the middle */
+  text-transform: uppercase;
+}
+
+.journey-main .journey-lede {
+  max-width: 37rem;
+  margin: 0 auto 1.5rem;
+  font-size: clamp(1.08rem, 1.3vw, 1.3rem);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* The button stands apart, on the rock at the foot. */
+.journey-main .journey-panel--hero {
+  position: static;
+}
+
+.journey-main .journey-panel--hero .journey-actions {
+  position: fixed;
+  right: calc(var(--frame) + 1.6rem);
+  bottom: calc(var(--frame) + 1.6rem);
+}
+
+/* (It goes as the train sets off. Where no script runs it stays with its words.) */
+@media (scripting: none) {
+  .journey-main .journey-panel--hero .journey-actions {
+    position: static;
+    justify-content: center;
+  }
+}
+
+/* An enamel plate: red, with a cream line inside its edge. */
+.primary-button {
+  --round: 0;
+  padding: 1.02rem 1.55rem 0.88rem;
+  font-family: var(--display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  outline: 1px solid rgb(var(--j-paper-rgb) / 0.7);
+  outline-offset: -6px;
+  text-transform: uppercase;
+}
+
+.primary-button:focus-visible {
+  outline: 2px solid var(--j-paper);
+  outline-offset: 3px;
+}
+
+/* Further on, the words stand low at the right, where each view is rock in the shade or the
+   platform's bare gravel. */
+.journey-main .journey-panel--sheet {
+  max-width: 30rem;
+}
+
+.journey-main .journey-panel--sheet h2 {
+  margin-bottom: 0.9rem;
+  font-size: clamp(1.6rem, min(2.5vw, 4.4svh), 2.8rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.06;
+  text-transform: uppercase;
+}
+
+.journey-main .journey-panel--sheet p {
+  color: var(--journey-text);
+  font-size: clamp(1.05rem, min(1.22vw, 2.5svh), 1.26rem);
+  line-height: 1.48;
+  text-wrap: balance;
+}
+
+.journey-main .text-link {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-panel--sheet {
+    top: calc(100svh - min(16.5rem, 33svh));
+    margin-bottom: -36svh; /* so low, they would be pushed up by the end of their beat while they are read */
+  }
+
+  .journey-main .journey-beat--viaduct .journey-panel--sheet {
+    max-width: min(33rem, 32vw);
+  }
+
+  .journey-main .journey-beat--viaduct .journey-panel--sheet p {
+    max-width: 28rem;
+  }
+
+  .journey-main .journey-beat--carriage .journey-panel--sheet {
+    max-width: 25.5rem;
+  }
+
+  .journey-main .journey-beat--more .journey-panel--sheet {
+    max-width: clamp(26.5rem, 25.6vw, 29rem); /* (its title on one line, however large) */
+    margin-bottom: 0;
+  }
+
+  /* (As wide as its title, so that both begin to the right of the lamp's foot.) */
+  .journey-main .journey-beat--platform .journey-panel--sheet {
+    top: calc(100svh - min(12rem, 23svh));
+    width: fit-content;
+    max-width: 46rem;
+    margin-bottom: -6rem; /* it stays there to the end of the page, and the footer comes in under it */
+  }
+
+  .journey-main .journey-beat--platform .journey-panel--sheet p {
+    max-width: 29rem;
+  }
+}
+
+/* In a squarer window (a tablet held sideways, half a large screen) the scene keeps its width, and the pier
+   comes out under the words: they stand past it. */
+@media (min-width: 768px) and (orientation: landscape) and (max-aspect-ratio: 8/5) {
+  .journey-main .journey-beat--carriage {
+    padding-right: 4.2vw;
+  }
+
+  .journey-main .journey-beat--carriage .journey-panel--sheet {
+    max-width: 34.8vw;
+  }
+
+  .journey-main .journey-beat--carriage h2 {
+    white-space: nowrap;
+  }
+}
+
+/* The way down the page: said under the line it means. */
+.journey-main .journey-cue {
+  top: calc(50% + 7.6rem);
+  right: calc(var(--frame) + 1.6rem);
+  bottom: auto;
+  left: auto;
+  align-content: start;
+  font-size: 0.82rem;
+  font-weight: 700;
+  justify-items: end;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  translate: none;
+}
+
+.journey-main .journey-cue path {
+  stroke: var(--j-paper);
+}
+
+/* The chapters are the stops of a line, drawn as such: the train runs from the first to the last. */
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-rail {
+    right: calc(var(--frame) + 1.9rem);
+    height: 11rem;
+  }
+
+  .journey-main .journey-rail ol {
+    display: block;
+    height: 100%;
+    border-right: 2px solid rgb(var(--j-paper-rgb) / 0.7);
+  }
+
+  .journey-main .journey-rail li {
+    position: absolute;
+    top: 0;
+    right: -7px;
+    translate: 0 -50%;
+  }
+
+  .journey-main .journey-rail li:nth-child(2) {
+    top: 60%;
+  }
+
+  .journey-main .journey-rail li:last-child {
+    top: 100%;
+  }
+
+  .journey-main .journey-rail a {
+    gap: 0.8rem;
+    white-space: nowrap;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .journey-main .journey-rail a::after,
+  .journey-main .journey-rail a:hover::after,
+  .journey-main .journey-rail a[aria-current]::after {
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--j-paper);
+    border-radius: 50%;
+    background: var(--j-night);
+    opacity: 1;
+    transform: none;
+  }
+
+  .journey-main .journey-rail::after {
+    position: absolute;
+    z-index: 1;
+    top: calc(min(1, var(--journey-progress, 0) * 1.18) * 100%);
+    right: -4px;
+    width: 10px;
+    height: 22px;
+    border-radius: 3px;
+    background: var(--j-accent);
+    box-shadow: 0 0 0 1.5px var(--j-paper);
+    content: "";
+    translate: 0 -50%;
+  }
+}
+
+/* In a narrower window the name of the halt would stand right before the stop's own: that comes with the pointer. */
+@media (min-width: 768px) and (max-width: 1279px) and (orientation: landscape) {
+  .journey-main .journey-rail a:not(:hover, :focus-visible) span {
+    opacity: 0;
+  }
+}
+
+/* Over the house wall the stop needs no name: the page has just said it. */
+.journey-main:has(.journey-beat--platform[data-words="up"]) .journey-rail a[aria-current] span {
+  opacity: 0;
+}
+
+/* A name on the map. */
+.journey-main .journey-note__text b {
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* The foot of the page is a line of small type inside the frame, and hardly a shade: none of it on
+   the words above. */
+body:has(.journey-main) .site-footer {
+  padding: 0 calc(var(--gutter) + 0.4rem) 2rem;
+}
+
+body:has(.journey-main) .site-footer::before {
+  inset: 1.6rem 0 0;
+  background: linear-gradient(rgb(var(--j-night-rgb) / 0), rgb(var(--j-night-rgb) / 0.45));
+}
+
+body:has(.journey-main) .site-footer .footer-base {
+  border-top: 0;
+}
+
+/* A phone: the name still at the head, in the sky; the words of later stops at the foot. */
+@media (max-width: 767px) and (min-height: 481px), (orientation: portrait) {
+  .journey-main[data-side="center"] {
+    --journey-shade-foot: 34%;
+  }
+
+  .journey-main .journey-panel--bare {
+    bottom: auto;
+  }
+
+  .journey-main .journey-panel--hero .journey-actions {
+    right: 0;
+    bottom: 2.4rem;
+    left: 0;
+    justify-content: center;
+  }
+
+  .journey-root[data-flat] .journey-main .journey-panel--hero .journey-actions {
+    position: static;
+  }
+
+  .journey-main .journey-beat--opening {
+    justify-content: flex-start;
+    padding-top: 6.4rem;
+  }
+
+  .journey-main .journey-panel--bare h1 {
+    font-size: clamp(2rem, 10.4vw, 3.4rem);
+    text-wrap: balance;
+  }
+
+  .journey-main .journey-lede {
+    font-size: 1.04rem;
+  }
+
+  .journey-main .journey-panel--sheet {
+    padding-inline: 0.7rem;
+  }
+
+  .journey-main .journey-beat--platform .journey-panel--sheet {
+    margin-bottom: -2.4rem; /* so that the footer hardly lifts it: over it stand the lamp and the cases */
+  }
+
+  .desktop-nav {
+    gap: 1rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+  }
+
+  .wordmark {
+    font-size: 0.98rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* An upright tablet has room for larger words. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .journey-main .journey-panel--hero h1 {
+    font-size: 8vw;
+  }
+
+  .journey-main .journey-panel--title h1 {
+    font-size: 8vw;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    font-size: 4.6vw;
+  }
+
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    max-width: 32rem;
+    font-size: 1.26rem;
+  }
+}
+
+/* A phone held sideways: the words on the ground at the foot, closer set. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-lede {
+    margin-bottom: 0;
+    font-size: 0.94rem;
+  }
+
+  .journey-main .journey-beat .journey-panel--sheet {
+    top: calc(100svh - 8.4rem);
+    max-width: 21rem;
+  }
+
+  /* (The header is as high as the snow.) */
+  .wordmark,
+  .desktop-nav {
+    text-shadow: 0 0 3px rgb(var(--j-night-rgb) / 0.8), 0 0 8px rgb(var(--j-night-rgb) / 0.8), 0 0 18px rgb(var(--j-night-rgb) / 0.9);
+  }
+
+  /* (On the slope, past the last pier.) */
+  .journey-main :is(.journey-beat--carriage, .journey-beat--more) {
+    padding-right: var(--gutter);
+  }
+
+  .journey-main :is(.journey-beat--carriage, .journey-beat--more) .journey-panel--sheet {
+    max-width: 16.8rem;
+  }
+
+  .journey-main .journey-beat.journey-beat--more .journey-panel--sheet {
+    top: calc(100svh - 9.1rem);
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    margin-bottom: 0.35rem;
+    font-size: 1.2rem;
+  }
+
+  .journey-main .journey-beat .journey-panel--sheet p {
+    max-width: none;
+    margin-bottom: 0.4rem;
+    font-size: 0.88rem;
+    line-height: 1.38;
+  }
+
+  .primary-button {
+    padding: 0.8rem 1.2rem 0.68rem;
+    font-size: 0.82rem;
+  }
+
+  .journey-main :is(.journey-panel--hero, .journey-panel--title) .journey-lede {
+    position: fixed;
+    right: calc(var(--frame) + 1.6rem);
+    bottom: calc(var(--frame) + 1.6rem);
+    max-width: 16rem;
+    text-align: right;
+  }
+
+  .journey-main .journey-panel--hero .journey-lede {
+    bottom: calc(var(--frame) + 4.8rem);
+  }
+
+  /* (On the slope in the shade, past the last pier.) */
+  .journey-main .journey-panel--title .journey-lede {
+    max-width: 13rem;
+  }
+}
+
+/* An address that is not there: its words stay under the title, clear of the footer. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-root[data-still] .journey-main .journey-panel--title .journey-lede {
+    position: static;
+    max-width: none;
+    text-align: center;
+  }
+}

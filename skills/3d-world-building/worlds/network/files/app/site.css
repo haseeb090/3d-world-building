@@ -1,0 +1,85 @@
+/* Network: a wide, light face at the middle of the left, small words in a round typewriter. */
+.wordmark {
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.desktop-nav,
+.footer-base nav,
+.journey-main .journey-rail {
+  font-family: var(--font-note), monospace;
+  letter-spacing: 0;
+}
+
+.journey-main .journey-panel--hero h1 {
+  font-size: clamp(2.6rem, 5vw, 5.4rem);
+  font-weight: 250;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.journey-main .journey-panel--title h1,
+.journey-main .journey-panel--sheet h2 {
+  font-size: clamp(2.1rem, 3.5vw, 3.7rem);
+  font-weight: 280;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+}
+
+/* The button is lit as the fibre is. */
+.primary-button {
+  --round: 999px;
+  padding: 0.95rem 1.7rem;
+}
+
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  /* The words stand at the middle of the left, beside what they are about. */
+  .journey-main .journey-beat--opening {
+    justify-content: center;
+  }
+
+  .journey-main .journey-panel--sheet {
+    top: 36vh;
+    max-width: clamp(22rem, 29vw, 29rem);
+  }
+
+  .journey-main .journey-lede {
+    max-width: clamp(22rem, 35vw, 36rem);
+  }
+}
+
+/* The chapters stand a little lower than the middle, under the words that name the lens. */
+@media (min-width: 768px) and (min-height: 481px) and (orientation: landscape) {
+  .journey-main .journey-rail {
+    top: 60%;
+  }
+}
+
+.journey-main .journey-panel--sheet p {
+  text-wrap: pretty;
+}
+
+.journey-main .journey-note--lead .journey-note__text b {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+@media (max-width: 767px) and (min-height: 481px), (orientation: portrait) {
+  /* A phone's picture has no room beside the hub for a note. */
+  .journey-main .journey-notes {
+    display: none;
+  }
+}
+
+/* An upright tablet has room for larger words. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .journey-main .journey-panel--hero h1 {
+    font-size: 8vw;
+  }
+
+  .journey-main .journey-panel--title h1,
+  .journey-main .journey-panel--sheet h2 {
+    font-size: 6vw;
+  }
+}

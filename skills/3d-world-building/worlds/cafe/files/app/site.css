@@ -1,0 +1,129 @@
+/* The bar: ivory type in a heavy roman, set high on the green wall. */
+.wordmark {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.desktop-nav {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.journey-main {
+  --journey-shade: 46%;
+}
+
+.journey-main :is(h1, h2) {
+  font-weight: 400;
+}
+
+.journey-main p {
+  text-wrap: pretty;
+}
+
+.journey-main .journey-panel--hero h1 {
+  font-size: clamp(3.2rem, min(6vw, 10.7vh), 7rem);
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+}
+
+/* The button is an enamel plate, as on the door of a bar. */
+.primary-button {
+  --round: 999px;
+  position: relative;
+  padding: 1.05rem 1.9rem;
+}
+
+.primary-button::before {
+  position: absolute;
+  border: 1.5px solid var(--j-on-button);
+  border-radius: inherit;
+  content: "";
+  inset: 0.27rem;
+  pointer-events: none;
+}
+
+/* The first screen: high on the right, over the tiles. */
+@media (min-width: 768px) and (orientation: landscape) and (min-height: 521px) {
+  .journey-main .journey-beat--opening {
+    justify-content: flex-start;
+    padding-top: clamp(5.25rem, 11.5vh, 8rem);
+  }
+
+  .journey-main .journey-panel--hero {
+    max-width: min(30vw, 36rem);
+  }
+
+  /* (In a narrower window its lines end before the chapter's name.) */
+  .journey-main .journey-panel--hero .journey-lede {
+    max-width: min(24rem, 41vw - 10rem);
+  }
+
+  /* (Clear of the lever's black handle, which stands at the middle of the picture.) */
+  .journey-main .journey-panel--title {
+    max-width: min(36vw, 34rem);
+  }
+
+  /* (Clear of the chapter's name beside it.) */
+  .journey-main .journey-panel--sheet p {
+    max-width: 26rem;
+  }
+
+  /* (Over the brass knob of the tarts' dome.) */
+  .journey-main .journey-beat--counter .journey-panel {
+    top: 12vh;
+  }
+
+  /* The whole bar: under the globes, over the lemons. */
+  .journey-main .journey-beat--more .journey-panel {
+    top: 24vh;
+  }
+}
+
+/* A low window: there is less wall to write on, and no marble free for the cue. */
+@media (min-width: 768px) and (orientation: landscape) and (min-height: 521px) and (max-height: 720px) {
+  .journey-main .journey-panel--sheet h2 {
+    margin-bottom: 0.7rem;
+    font-size: 2.5rem;
+  }
+
+  .journey-main .journey-beat--more .journey-panel {
+    top: 23vh;
+  }
+
+  .journey-main .journey-cue {
+    display: none;
+  }
+}
+
+/* A phone held sideways: the machine's page has its words high on the bare wall too, past the lever. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-beat--intro {
+    justify-content: flex-start;
+    padding-top: 3.9rem;
+    padding-right: var(--gutter);
+  }
+
+  .journey-main .journey-panel--title {
+    max-width: 20rem;
+  }
+
+  /* The window's lower panes are behind the first words. */
+  .journey-main:has(.journey-beat--hero[data-here]) {
+    --journey-shade: 64%;
+  }
+
+  .journey-main :is(.journey-panel--hero .journey-lede, .journey-beat--counter p) {
+    text-shadow: 0 0 0.4em rgb(var(--j-night-rgb) / 0.55), 0 0 1.2em rgb(var(--j-night-rgb) / 0.6);
+  }
+}
+
+/* A squarer window (a tablet held sideways, half a large screen): the scene keeps its width there, so the
+   place of a thing in it goes by the window's width, and the words stand past the lever's handle. */
+@media (min-width: 768px) and (orientation: landscape) and (max-aspect-ratio: 8/5) {
+  .journey-main .journey-beat--intro {
+    padding-right: min(8.5vw, var(--gutter) + 5rem);
+  }
+}

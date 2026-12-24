@@ -1,0 +1,305 @@
+/* Sollund: a poster in one colour. The set takes the flavour's colour and the type is set in ink
+   straight on it, high over the can, so nothing is laid between them. */
+.wordmark {
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.desktop-nav {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.journey-main,
+.journey-main[data-ui="light"] {
+  --journey-shade: 0%;
+  --journey-scrim: var(--j-accent); /* (a phone's copy stands on the flavour's own colour) */
+  --journey-text-2: var(--j-ink);
+  --journey-muted: var(--j-ink);
+  --journey-halo: none;
+}
+
+body:has(.journey-main[data-ui="light"]) .site-header::before {
+  display: none;
+}
+
+/* The foot of the page is washed over the fruit in the flavour's own colour: its links are read there. */
+body:has(.journey-main[data-ui="light"]) .site-footer::before {
+  background: linear-gradient(transparent, color-mix(in srgb, var(--j-accent) 88%, transparent) 64%);
+}
+
+/* With no WebGL the can is drawn, and stands in a still of its set: the water, the letters and the fruit,
+   photographed without it, in the colour of the flavour on show. */
+.journey-root[data-flat] .journey-backdrop {
+  background: var(--j-accent) url("./set-citrus.webp") 50% / cover no-repeat;
+}
+
+:root[data-variant="mint"] .journey-root[data-flat] .journey-backdrop {
+  background-image: url("./set-mint.webp");
+}
+
+:root[data-variant="berry"] .journey-root[data-flat] .journey-backdrop {
+  background-image: url("./set-berry.webp");
+}
+
+/* On a phone it has the upper part of the window, and runs out into the flavour's colour under it. */
+@media (orientation: portrait) {
+  .journey-root[data-flat] .journey-backdrop {
+    background-position: 62% 0;
+    background-size: auto 66%;
+  }
+
+  .journey-root[data-flat] .journey-backdrop::before {
+    position: absolute;
+    background: linear-gradient(transparent, var(--j-accent) 32%);
+    content: "";
+    inset: 50% 0 0;
+  }
+}
+
+/* On a wide window it is laid over the letters behind the words. */
+@media (orientation: landscape) {
+  .journey-root[data-flat] .journey-backdrop::before {
+    position: absolute;
+    background: radial-gradient(48% 50% at 14% 44%, color-mix(in srgb, var(--j-accent) 84%, transparent) 40%, transparent);
+    content: "";
+    inset: 0;
+  }
+}
+
+/* The first screen: the name on the left, what it is on the right, the can between them. */
+@media (min-width: 768px) and (orientation: landscape) and (min-height: 521px) {
+  .journey-main .journey-beat--opening {
+    justify-content: flex-start;
+    padding-top: clamp(6rem, 13vh, 9rem);
+  }
+
+  .journey-main .journey-panel--hero {
+    display: grid;
+    max-width: none;
+    align-items: start;
+    column-gap: 30vw;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  }
+
+  .journey-main .journey-panel--hero h1 {
+    grid-row: 1 / span 2;
+  }
+
+  /* With no WebGL the can is drawn beside the copy, not between: the words keep to the left. */
+  .journey-root[data-flat] .journey-main .journey-panel--hero {
+    display: block;
+    max-width: min(40vw, 34rem);
+  }
+
+  .journey-root[data-flat] .journey-main .journey-panel--title .journey-lede {
+    max-width: min(38vw, 32rem);
+  }
+}
+
+.journey-main .journey-panel--hero h1,
+.journey-main .journey-panel--title h1 {
+  font-size: clamp(2.7rem, 4.7vw, 5.6rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+}
+
+.journey-main .journey-cue {
+  left: var(--gutter);
+  justify-items: start;
+  translate: none;
+}
+
+.journey-main .journey-panel--sheet {
+  max-width: 25rem;
+}
+
+.journey-main .journey-panel--sheet h2 {
+  font-size: clamp(2.2rem, 4vw, 4.4rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
+}
+
+.journey-main .journey-panel--sheet p,
+.journey-main .journey-lede {
+  font-size: clamp(1.02rem, 1.15vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Buttons are cut from the ink, as round as the can's shoulder. */
+.primary-button {
+  --round: 999px;
+  padding: 0.95rem 1.6rem;
+  border-color: var(--j-ink);
+  background: var(--j-ink);
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.journey-main .journey-panel .primary-button:hover {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--j-ink);
+}
+
+.journey-main .product-variants__one {
+  border: 0;
+  background: rgb(255 255 255 / 0.32);
+  font-weight: 800;
+}
+
+.journey-main .product-variants__one[aria-pressed="true"] {
+  background: #ffffff;
+}
+
+.journey-main .journey-flavours {
+  display: grid;
+  max-width: 17rem;
+  margin: 0 0 1.2rem;
+  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* The last beat keeps a box beside its copy for the can to stand in. */
+.journey-main .journey-stand {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(2rem, 6vw, 7rem);
+}
+
+.journey-main .journey-stand > .journey-panel--sheet {
+  flex: 0 1 25rem;
+  align-self: center;
+}
+
+.journey-main .journey-stand__box {
+  min-height: min(66vh, 40rem);
+  flex: 0 1 26rem;
+  border-radius: 1.5rem;
+  outline-offset: 6px;
+  touch-action: pan-y pinch-zoom;
+}
+
+.journey-main .journey-stand__box:focus-visible {
+  outline: 3px solid var(--j-ink);
+}
+
+/* (The can drawn where there is no WebGL does not turn.) */
+.journey-root[data-flat] .journey-stand__box {
+  visibility: hidden;
+}
+
+/* Three cans can stand where a chapter's name would, so it comes only with the pointer. */
+.journey-main .journey-rail a:not(:hover, :focus-visible) span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On a phone the copy stands on the set's floor, so only the foot of the window is washed. */
+@media (max-width: 767px) and (min-height: 481px), (orientation: portrait) {
+  .journey-main::before,
+  .journey-main:is([data-side="left"], [data-side="center"])::before {
+    background: linear-gradient(transparent 50%, color-mix(in srgb, var(--journey-scrim) 80%, transparent) 64%, color-mix(in srgb, var(--journey-scrim) 92%, transparent) 82%);
+  }
+
+  .journey-main .journey-panel--hero h1 {
+    font-size: min(11vw, 5.9svh); /* (with a phone's own bars showing the can still stands clear) */
+  }
+
+  .journey-main .journey-cue {
+    display: none;
+  }
+}
+
+/* A phone or a short window shows no box: the can stays on the rail above the copy. */
+@media (max-width: 767px), (orientation: portrait), (max-height: 520px) {
+  .journey-main .journey-stand__box {
+    display: none;
+  }
+}
+
+/* A phone held sideways: the words keep to the left of the can. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-panel--hero {
+    max-width: 40vw;
+  }
+
+  .journey-main .journey-panel--hero h1,
+  .journey-main .journey-panel--title h1 {
+    font-size: min(11.4svh, 4.9vw);
+  }
+
+  .journey-main .journey-panel--sheet {
+    max-width: 38vw;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    font-size: min(10.6svh, 4.7vw);
+  }
+
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    font-size: 0.9rem;
+    line-height: 1.42;
+  }
+
+  .journey-main .product-variants {
+    gap: 0.4rem;
+  }
+
+  .journey-main .journey-flavours {
+    max-width: 12rem;
+    margin-bottom: 0.5rem;
+  }
+
+  /* (Clear of the first of the three cans.) */
+  .journey-main .journey-beat--flavours :is(p, .product-variants) {
+    max-width: 28vw;
+    margin-bottom: 0.3rem;
+    line-height: 1.32;
+  }
+
+  .journey-main .journey-beat--yours .journey-panel--sheet {
+    max-width: 43vw;
+  }
+
+  .journey-main .product-variants__one {
+    min-height: 0;
+    padding: 0.38rem 0.7rem;
+    font-size: 0.78rem;
+  }
+
+  .primary-button {
+    padding: 0.7rem 1.2rem;
+  }
+
+  .journey-main .journey-panel--sheet p {
+    margin-bottom: 0.6rem;
+  }
+}
+
+/* The label's words stand over the letters and end before the can: that is as far from the middle as a part
+   of the window's height, and in a squarer window, where the scene keeps its width, of its width. */
+@media (min-width: 768px) and (orientation: landscape) and (min-height: 521px) {
+  .journey-main .journey-beat--label .journey-panel--sheet {
+    top: clamp(5.4rem, 12.5vh, 9rem);
+    width: fit-content;
+    max-width: none;
+  }
+
+  .journey-main .journey-beat--label h2 {
+    white-space: nowrap;
+  }
+
+  .journey-main .journey-beat--label p {
+    max-width: min(34rem, max(36vw, 50vw - 22.5vh) - var(--gutter));
+  }
+}

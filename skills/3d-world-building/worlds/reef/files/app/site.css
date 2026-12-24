@@ -1,0 +1,185 @@
+/* Reef: light type set straight on the water, at the top and in the middle, where every picture of
+   the ride is kept open for it. What shades it is deeper water, not night. */
+.journey-main {
+  --journey-scrim: color-mix(in srgb, var(--j-main) 55%, var(--j-night));
+  --journey-shade: 27%;
+}
+
+/* The serif has one weight; a browser asked for more would smear it. */
+.journey-main h1,
+.journey-main h2,
+.journey-main .journey-panel--bare h1 {
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.wordmark {
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+.primary-button {
+  border-radius: 999px;
+  font-weight: 400;
+}
+
+.journey-main .journey-beat,
+.journey-main .journey-beat--opening {
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.journey-main .journey-beat--opening {
+  padding-top: clamp(5.4rem, 13vh, 8rem);
+}
+
+.journey-main .journey-panel {
+  text-align: center;
+}
+
+.journey-main .journey-panel--hero h1,
+.journey-main .journey-panel--title h1 {
+  margin-bottom: 1.1rem;
+  font-size: clamp(2.9rem, 6vw, 6.2rem);
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.journey-main .journey-panel--title h1 {
+  font-size: clamp(2.7rem, 5vw, 5.2rem);
+}
+
+.journey-main .journey-panel--sheet h2 {
+  margin-bottom: 0.8rem;
+  font-size: clamp(2.3rem, 4vw, 4.1rem);
+}
+
+.journey-main .journey-lede,
+.journey-main .journey-panel--sheet p {
+  max-width: 33rem;
+  margin-inline: auto;
+  color: var(--journey-text);
+  text-wrap: balance;
+}
+
+.journey-main .journey-actions {
+  justify-content: center;
+}
+
+/* The school flashes white behind the rail. */
+.journey-main .journey-rail ol {
+  filter: drop-shadow(0 0 2px var(--j-ink)) drop-shadow(0 0 5px var(--j-ink));
+}
+
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-panel--hero,
+  .journey-main .journey-panel--title {
+    max-width: 52vw;
+  }
+
+  .journey-main .journey-panel--sheet {
+    top: clamp(5rem, 12vh, 7.4rem);
+    max-width: 46vw;
+  }
+
+  /* It stands on bright sand. */
+  .journey-main .journey-cue {
+    --journey-mark: var(--j-ink);
+    --journey-pen: var(--j-ink);
+    text-shadow: none;
+  }
+}
+
+/* A phone's words stand at the head of the window too, over the open water, not docked at its foot. */
+@media (max-width: 767px) and (min-height: 481px), (orientation: portrait) {
+  .journey-main {
+    --journey-start: 0.34;
+    --journey-shade-foot: 38%;
+  }
+
+  .journey-main .journey-beat,
+  .journey-main .journey-beat--center {
+    justify-content: flex-start;
+  }
+
+  .journey-main .journey-panel,
+  .journey-main .journey-panel--sheet {
+    top: 4.6rem;
+    bottom: auto;
+  }
+
+  .journey-main .journey-panel--hero,
+  .journey-main .journey-panel--title {
+    top: auto;
+  }
+}
+
+/* At full depth the header's shade drew a dark band across the brightest water. */
+body:has(.journey-main) .site-header::before {
+  opacity: 0.6;
+}
+
+/* (With no WebGL the still stands closer, and its brightest water is behind the links.) */
+body:has(.journey-root[data-flat]) .site-header::before {
+  opacity: 1;
+}
+
+/* An upright tablet has room for larger words. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .journey-main .journey-panel--hero h1 {
+    font-size: 10.6vw;
+  }
+
+  .journey-main .journey-panel--title h1 {
+    font-size: 9.4vw;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    font-size: 8.2vw;
+  }
+
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    max-width: 33rem;
+    font-size: 1.3rem;
+  }
+}
+
+/* A phone held sideways: the words at the left, and what they speak of beside them. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-beat--opening {
+    padding-top: 3.6rem;
+  }
+
+  .journey-main .journey-panel--hero h1,
+  .journey-main .journey-panel--title h1 {
+    margin-bottom: 0.6rem;
+    font-size: min(13svh, 6vw);
+  }
+
+  .journey-main .journey-beat:not(.journey-beat--opening) {
+    align-items: flex-start;
+  }
+
+  .journey-main .journey-panel--sheet {
+    top: 3.6rem;
+    max-width: 40vw;
+    margin-inline: 0;
+    text-align: left;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    margin-bottom: 0.4rem;
+    font-size: min(10svh, 4.6vw);
+  }
+
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    font-size: 0.92rem;
+    line-height: 1.42;
+  }
+
+  .journey-main .journey-panel--sheet p {
+    margin-inline: 0;
+  }
+}

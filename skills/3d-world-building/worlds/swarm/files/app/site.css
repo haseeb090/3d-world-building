@@ -1,0 +1,149 @@
+/* Swarm: small light type at the foot of the left side; the rest of the window is the cloud's. */
+.wordmark {
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.desktop-nav {
+  font-family: var(--display);
+  font-size: 0.78rem;
+  font-weight: 300;
+}
+
+.journey-main .journey-panel--hero,
+.journey-main .journey-panel--title,
+.journey-main .journey-panel--sheet {
+  max-width: 24rem;
+}
+
+.journey-main .journey-panel--hero h1,
+.journey-main .journey-panel--title h1,
+.journey-main .journey-panel--sheet h2 {
+  margin-bottom: 1rem;
+  font-size: clamp(1.45rem, 2vw, 2.1rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.16;
+}
+
+.journey-main .journey-lede,
+.journey-main .journey-panel--sheet p {
+  max-width: 21rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.journey-main .journey-cue {
+  font-size: 0.8rem;
+  font-weight: 300;
+  letter-spacing: 0;
+}
+
+.journey-main .journey-cue path {
+  stroke-width: 1.3;
+}
+
+.primary-button {
+  --round: 999px;
+  padding: 0.8rem 1.35rem;
+  font-family: var(--display);
+  border: 1px solid rgb(var(--j-accent-rgb) / 0.6);
+  background: none;
+  color: var(--j-paper);
+  font-size: 0.8rem;
+  font-weight: 300;
+}
+
+.primary-button:hover {
+  background: var(--j-accent);
+  color: var(--j-night);
+}
+
+/* On a wide window every beat's words stand where the first ones do, at the foot of the left side. */
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-beat:not(.journey-beat--opening) {
+    justify-content: flex-end;
+    padding-bottom: clamp(3.5rem, 13vh, 8.5rem);
+  }
+
+  /* (At a page's very end the last words go up before the footer, no further than they must.) */
+  .journey-main .journey-beat:last-of-type:not(.journey-beat--opening) {
+    padding-bottom: 1rem;
+  }
+
+  .journey-main .journey-beat:not(.journey-beat--opening) .journey-panel {
+    top: auto;
+    bottom: clamp(3.5rem, 13vh, 8.5rem);
+  }
+}
+
+/* With no WebGL a tall window has the whole of the still, the word from its first letter to its last. */
+@media (orientation: portrait) {
+  .journey-root .journey-poster {
+    width: 142%;
+    height: auto;
+    inset: 11svh auto auto -23%;
+    mask-image: none;
+    object-fit: contain;
+  }
+}
+
+/* An upright tablet has room for larger words. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .journey-main .journey-panel--hero h1 {
+    font-size: 4.6vw;
+  }
+
+  .journey-main .journey-panel--title h1,
+  .journey-main .journey-panel--sheet h2 {
+    font-size: 4.6vw;
+  }
+
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    max-width: 28rem;
+    font-size: 1.25rem;
+  }
+}
+
+/* A phone held sideways: smaller still, close to the foot. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-beat--opening {
+    padding-bottom: 1.1rem;
+  }
+
+  .journey-main .journey-beat:not(.journey-beat--opening) {
+    padding-bottom: 1.4rem;
+  }
+
+  .journey-main .journey-beat:not(.journey-beat--opening) .journey-panel {
+    bottom: 1.4rem;
+  }
+
+  .journey-main .journey-panel--hero h1,
+  .journey-main .journey-panel--title h1,
+  .journey-main .journey-panel--sheet h2 {
+    margin-bottom: 0.4rem;
+    font-size: 1.2rem;
+    text-wrap: balance;
+  }
+
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    max-width: 17rem;
+    margin-bottom: 0.7rem;
+    font-size: 0.86rem;
+    line-height: 1.42;
+  }
+
+  /* (Clear of the petals.) */
+  .journey-main .journey-beat--flower p {
+    max-width: clamp(10rem, 100vw - 30.6rem, 13.6rem);
+  }
+
+  .primary-button {
+    min-height: 0;
+    padding: 0.5rem 1.1rem;
+  }
+}

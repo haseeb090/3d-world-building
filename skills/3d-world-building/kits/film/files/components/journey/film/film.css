@@ -1,0 +1,73 @@
+/* A film page's backdrop (FilmStage.js) and its poster (FilmPoster.js). No colour of their own:
+   until either has a picture, the shell's veil shows, in the theme's. */
+.journey-root .journey-film {
+  position: absolute;
+  inset: 0;
+}
+
+.journey-root .journey-film canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+/* The frame the canvas takes over with is the poster's own, laid out the same: no fade. Under a
+   picture laid at the top of a phone (portrait fit "top"), the theme's night. */
+.journey-root .journey-film[data-ready] {
+  background: var(--j-night);
+}
+
+.journey-root .journey-film[data-ready] canvas {
+  opacity: 1;
+}
+
+/* On a phone, the frame the film rests on, whole: it comes up over the small one, and is gone the moment
+   the film moves. (The first is the poster's own picture, there as the canvas takes over from it.) */
+.journey-root .journey-film img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.journey-root .journey-film[data-ready] img:not([data-up]) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey-root .journey-film[data-ready] img[data-up] {
+    transition: opacity 0.35s;
+  }
+}
+
+.journey-film-poster {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--journey-focus);
+  pointer-events: none;
+}
+
+/* The words are set against the film's first frame, which is there from the start: no more shade over it
+   than the page has once it is live. */
+.journey-root:has(.journey-film-poster) .journey-main:not([data-live])::before {
+  opacity: 0;
+}
+
+/* A tall window shows the portrait poster, placed as the canvas places the portrait set. */
+@media (orientation: portrait) {
+  .journey-film-poster {
+    background: var(--j-night);
+    object-fit: var(--journey-fit-tall);
+    object-position: var(--journey-focus-tall);
+  }
+}
+
+.journey-root:has(.journey-film[data-ready]) .journey-film-poster {
+  visibility: hidden;
+}

@@ -1,0 +1,4 @@
+{
+  "is": "photographs in depth: a photograph and its depth map stood in the world as what the camera saw, so the ride has true parallax through it; cut into sheets, the camera goes in past its near things and out into the next photograph, each in its own tones, with focus pulled near to far, mist at its true depth, and water and light that move (scripts/depth-map.cjs, depth-layers.cjs)",
+  "scene": ["world/Depths"]
+}
