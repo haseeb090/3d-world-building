@@ -1,17 +1,27 @@
+// The words of each page, keyed like its journey's beats. Placeholder copy that says what the
+// example shows: replace every word with the subject's own, from the brief.
 export const HOME_COPY = {
   hero: {
-    title: "Walk into a glasshouse",
-    lede: "Iron ribs hold a high roof above warm planting beds. The path takes you from the entrance to lilies, young plants and a palm canopy.",
-    action: ["See how the house works", "/about"],
+    title: "The palm house",
+    lede: "An example site: a Victorian glasshouse on a warm, wet morning. Walk up the brick path to the pond.",
+    action: ["How the house is built", "/about"],
   },
-  water: ["Pause by the lily pond", "A stone basin brings humidity and reflection into the middle of the house. The path bends around it, keeping the planted beds close on either side."],
-  propagate: ["See where new plants start", "At the bench, small pots sit in trays above labelled drawers. Cuttings and seeds can be kept together, watered, and moved on when they are ready."],
-  canopy: ["Look up through the canopy", "The final palm reaches into the roofline, so the last view makes the height and light of the house feel like part of the garden."],
+  propagate: ["Raised at the bench", "Moth orchids and dancing ladies in clay pots, and seedlings under glass bells until they have roots."],
+  canopy: ["Up to the gallery", "The stair winds up past the tree ferns, to where the oldest palms touch the roof."],
+  water: ["Misted every morning", "The mist comes on, the sun stands in it, and the white lily opens."],
 }
+
 export const ABOUT_COPY = {
   intro: {
-    title: "How the glasshouse carries light",
-    lede: "Two iron posts carry each curved roof rib. Look down the ridge and you can trace the narrow glazing bars from one rib to the next. Daylight reaches the planting beds between them.",
+    title: "Iron ribs, curved glass",
+    lede: "A second page in the same house, seen from the gallery. Every rib is one shape, set down twenty-seven times.",
   },
-  more: ["How the bench supports propagation", "The bench groups seed drawers, trays and young plants in one working station. Pots lift above the shelf for light and watering, while the drawers keep labels and supplies close at hand.", ["Back to the entrance", "/"]],
+  more: ["Built from numbers", "Fronds, brackets and bricks are all worked out as the page loads. There are no photographs here and no model files.", ["Back to the path", "/"]],
+}
+
+// What an address that is not there says (app/not-found.js).
+export const LOST_COPY = {
+  title: "Nothing grows here",
+  lede: "There is no page at this address. The path is the other way.",
+  action: ["Back to the path", "/"],
 }

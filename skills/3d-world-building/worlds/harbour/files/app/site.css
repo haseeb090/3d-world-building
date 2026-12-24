@@ -1,0 +1,153 @@
+/* Tide: letters as they are painted on a bow, heavy and narrow, low on the left where the water is
+   open. Every stop of the ride leaves them that water, so the scene is hardly shaded for them. */
+.wordmark {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.desktop-nav {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* A clear morning: the sky is hardly shaded for the header, whose letters bring a little of their own. */
+body:has(.journey-main) .site-header::before {
+  opacity: 0.55;
+}
+
+body:has(.journey-main) .site-header {
+  text-shadow: 0 0 2px rgb(var(--j-night-rgb) / 0.55), 0 0 7px rgb(var(--j-night-rgb) / 0.65), 0 0 16px rgb(var(--j-night-rgb) / 0.7);
+}
+
+/* (With no WebGL the still stands closer: roofs and gables are behind the links.) */
+body:has(.journey-root[data-flat]) .site-header::before {
+  opacity: 1;
+}
+
+.journey-main {
+  --journey-shade: 22%;
+  --journey-shade-foot: 40%;
+}
+
+.journey-main .journey-beat--opening {
+  padding-bottom: clamp(2.6rem, 8vh, 5rem);
+}
+
+.journey-main .journey-panel--hero,
+.journey-main .journey-panel--title {
+  max-width: none;
+}
+
+.journey-main .journey-panel--hero h1,
+.journey-main .journey-panel--title h1,
+.journey-main .journey-panel--sheet h2 {
+  font-weight: 800;
+  letter-spacing: -0.005em;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+.journey-main .journey-panel--hero h1,
+.journey-main .journey-panel--title h1 {
+  max-width: 8.4em;
+  margin-bottom: 0.2em;
+  font-size: clamp(3.2rem, min(6.4vw, 12vh), 8.5rem);
+}
+
+/* (As wide as its title may be, which grows with the window.) */
+.journey-main .journey-panel--sheet {
+  max-width: clamp(36rem, min(38.6vw, 72.2vh), 49.2rem);
+  text-shadow: var(--journey-bare-shadow);
+}
+
+.journey-main .journey-panel--sheet h2 {
+  max-width: 8.2em;
+  margin-bottom: 0.24em;
+  font-size: clamp(2.6rem, min(4.7vw, 8.8vh), 6rem);
+}
+
+.journey-main .journey-panel--sheet p,
+.journey-main .journey-lede {
+  max-width: 28rem;
+  margin-bottom: 1.3rem;
+  color: var(--journey-text);
+  font-size: clamp(1.05rem, min(1.32vw, 2.5vh), 1.35rem);
+  font-weight: 500;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.journey-main .journey-cue,
+.journey-main .journey-note__text b {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* The way on is a board screwed to the wall: square, and yellow as oilskins. */
+/* The button is a boat's name board, white with a red end. */
+.primary-button {
+  --round: 3px;
+  padding: 0.78rem 1.2rem 0.72rem 1rem;
+  border-left: 0.55rem solid var(--j-bow);
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.journey-main .journey-panel .primary-button:hover {
+  border-color: var(--j-bow);
+}
+
+/* On a wide screen each beat's copy lies at the foot of the window, and stays there until the next
+   beat's comes up. (The space it is let down by is what keeps it from riding up with the page.) */
+@media (min-width: 768px) and (orientation: landscape) and (min-height: 601px) {
+  .journey-main .journey-panel--sheet {
+    top: auto;
+    bottom: clamp(2.6rem, 8vh, 5rem);
+    margin-top: auto;
+    margin-bottom: -44vh;
+  }
+
+  .journey-main .journey-beat:last-of-type .journey-panel--sheet {
+    margin-bottom: 0;
+  }
+}
+
+/* On a phone held sideways the lines end where the boats begin. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    max-width: 44vw;
+  }
+}
+
+/* An upright tablet has room for larger words. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .journey-main .journey-panel--hero h1 {
+    font-size: 7.8vw;
+  }
+
+  .journey-main .journey-panel--title h1 {
+    font-size: 6.8vw;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    font-size: 6.2vw;
+  }
+
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    max-width: 32rem;
+    font-size: 1.26rem;
+  }
+}

@@ -9,5 +9,5 @@
       key: "#ffe0b8", bounce: "#2b2418", fog: "#0c1210",
       light: 1.05, ambient: 0.42, glowLife: 1, ui: 0, sunY: 1.15,
     }]],
-    fonts: { display: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif', mono: SYSTEM.mono, note: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif' },
+    fonts: { display: "var(--font-display), Georgia, serif", body: "var(--font-body), Georgia, serif", mono: SYSTEM.mono, note: "var(--font-body), Georgia, serif" },
   },

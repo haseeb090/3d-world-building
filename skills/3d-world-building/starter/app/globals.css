@@ -3,7 +3,10 @@
    as the --j-* variables by app/layout.js. */
 :root {
   --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
-  --gutter: clamp(1rem, 4vw, 3rem);
+  --gutter: clamp(1.1rem, 4vw, 3.6rem);
+  --round: 2px; /* how round the corners of what is pressed are */
+  --bar-top: 0px; /* where the header begins: under a notice of your own, say how high that is */
+  --bar-pad: clamp(0.9rem, 2.4vh, 1.6rem); /* the room over the header's line */
 }
 
 *,
@@ -19,9 +22,13 @@ html {
 }
 
 /* The page's own background is what shows where WebGL is not to be had: keep the copy readable
-   on it. */
+   on it.
+   The scenery stands behind the page (z-index -1, in components/journey/journey.css), and the footer's
+   shade on it. The body is a stacking context of its own, so that "behind" means behind the words and not
+   behind its background, which would hide the scene altogether. */
 body {
   margin: 0;
+  isolation: isolate;
   min-height: 100vh;
   background: var(--j-night);
   color: var(--j-paper);
@@ -53,18 +60,11 @@ a {
   color: var(--j-ink);
 }
 
-/* The scenery stands behind the page (z-index -1, in components/journey/journey.css). The shell
-   is given a stacking context of its own, so that "behind" means behind the copy and not behind
-   the body's background, which would hide the scene altogether. */
-.journey-root {
-  isolation: isolate;
-}
-
 .site-header {
   position: fixed;
   z-index: 100;
-  inset: 0 0 auto 0;
-  padding: 0.75rem var(--gutter);
+  inset: var(--bar-top) 0 auto;
+  padding: var(--bar-pad) var(--gutter) clamp(0.9rem, 2.4vh, 1.6rem);
   pointer-events: none;
 }
 
@@ -73,13 +73,11 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  max-width: 90rem;
-  margin: 0 auto;
-  padding: 0.6rem 1.1rem;
-  border: 1px solid rgb(var(--j-paper-rgb) / 0.16);
-  border-radius: 999px;
-  background: rgb(var(--j-night-rgb) / 0.6);
-  backdrop-filter: blur(12px);
+}
+
+/* Between the name and the links a click goes through to whatever stands there: the scene, or a
+   site's chapters set in the header's line. */
+.nav-shell > * {
   pointer-events: auto;
 }
 
@@ -88,6 +86,8 @@ a {
   flex: none;
   align-items: center;
   gap: 0.6rem;
+  font-family: var(--display);
+  font-size: 1.08rem;
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
@@ -103,14 +103,13 @@ a {
 .desktop-nav {
   display: flex;
   min-width: 0;
-  gap: 1.25rem;
+  gap: 1.9rem;
   overflow-x: auto;
   scrollbar-width: none;
   /* Room for a link's focus ring, which a scrolling box would otherwise cut off. */
   margin: -0.3rem;
   padding: 0.3rem;
-  font-family: var(--mono);
-  font-size: 0.85rem;
+  font-size: 0.92rem;
   white-space: nowrap;
 }
 
@@ -124,24 +123,51 @@ a {
   }
 }
 
+/* A finger has more of a link to touch than it sees. */
+@media not all and (hover: hover) and (pointer: fine) {
+  .desktop-nav {
+    margin: -0.75rem -0.45rem;
+    padding: 0.75rem 0.45rem;
+  }
+
+  .wordmark,
+  .text-link,
+  :is(.desktop-nav, .footer-base) a {
+    position: relative;
+  }
+
+  .wordmark::before,
+  .text-link::before,
+  :is(.desktop-nav, .footer-base) a::before {
+    position: absolute;
+    content: "";
+    inset: -0.75rem -0.45rem;
+  }
+}
+
 .desktop-nav a {
+  padding-block: 0.2rem;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
   text-decoration: none;
+  transition: background-size 300ms var(--ease-out);
+}
+
+.desktop-nav a:hover,
+.desktop-nav a[aria-current] {
+  background-size: 100% 1px;
 }
 
 .site-footer {
   position: relative;
-  z-index: 2;
   padding: 1.25rem var(--gutter);
-  font-family: var(--mono);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
 }
 
 .footer-base {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  max-width: 90rem;
-  margin: 0 auto;
 }
 
 .footer-base nav {
@@ -152,18 +178,31 @@ a {
 .primary-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.8rem 1.2rem;
-  border-radius: 999px;
+  gap: 0.6rem;
+  padding: 0.95rem 1.5rem;
+  border-radius: var(--round);
   background: var(--j-button);
   color: var(--j-on-button);
   font-weight: 600;
+  line-height: 1.1;
   text-decoration: none;
+  transition: translate 250ms var(--ease-out), box-shadow 250ms var(--ease-out);
+}
+
+.primary-button:hover {
+  box-shadow: 0 10px 24px rgb(var(--j-night-rgb) / 0.3);
+  translate: 0 -2px;
+}
+
+.primary-button:active {
+  box-shadow: none;
+  translate: 0 0;
 }
 
 .text-link {
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
 }
 
 /* The palettes on trial (components/site/ThemePicker.js). It goes when one is chosen. */

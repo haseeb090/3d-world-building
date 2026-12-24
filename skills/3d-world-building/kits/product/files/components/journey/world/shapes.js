@@ -26,6 +26,15 @@
 // Ask an owner for artwork of `label`'s shape, at 10 pixels a millimetre or more for a close-up
 // (about 2000 pixels across a can's label).
 
+// A glass shoulder: from the wall at [r0, y0] to the neck at [r1, y1] in one curve, upright at both ends.
+function shoulder([r0, y0], [r1, y1], lift, drop, steps = 16) {
+  return Array.from({ length: steps + 1 }, (_, step) => {
+    const t = step / steps
+    const s = 1 - t
+    return [r0 * s * s * (s + 3 * t) + r1 * t * t * (t + 3 * s), y0 * s ** 3 + 3 * s * s * t * (y0 + lift) + 3 * s * t * t * (y1 - drop) + y1 * t ** 3]
+  })
+}
+
 export const SHAPES = {
   // A 330 ml drinks can: 66.2 mm across, 115.2 mm tall; the lid is the separate end seamed on at
   // the top. The straight wall runs from 11 to 104 mm, but the print runs on past it, down the
@@ -36,7 +45,7 @@ export const SHAPES = {
     is: "a 330 ml drinks can",
     size: [66.2, 115.2, 66.2],
     profile: [[0, 9], [8, 8.6], [16, 6.8], [21.5, 3.6], [23.6, 1.2], [24.5, 0], [25.6, 0.3], [27.6, 1.7], [30.6, 4.7], [32.6, 8], [33.1, 11], [33.1, 104], [32.6, 106.6], [30.6, 109.6], [28.4, 111.8], [27.4, 113]],
-    lid: [[27.2, 112.6], [27.7, 113.6], [27.5, 115], [26.6, 115.2], [25.9, 114.6], [25.6, 112], [25.2, 109.8], [24.6, 109.6], [24, 110.4], [23, 110.9], [12, 111.3], [0, 111.4]],
+    lid: [[27.2, 112.6], [27.7, 113.6], [27.5, 115], [26.6, 115.2], [25.9, 114.6], [25.6, 112], [25.3, 110], [24.9, 109.6], [24.4, 109.7], [23.9, 110.4], [23.3, 111], [22.5, 111.25], [21.6, 111.3], [0, 111.3]],
     printable: [7, 108],
     band: [7.5, 107.5],
     label: [208, 100],
@@ -49,11 +58,13 @@ export const SHAPES = {
     kind: "turned",
     is: "a 330 ml glass bottle with a crown cap",
     size: [60.4, 227, 60.4],
-    profile: [[0, 3], [14, 2.4], [24, 0.6], [27.5, 0.8], [29.6, 3.4], [30.2, 8], [30.2, 128], [29.2, 138], [25.5, 150], [19, 162], [14.6, 172], [13.4, 182], [13.4, 212], [14.6, 214], [14.6, 218], [13.6, 219.5]],
-    cap: [[14.3, 218.6], [15, 219.2], [15, 225.2], [14.4, 226.6], [12, 227], [0, 227]],
+    // The ring under the lip is what a bottling line holds it by.
+    profile: [[0, 3.4], [12, 3], [20, 1.9], [23.4, 0.6], [25, 0.1], [26.6, 0.2], [28, 0.9], [29.1, 2.2], [29.8, 4], [30.1, 6], [30.2, 8], ...shoulder([30.2, 128], [13.4, 182], 26, 21), [13.1, 202.5], [13.4, 204], [14.4, 205.2], [15, 206.8], [15, 208.4], [14.4, 210], [13.4, 211.2], [13, 212.6], [13.1, 214.6], [13.7, 215.8], [14, 217.4], [14, 220.2], [13.4, 221.6]],
+    cap: [[14.2, 220.5], [15.3, 219.9], [15.8, 220.2], [15.7, 221.1], [15.2, 222.5], [14.8, 223.9], [14.4, 225.1], [13.8, 226], [12.8, 226.6], [11.4, 226.9], [7, 227], [0, 227]],
     // What it holds unless the product says (`liquid`): a pale drink, so light shows through it.
     holds: "#e9c75e",
-    liquid: [[0, 4.6], [24, 4.4], [28.1, 6], [28.4, 9], [28.4, 127], [27.4, 137], [23.7, 149], [17.2, 161], [12.8, 171], [11.8, 180], [11.8, 194], [0, 194]],
+    // As wide as it is seen: the glass round it is a lens, and shows it out to its own edge.
+    liquid: [[0, 4.6], [22, 4.4], [26.6, 5], [28.8, 6.8], [29.7, 9.4], ...shoulder([29.9, 128], [13.05, 182], 26, 21), [13, 194.6], [12.6, 193.9], [11.4, 193.5], [0, 193.4]],
     printable: [12, 126],
     band: [30, 100],
     label: [190, 70],
@@ -65,11 +76,12 @@ export const SHAPES = {
     kind: "turned",
     is: "a 370 ml glass jar with a metal lid",
     size: [71, 108.6, 71],
-    profile: [[0, 3.2], [20, 2.6], [30, 0.4], [33.6, 0.9], [35.2, 3], [35.5, 7], [35.5, 84], [34.6, 89.5], [32, 93.6], [31.6, 96], [31.6, 98.5]],
-    cap: [[33.3, 95.6], [33.8, 96.6], [33.8, 106.6], [33.2, 108], [31, 108.5], [0, 108.6]],
+    profile: [[0, 3.2], [20, 2.6], [27.5, 1.2], [29.6, 0.3], [31.2, 0.1], [32.8, 0.5], [34.1, 1.5], [35, 3], [35.4, 5], [35.5, 7], [35.5, 83], [35.4, 85], [35.1, 87], [34.5, 89], [33.7, 90.8], [32.7, 92.3], [31.9, 93.5], [31.6, 95], [31.6, 98.5]],
+    // Its foot is rolled under, its top pressed: a raised rim, and a panel that lifts when it is opened.
+    cap: [[32.4, 95.7], [33.1, 95], [34, 95.1], [34.5, 95.8], [34.4, 96.7], [33.8, 97.3], [33.5, 98], [33.6, 105.2], [33.4, 106.8], [32.8, 107.9], [31.8, 108.5], [30.6, 108.6], [29.8, 108.2], [29.3, 107.6], [28, 107.3], [15, 107.3], [14, 107.7], [9, 108], [0, 108.1]],
     // A golden preserve unless the product says (`liquid`).
     holds: "#e2a93c",
-    liquid: [[0, 3.6], [30, 3.4], [33.9, 5.5], [34.1, 8], [34.1, 80.6], [30, 81.6], [0, 81.9]],
+    liquid: [[0, 3.6], [28, 3.4], [32.4, 4], [34.3, 5.6], [35.1, 8], [35.2, 11], [35.2, 82.6], [34.6, 81.7], [32.5, 81.2], [0, 81]],
     printable: [9, 82],
     band: [10.5, 80.5],
     label: [110, 70],
@@ -292,7 +304,7 @@ export function glassOf(product, shape) {
   const seen = frost ? mixHex(holds, "#ffffff", 0.4) : tint === "clear" ? holds : timesHex(holds, mixHex("#ffffff", glass, 0.92))
   return { tint, frosted: frost, glass, seen }
 }
-const rgbOf = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+const rgbOf = (hex) => (hex.length === 4 ? [1, 2, 3].map((at) => hex[at] + hex[at]) : [1, 3, 5].map((at) => hex.slice(at, at + 2))).map((two) => parseInt(two, 16) / 255)
 const hexOf = (rgb) => `#${rgb.map((value) => Math.round(Math.min(1, Math.max(0, value)) * 255).toString(16).padStart(2, "0")).join("")}`
 const mixHex = (a, b, t) => hexOf(rgbOf(a).map((value, index) => value + (rgbOf(b)[index] - value) * t))
 const timesHex = (a, b) => hexOf(rgbOf(a).map((value, index) => value * rgbOf(b)[index]))

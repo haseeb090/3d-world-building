@@ -7,7 +7,6 @@ import { DROPS, LENS_TAP, RIPPLE, STEP, WIPE, canvasBox, coverCrop, leanToward, 
 import { hub } from "../effects/hub"
 import { getReady, getRide, stirScene, watchReady } from "../store"
 import { THEME } from "../theme"
-import "../effects/effects.css"
 
 // The page's pictures, drawn by the scene's own canvas exactly where they lie in the page
 // (<figure data-journey-picture> with an <img> inside: effects/Picture.js). Drawn by the scene,
@@ -18,8 +17,10 @@ import "../effects/effects.css"
 // the picture moves, and comes back once the last ripple has run and the scroll has stopped, so
 // a picture at rest is the browser's, sharp at the screen's own resolution. A figure already on
 // screen when the scene takes over is handed over as it is; one that comes into view later
-// arrives with the wipe. Nothing here asks for pictures to be drawn: a ripple and a wipe run
-// inside the time a pointer or a scroll already keeps the scene drawing (TAIL in store.js).
+// arrives with the wipe, and so does one whose words come up (`data-words` on its beat): between
+// the beats it goes with them, and the scene draws nothing of it. Nothing here asks for pictures
+// to be drawn: a ripple and a wipe run inside the time a pointer or a scroll already keeps the
+// scene drawing (TAIL in store.js).
 //
 // A figure with a second picture under it (Picture's `under`) shows that one through a lens
 // that follows the pointer while it is over the picture, or opens for LENS_TAP seconds where a
@@ -98,7 +99,7 @@ void main() {
   }
   // Rounded corners, as the page's own image has them.
   vec2 corner = abs(px - 0.5 * uSize) - (0.5 * uSize - uRadius);
-  float inside = 1.0 - clamp(length(max(corner, 0.0)) - uRadius + 0.5, 0.0, 1.0);
+  float inside = 1.0 - clamp(length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - uRadius + 0.5, 0.0, 1.0);
   // The wipe: across from the left, slanting a little, a band of the accent at its front.
   float s = vUv.x * 0.8 + vUv.y * 0.2;
   float front = uWipe * 1.25 - 0.08;
@@ -249,7 +250,6 @@ export default function Pictures() {
         u.uHasUnder.value = 1
       }
 
-      const seen = showing(rect, width, height)
       if (!on) {
         if (item.taken) {
           item.taken = false
@@ -259,12 +259,23 @@ export default function Pictures() {
         mesh.visible = false
         continue
       }
+      const words = figure.closest("[data-words]")
+      const away = words && words.dataset.words !== "up"
+      const seen = away ? 0 : showing(rect, width, height)
       if (!item.taken) {
         // On screen now: handed over as it is. Off screen: it will arrive with the wipe. Taken,
         // the figure no longer shows its second picture on a hover: the lens does that.
         item.taken = true
         item.wipe = seen > 0 ? -Infinity : null
         figure.dataset.journeyTaken = ""
+      }
+      if (away) {
+        // Its words are down: the page's own image goes with them, and comes again with the wipe.
+        item.wipe = null
+        item.last = null
+        mesh.visible = false
+        delete figure.dataset.journeyDrawn
+        continue
       }
       if (item.wipe === null && seen > 0.15) item.wipe = clock
 

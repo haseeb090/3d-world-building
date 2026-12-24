@@ -1,26 +1,31 @@
 // The words of each page, keyed like its journey's beats. They are the words of a made-up app
 // (Neap, a tide app), written as its own page would be: replace every one with the owner's, from
 // the brief.
-export const SCREENS = [["tide", "Tide"], ["weather", "Weather"], ["shore", "Shore"]]
+export const SCREENS = [["tide", "Tide"], ["shore", "Shore"], ["week", "Week"]]
 
 export const HOME_COPY = {
   hero: {
-    kicker: "Neap, a tide app",
-    title: "Know the tide before you leave the house",
-    lede: "High and low water for your stretch of coast, the weather over it, and the dry way down to the shore.",
-    action: ["See the three screens", "#journey-screens"],
+    title: "Know where the sea will be",
+    lede: "Neap is a tide app for people who walk, swim and work on the shore. One curve, one night, and the hour you have to be back.",
+    action: ["Follow the tide", "#journey-tide"],
   },
-  screens: ["Tide, weather, shore", "Three screens, a swipe apart: today's tide and tomorrow's, the wind and the swell, and a map of the cove with the way round at low water. Pick one."],
-  layers: ["It tells you when it turns", "A notice lifts over whatever you are doing when the tide turns, and the three places you go are always under your thumb."],
-  wide: ["The same on a desk", "Open Neap on a laptop and the three screens sit side by side: a week of mornings planned at a glance."],
-  yours: ["On your phone by the weekend", "Neap is a made-up app, drawn for this example. Drag the phone to turn it, then see how its screens fit every device.", ["How it fits every screen", "/about"]],
+  tide: ["One night, one curve", "Scroll, and the point goes round from dusk to first light. The sea goes with it: up the stone to high water, and away again."],
+  apart: ["It tells you before it turns", "The causeway home goes under at 08:43. Neap says so in good time, on the glass, with the minute to start back."],
+  screens: ["Three screens, no more", "Tonight's tide. The shore, with what dries and when. The week, to choose a morning by."],
+  yours: ["On every screen you own", "Plan the week on a laptop, keep the chart on a tablet, take the phone down to the water.", ["How it knows", "/about"]],
 }
 
 export const ABOUT_COPY = {
   intro: {
-    title: "One app, three sizes",
-    lede: "A phone, a tablet and a laptop, each with the screen that was made for it.",
+    title: "How it knows",
+    lede: "The moon, the sun and the shape of the bay. Every tide is worked out on the phone itself, so it needs no signal out on the rocks.",
   },
-  set: ["Phone, tablet, laptop", "The phone takes the tall layout, the tablet a squarer one, the laptop the wide one. Each is laid on its screen at its own shape, so nothing is pulled out of true."],
-  shape: ["When a screen does not fit", "Open the phone's layout on the tablet and it is not stretched to fill it. It stands whole in the middle of the screen, on a dark ground of its own.", ["Back to the phone", "/"]],
+  more: ["Made for wet hands", "Large figures, one thing at a time, and dark enough to keep your eyes used to the night. Neap is made up for this example.", ["Back to the shore", "/"]],
+}
+
+// What an address that is not there says (app/not-found.js).
+export const LOST_COPY = {
+  title: "Too far out",
+  lede: "There is no page at this address, and no signal for one.",
+  action: ["Back to the shore", "/"],
 }

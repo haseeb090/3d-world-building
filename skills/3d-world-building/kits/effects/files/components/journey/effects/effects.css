@@ -4,19 +4,19 @@
 /* A picture the scene draws. The page's own <img> shows until the scene has it, and again
    whenever it is at rest, sharp at the screen's own resolution; while it moves (a ripple, a
    lean, its wipe) the scene's drawing shows through where it was. */
-.journey-picture {
+figure.journey-picture {
   margin: 0;
 }
 
-.journey-picture img {
+figure.journey-picture img {
   display: block;
   width: 100%;
   height: auto;
   transition: opacity 240ms ease-out;
 }
 
-.journey-picture[data-journey-drawn] img,
-.journey-picture[data-journey-drawn] .journey-picture__frame > img[data-journey-under] {
+figure.journey-picture[data-journey-drawn] img,
+figure.journey-picture[data-journey-drawn] .journey-picture__frame > img[data-journey-under] {
   opacity: 0;
   transition: none;
 }
@@ -42,8 +42,8 @@
   transition: opacity 300ms ease-out;
 }
 
-.journey-picture:not([data-journey-taken]) .journey-picture__frame:hover > img[data-journey-under],
-.journey-picture:not([data-journey-drawn]) .journey-picture__frame:focus-visible > img[data-journey-under] {
+figure.journey-picture:not([data-journey-taken]) .journey-picture__frame:hover > img[data-journey-under],
+figure.journey-picture:not([data-journey-drawn]) .journey-picture__frame:focus-visible > img[data-journey-under] {
   opacity: 1;
 }
 

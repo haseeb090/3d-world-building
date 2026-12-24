@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react"
 import { asset } from "../asset"
-import "./product.css"
 import { drawProduct } from "./wrap"
 
 // A product drawn as a picture in the page's own copy, with no WebGL: a row of flavours, each

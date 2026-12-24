@@ -59,20 +59,28 @@ function instrument({ lite, still, kinds }) {
     if (where !== 0x8ca8) target = buffer
     return bind.call(this, where, buffer)
   }
-  // A picture starts with the canvas being cleared.
-  const clear = proto.clear
-  proto.clear = function (mask) {
-    if (!target && this.canvas?.closest?.(".journey-stage")) {
-      S.frames++
-      S.gl = this
-    }
-    return clear.call(this, mask)
+  // The world is drawn into a picture of its own, several samples to a dot and as wide as the canvas,
+  // which goes to the canvas when it is finished. What goes into it counts by its kind; what goes into
+  // any other (shadows, a mirror, the bloom) counts as "off".
+  const worlds = new WeakMap()
+  const inWorld = (gl) => {
+    if (!target) return true
+    if (!worlds.has(target)) worlds.set(target, gl.getParameter(gl.SAMPLES) > 0 && gl.getParameter(gl.VIEWPORT)[2] === gl.canvas.width)
+    return worlds.get(target)
   }
+  // A picture is counted at the first thing drawn on the canvas itself.
+  let counted = false
   const pixel = new Uint8Array(4)
   for (const name of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced", "drawRangeElements"]) {
     const real = proto[name]
     proto[name] = function (...rest) {
-      const kind = target ? "off" : current || "main"
+      if (!target && !counted && this.canvas?.closest?.(".journey-stage")) {
+        counted = true
+        queueMicrotask(() => { counted = false })
+        S.frames++
+        S.gl = this
+      }
+      const kind = inWorld(this) ? current || "main" : "off"
       if (S.skip.all || S.skip[kind]) return
       S.draws++
       S.kinds[kind]++

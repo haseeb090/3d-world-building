@@ -1,49 +1,51 @@
-import { EVERYTHING, EYE, plate } from "../world/world.js"
-import { rail, timeline, toward } from "./rig.js"
+import { ROOM } from "../world/world.js"
+import { bearing, rail, timeline } from "./rig.js"
 
-// A second page: the lake from the side, coming apart into the four sheets it was cut into
-// (scripts/depth-layers.cjs), each carrying what the sheet in front of it hid. Seen from where
-// it was taken, the photograph is whole; from here, it is a paper theatre. Each sheet lies flat
-// as it comes apart (rise 0): a sheet in its full depth, seen this far round, is streaks.
 const beats = [
   { key: "intro", chapter: "about" },
   { key: "more", chapter: "about" },
 ]
 const at = timeline(beats)
-const LAKE = plate("lake")
-const MIDDLE = [0, EYE, LAKE.at - 20]
-// From the right, where the larch stands nearest: its sheet comes away furthest.
-const SIDE = [11, EYE + 3, LAKE.at - 3]
-const FRONT = [0, EYE, LAKE.at]
+const [x, y] = ROOM.at
+const eye = (t, [right, up, back], yaw, pitch, fov) => rail(t, [x + right, y + up, back], bearing(yaw, pitch, 1.6), fov)
 
+// The lake's four plates from the side, one behind another; then round to the ring they all face, from
+// where they close into one photograph; then into it.
 export const ABOUT = {
   id: "about",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/about.webp",
   beats,
-  chapters: [{ id: "about", label: "About" }],
+  chapters: [{ id: "about", label: "Taken apart" }],
+  sides: { intro: "left", more: "left" },
+  words: { intro: [0, 0.42], more: [0.48, 1] },
+  sceneMoves: "ride",
   camera: [
-    // It lies flat while the camera holds where it was taken (the picture does not change), and
-    // only then does the camera go round; on the way back, the same the other way.
-    rail(at("intro", 0), FRONT, toward(FRONT, MIDDLE), 44),
-    rail(at("intro", 0.3), FRONT, toward(FRONT, MIDDLE), 44),
-    rail(at("intro", 0.85), SIDE, toward(SIDE, MIDDLE), 40),
-    rail(at("more", 0.2), [SIDE[0] - 2, SIDE[1] - 0.5, SIDE[2] - 2], toward(SIDE, MIDDLE), 40),
-    rail(at("more", 0.7), FRONT, toward(FRONT, MIDDLE), 44),
+    eye(0, [3.15, 0.44, 1.85], -56, -8, 40),
+    eye(at("intro", 0.45), [3, 0.4, 1.95], -54.5, -7.5, 40),
+    eye(at("intro", 0.8), [1.7, 0.2, 1.75], -38, -4, 46),
+    eye(at("intro", 0.98), [0.5, 0.05, 1.05], -14, 1, 56),
+    eye(at("more", 0.12), [0, 0, 0.42], 0, 3.5, 64),
+    eye(at("more", 0.23), [0, 0, 0], 0, 4, 67),
+    eye(at("more", 0.3), [0, 0, 0], 0, 4, 67),
+    eye(at("more", 0.5), [0, 0, 0], 0, 12, 41),
+    eye(at("more", 0.95), [0, 0, 0], 0, 12, 40),
   ],
-  poses: {
-    lake: [
-      [at("intro", 0.05), { apart: 0, rise: 1 }],
-      [at("intro", 0.3), { rise: 0 }],
-      [at("intro", 0.85), { apart: 1 }],
-      [at("more", 0.2), { apart: 1 }],
-      [at("more", 0.7), { apart: 0 }],
-      [at("more", 0.95), { rise: 1 }],
-    ],
-    gorge: [[0, { show: 0 }]],
-    forest: [[0, { show: 0 }]],
-    ridges: [[0, { show: 0 }]],
-  },
-  daylight: [[0, 0]],
-  world: () => EVERYTHING,
+  // A phone stands further off, and goes through the ring straight into the photograph.
+  cameraPortrait: [
+    eye(0, [3.6, 0.6, 3.2], -39.5, -3, 54),
+    eye(at("intro", 0.45), [3.45, 0.55, 3.2], -38.5, -3, 54),
+    eye(at("intro", 0.8), [1.6, 0.25, 2.6], -22, 0, 60),
+    eye(at("intro", 0.98), [0.45, 0.06, 1.7], -8, 3, 72),
+    eye(at("more", 0.14), [0, 0, 0.45], 0.4, 6, 64),
+    eye(at("more", 0.32), [0, 0, 0], 0.4, 10.5, 47),
+    eye(at("more", 0.95), [0, 0, 0], 0.4, 11.5, 45),
+  ],
+  // None of the four that are flown through.
+  poses: Object.fromEntries(["lake", "gorge", "forest", "ridges"].map((id) => [id, [[0, { show: 0 }]]])),
+  // Dark ink, once the photograph's sky fills the window.
+  daylight: [[0, 1], [at("more", 0.38), 1], [at("more", 0.47), 0]],
+  world: () => 3.9,
 }
 
 export const JOURNEYS = [ABOUT]

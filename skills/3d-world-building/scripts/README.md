@@ -38,15 +38,14 @@ They were written against the bundled engine and rely on its markup: `.journey-s
 to one site's pages and are marked "adapt". Each file's opening comment gives its
 arguments in full.
 
-Those marked "not rerun" have not been run since they were generalised: treat them as starting
-points. The scripts were written and run on Windows with Chrome; the graphics flags are chosen
-by platform, and the parts that read the GPU's load (`gpu.cjs`) are Windows only.
+The scripts were written and run on Windows with Chrome; the graphics flags are chosen by
+platform, and the parts that read the GPU's load (`gpu.cjs`) are Windows only.
 
 ## Starting
 
 | Script | What it does |
 |---|---|
-| `new-site.cjs <folder> [--world name] [--theme name] [--kit name]` | Lays down a new site from `starter/`, one example and the kits that example needs. It builds and rides as it stands. Nothing is installed and nothing outside the folder is touched. |
+| `new-site.cjs <folder> [--world name] [--theme name] [--kit name]` | Lays down a new site from `starter/`, one example and the kits that example needs. It builds and rides as it stands. Nothing is installed and nothing outside the folder is touched. An example asked for by name or kind has the one look it was lit for; with none named, or with `--theme`, the starter's placeholder palettes are there too, and a picker to compare them. |
 | `new-site.cjs <folder> --kind product --form can --label art.png` | The same, from the first example of a kind (`world`, `product`, `film`, `place`) and form. An option it does not know (`--label`) is handed to the example and its kits, which put the owner's own file in. |
 | `add-kit.cjs <site folder> <kit>[,<kit>]` | Adds a kit to a site that exists: its files, what it needs in `package.json`, and the two lists the engine reads. A file the site already has is left alone and named (`--force` replaces it). A path in place of a name adds a kit written for that site or another (a folder with a `kit.json`), kept in the site's `journey-kits/`. With no arguments it lists the kits. `kits.cjs` is what both scripts share. |
 
@@ -80,22 +79,22 @@ They use `sharp` only (Next.js brings it), and need no server and no browser.
 | `shoot.cjs` | Frames of a page at chosen points of its beats (`--points all` for every beat), tiled into contact sheets. `--size`, `--reduced`, `--base` or `--port`, `--query "theme=name"` for a palette, `--script` for clicks. `--stops` wheels down the page a notch at a time and pictures each place it comes to rest: on a page with section stops, those are what a visitor sees, and `--points` are not (a page that scrolls freely rests at up to sixty places, which takes many minutes drawn on the processor; each sheet is written as it fills, so a run cut short leaves what it took). Use `--clean` for the finished page or `--scene-only --full` to judge the world with its captions hidden. `--poster <file>` writes one picture of the page's opening view, the world alone, for a journey's `poster`. On a page with a scan (the place kit), pictures taken under `JOURNEY_CPU=1` draw at most 12,000 of its splats and are not evidence of how the scan looks: for stills that decide anything, add `--reduced --query splats=all --wait 4000` (every splat drawn; with `--reduced` the ride cuts to the stop, where a moving ride at full count crawls; 4 s was enough at 216,000 splats). |
 | `tour.cjs` | A `--script` for `shoot.cjs` that walks the site by the header's links, back through history and out by the footer, with a frame and a state line at each stop. |
 | `finalcheck.cjs` | Every page comes up with its scene (or its film) ready and no page or console error, and the scene is drawn at rest and on the move (a film draws only on the move). For a film page it says whether three.js was fetched: on a site of films alone it should not be. Leaves a picture of each page's first screen. Run before a push and against the live site after. |
-| `accesscheck.cjs` | On a generated site's home route, checks painted headings and links during warm-up and with JavaScript or WebGL unavailable. Exercises Back during a scene change, then compares desktop and phone scene pixels across reduced-motion cuts and live preference changes. Takes the same base URL as `finalcheck.cjs`. |
-| `devices.cjs [base] [--engines chromium,firefox,webkit] [--phones]` | The site in Chrome, Firefox and WebKit, at desktop and phone sizes: each page up (or plain HTML as designed), no error, not blank, scrolls, the ride follows, reduced motion holds. Every engine is kept off the graphics card and the proof is printed. It is not Safari and not a phone (`references/devices.md`). |
+| `accesscheck.cjs` | On a generated site's home route, checks painted headings and links during warm-up and with JavaScript or WebGL unavailable. Exercises Back during a scene change, then compares desktop and phone scene pixels across reduced-motion cuts and live preference changes. Takes the graphics card away for a moment and gives it back: the scene must start again. Takes the same base URL as `finalcheck.cjs`. |
+| `devices.cjs [base] [--engines chromium,firefox,webkit] [--phones]` | The site in Chrome, Firefox and WebKit, at desktop and phone sizes: each page up (or plain HTML as designed), no error, no wider than its window, not blank, scrolls, the ride follows, reduced motion holds. Every engine is kept off the graphics card and the proof is printed. It is not Safari and not a phone (`references/devices.md`). |
 | `lan.cjs [port] [route]` | The address a phone on the same network opens, with `?devicecheck`: the report the `devices` kit shows on the device's own screen. |
 | `loader-hidden.cjs` | Holds animation frames back as a background tab does: the loader must still end "off". |
 | `focuscheck.cjs` | Out of focus: thirty a second at once, sixty again when scrolled; a hidden tab is not drawn for. |
-| `wake.cjs` | The scene plays again after the graphics context is lost, the page is frozen, or the window is held still for minutes. Not rerun here. |
+| `wake.cjs` | The scene plays again after the graphics context is lost, the page is frozen, or the window is held still for minutes. |
 
 ## Proving a change draws the same
 
 | Script | What it tells you |
 |---|---|
-| `hook.cjs` | Puts three measuring lines (marked `// MEASURE`) into the stage; `hook.cjs off` takes them out. Needed by `frames.cjs` and `perf.cjs --fix`. Never commit with the hook on. Not rerun here. |
-| `frames.cjs` | The scene at every beat of every page with the clock and resolution pinned and the lighter picture held off, by the strict procedure in `references/measuring.md`. Not rerun here. |
-| `cmp.cjs` | Two folders of frames compared pixel for pixel. Not rerun here. |
+| `hook.cjs` | Puts three measuring lines (marked `// MEASURE`) into the stage; `hook.cjs off` takes them out. Needed by `frames.cjs` and `perf.cjs --fix`. Never commit with the hook on. |
+| `frames.cjs` | The scene at every beat of every page with the clock and resolution pinned and the lighter picture held off, by the strict procedure in `references/measuring.md`. |
+| `cmp.cjs` | Two folders of frames compared pixel for pixel. |
 | `layoutcheck.cjs` | Where every beat, box and the footer lie, at three window sizes. Run before and after and diff. `--boxes` adds a site's own things. |
-| `styles.cjs` | The computed style of every element on every page, recorded and compared, with a third recording to cancel noise. Not rerun here. |
+| `styles.cjs` | The computed style of every element on every page, recorded and compared, with a third recording to cancel noise. |
 
 ## Measuring
 
@@ -105,7 +104,7 @@ They use `sharp` only (Next.js brings it), and need no server and no browser.
 | `resume.cjs` | The first frames after a stop, from rest at sixty, at thirty, and from no rest. |
 | `present.cjs` | Frames the browser really puts on the display at rest, from a trace: finds a pointer or a CSS animation that keeps the page compositing. |
 | `gpu.cjs` | Pictures a second, draw calls, and the adapter's load at chosen stops, at the real pace. Uses `nvidia-smi` and Windows counters where they exist. |
-| `perf.cjs` | What every beat of every page costs to draw, with parts of the picture switched off in turn (`--split`, `--kinds`), on either adapter where they are written down, with the CPU slowed. Not rerun here. |
+| `perf.cjs` | What every beat of every page costs to draw, with parts of the picture switched off in turn (`--split`, `--kinds`), on either adapter where they are written down, with the CPU slowed. |
 | `timeline.cjs` | Main-thread time by kind of work while a page loads, and the long tasks with what was in them. `--cpu 6` slows the processor. |
 | `prof.cjs` | Where main-thread time goes by function, on load or (`--ride`) while scrolling. |
 | `load.cjs` | What a first visit costs: bytes by kind, the biggest files, when things happen. |

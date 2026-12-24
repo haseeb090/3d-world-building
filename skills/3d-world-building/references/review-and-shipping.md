@@ -16,7 +16,9 @@ breaks in a real browser (copy that never arrives, a panel left empty) is found 
   which tiles them into contact sheets. `--points all` takes every beat.
 - On a page with `stops: true`, also `shoot.cjs --stops`: it wheels through the page a notch at a
   time and takes a picture of each rest, which is what a visitor sees.
-- At more than one window: a large desktop, a small laptop (1280x720), and a phone (390x844).
+- At more than one window: a large desktop, a small laptop (1280x720), a phone (390x844, and
+  390x664, which is what it shows with its browser's bars up) and an upright tablet (820x1180),
+  which has the phone's page with twice its room.
 - In every palette on offer.
 - With reduced motion (`--reduced`).
 
@@ -99,7 +101,7 @@ Run everything, not the part that changed:
    a page it leaves out is named when a script runs) and `scripts/accesscheck.cjs` on
    the generated home ride for HTML fallback and reduced motion. Before shipping, take a poster
    for each page (`scripts/shoot.cjs --route <page> --poster public/posters/<page>.jpg`) and name
-   it in the journey's `poster`, so the HTML fallback shows the world dimly behind the copy.
+   it in the journey's `poster`, so the HTML fallback shows the world behind the copy.
 4. The SEO check, if the project has one (metadata, sitemap, structured data, `llms.txt`).
 5. `grep -rn "MEASURE\|window\.__" components app`: no measuring line left in.
 6. The guards on what must not appear.
@@ -122,6 +124,8 @@ root and missing. Check with the build served under that path, not at the root.
 - **Open the live site in a real browser.** Every local check once passed while the live site
   showed a loader that never cleared in a background tab.
 - Run `finalcheck.cjs` against the live address.
+- Open an address that does not exist. It should answer 404 with the site's own page (`app/not-found.js`).
+  A static export puts that page in `404.html`, which a few hosts have to be told about.
 - Keep live checks read only. Never submit a real contact form: it sends a real email.
 
 ## When a version is approved

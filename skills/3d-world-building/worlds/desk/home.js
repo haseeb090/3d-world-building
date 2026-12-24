@@ -1,49 +1,53 @@
-import { LAMP, LAPTOP, NOTEBOOK, PLANT, SHELF, STACK } from "../world/world.js"
-import { k, stop, timeline } from "./rig.js"
+import { nibAt } from "../desk/page.js"
+import { CUP, LAPTOP, onLetter } from "../desk/plan.js"
+import { stop, timeline } from "./rig.js"
 
-// The home journey: from above the lamp, down across the things on the desk, to the open
-// notebook under it. The world is built at ten times life, so these are the heights of a person
-// a few centimetres tall: from a metre and a half above the desk at the start to a few
-// centimetres above the page at the end. Each chapter is one object, and the evening in the
-// window deepens as the visitor comes down.
+// The home journey: the whole desk under its lamp; the letter at the left with the spectacles on it;
+// the notebook, where the pen writes a line as the page is scrolled; and the laptop, which opens on
+// this very page. The view is still while the words are read. What moves then is the pen.
 const beats = [
-  { key: "hero", chapter: "lamp" },
-  { key: "books", chapter: "desk" },
-  { key: "screen", chapter: "desk" },
-  { key: "notebook", chapter: "page" },
+  { key: "hero", chapter: "desk" },
+  { key: "glass", chapter: "desk" },
+  { key: "writing", chapter: "writing" },
+  { key: "page", chapter: "page" },
 ]
 const at = timeline(beats)
-const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+const glasses = onLetter(0.02, 0.28, 0.1)
 
 export const HOME = {
   id: "home",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/home.webp",
   beats,
   chapters: [
-    { id: "lamp", label: "Lamp" },
     { id: "desk", label: "Desk" },
+    { id: "writing", label: "Writing" },
     { id: "page", label: "Page" },
   ],
-  sides: { hero: "left" },
+  sides: { hero: "right", glass: "right", writing: "right", page: "right" },
+  words: { writing: [0.26, 0.9] }, // the pen sets off alone
   cue: "hero",
-  cueText: "scroll to come down",
+  cueText: "scroll, and it writes",
   camera: [
-    ...stop([-13.2, 8.2, 5.0], [-12.8, 7.9, 4.6], [-0.4, 2.4, -1.6], 50, at("hero", 0), at("hero", 0.85)),
-    // Out and over the front of the desk, clear of the lamp, on the way down to the books.
-    k(at("books", 0.05), [-3.6, 7.4, 7.6], [2.6, 1.2, -1.8], 50),
-    ...stop([4.4, 3.8, 4.6], [4.55, 3.65, 4.25], [5.4, 1.4, -2.6], 50, at("books", 0.3), at("books", 0.85)),
-    ...stop([-2.2, 2.9, 5.0], [-1.95, 2.8, 4.6], [LAPTOP.at[0] - 0.3, 1.1, LAPTOP.at[2] - 0.95], 50, at("screen", 0.3), at("screen", 0.85)),
-    ...stop([-2.2, 4.4, 6.9], [-2.0, 4.1, 6.5], [NOTEBOOK.at[0] + 0.8, 0.2, NOTEBOOK.at[2] - 0.95], 44, at("notebook", 0.3), at("notebook", 0.9)),
+    ...stop([1.9, 2.72, 8.2], [1.86, 2.66, 7.95], [0.5, 1.0, -1], 41, at("hero", 0), at("hero", 0.8)),
+    ...stop([-3.3, 1.45, 4.5], [-3.32, 1.42, 4.38], [-3.66, 0.45, -0.2], 38, at("glass", 0.3), at("glass", 0.82)),
+    ...stop([0.8, 1.12, 3.94], [0.8, 1.1, 3.9], [1.1, 0.1, 1.8], 34, at("writing", 0.12), at("writing", 0.9)),
+    ...stop([3.0, 1.55, 3.0], [3.02, 1.52, 2.9], [5.86, 1.0, -1.75], 40, at("page", 0.42), at("page", 0.95)),
   ],
-  // Where along the theme's light the page stands: the blue hour at the top, night by the end.
-  daylight: [[0, 1], [at("notebook", 0.6), 0.4]],
-  labels: [
-    { id: "lamp", title: "a lamp that lights it", detail: "one real light, and the sun brought to its side", anchor: LAMP.head, from: at("hero", 0.2), to: at("hero", 0.95), side: "right", kind: "lead" },
-    { id: "books", title: `one book, set down ${COUNT[SHELF.count]} times`, detail: "each its own size and cloth", anchor: [(SHELF.from + SHELF.to) / 2, 2.5, SHELF.z + 0.8], from: at("books", 0.3), to: at("books", 0.98), side: "right", kind: "lead" },
-    { id: "plant", title: "a pilea", anchor: [PLANT.at[0] - 0.4, 2.9, PLANT.at[2] + 0.4], from: at("books", 0.4), to: at("books", 0.98), side: "left", kind: "note", wide: true },
-    { id: "stack", title: "glasses on the pile", anchor: [STACK.at[0], STACK.top + 0.05, STACK.at[2] + 0.1], from: at("books", 0.45), to: at("books", 0.98), side: "below", kind: "note", wide: true },
-    { id: "screen", title: "a screen lit from within", detail: "light of its own, strongest at night", anchor: LAPTOP.screen, from: at("screen", 0.3), to: at("screen", 0.98), side: "right", kind: "lead" },
-    { id: "page", title: "your next step", anchor: [NOTEBOOK.at[0] + 1.1, NOTEBOOK.top, NOTEBOOK.at[2] + 0.6], from: at("notebook", 0.35), to: at("notebook", 1), side: "right", kind: "lead" },
+  cameraPortrait: [
+    ...stop([4.1, 2.3, 8.6], [4.0, 2.28, 8.4], [-0.62, 0.14, 0], 46, at("hero", 0), at("hero", 0.8)),
+    ...stop([-3.75, 2.5, 6.6], [-3.76, 2.45, 6.45], [-4.33, -0.15, 0.6], 44, at("glass", 0.3), at("glass", 0.82)),
+    ...stop([0.35, 2.9, 5.3], [0.36, 2.86, 5.24], [0.81, -0.5, 1.35], 42, at("writing", 0.12), at("writing", 0.9)),
+    ...stop([2.1, 2.3, 4.7], [2.14, 2.27, 4.58], [4.85, -0.15, -1.75], 60, at("page", 0.42), at("page", 0.95)),
   ],
+  daylight: [[0, 0]],
+  sunSpin: () => Math.PI,
+  lens: {
+    focus: [[0, [0, 0.3, 0.9]], [at("glass", 0.25), glasses], [at("glass", 0.5), glasses], [at("glass", 0.8), [CUP.at[0], 0.6, -0.6]], [at("writing", 0.1), nibAt(0.05)], [at("writing", 0.9), nibAt(0.9)], [at("page", 0.28), [LAPTOP.at[0], 1, LAPTOP.at[2] - 0.6]]],
+    blur: [[at("hero", 0.6), 0.32], [at("glass", 0.3), 0.85], [at("writing", 0.2), 1], [at("page", 0.4), 0.75]],
+  },
+  sceneMoves: "ride",
+  labels: [],
 }
 
 export const JOURNEYS = [HOME]

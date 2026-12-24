@@ -1,0 +1,734 @@
+/* Cycle: tall condensed letters in one long line on the pavement under the wheels, and everything else
+   small, high on the painted wall. */
+.wordmark {
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.desktop-nav {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* The wall is deep enough for pale type nearly as it is. On the second page, and on a phone, the words stand
+   on plain wall or on the pavement, and there is no shade. */
+.journey-main[data-journey] {
+  --journey-shade: 46%;
+  --journey-shade-foot: 0%;
+  --journey-bare-shadow: none;
+  --journey-halo: none;
+}
+
+.journey-main[data-journey="about"] {
+  --journey-shade: 0%;
+}
+
+body:has(.journey-main) .site-header::before {
+  opacity: 0.35;
+  transition: opacity 500ms var(--ease-out);
+}
+
+/* (On the drive tubes and spokes run up behind it, and with no WebGL for all of that page.) */
+body:has(.journey-beat--intro[data-here]) .site-header::before,
+body:has(.journey-root[data-flat] .journey-main[data-journey="about"]) .site-header::before {
+  opacity: 0.85;
+}
+
+/* The foot of the home page is the pavement too, and so is that of the page for a wrong address. */
+body:has(.journey-beat--road, .journey-root[data-still]) .site-footer {
+  color: var(--j-ink);
+}
+
+body:has(.journey-beat--road, .journey-root[data-still]) .site-footer::before {
+  display: none;
+}
+
+/* A panel is as tall as the window: its words at the head, its line at the foot. The first beat is a little
+   taller than the window, so that its line stands still while it goes; the last panel leaves the footer
+   its room, so that nothing is pushed up when that comes in. */
+.journey-main .journey-beat--opening {
+  --more: 28svh;
+  min-height: calc(100svh + var(--more));
+  justify-content: flex-start;
+  padding-block: 0;
+}
+
+.journey-main .journey-beat:last-child {
+  --under: var(--journey-foot, 4.2rem);
+}
+
+.journey-main .journey-beat .journey-panel {
+  --head: clamp(5.2rem, 14.5vh, 9rem);
+  position: sticky;
+  top: 0;
+  display: flex;
+  max-width: none;
+  min-height: calc(100svh - var(--under, 0px));
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: var(--head) clamp(1rem, 3.1vh, 2.2rem);
+}
+
+.journey-main .journey-beat--apart {
+  min-height: 260vh;
+}
+
+.journey-main .journey-beat--order {
+  min-height: 200vh;
+}
+
+.journey-main :is(.journey-beat--road, .journey-beat--joint) {
+  min-height: 150vh;
+}
+
+.journey-main .journey-panel :is(.line, .sum) {
+  order: 1;
+}
+
+.journey-main .journey-panel .line {
+  display: block;
+  margin: 0;
+  color: var(--j-ink);
+  font-family: var(--display);
+  font-size: min(calc((100vw - 2 * var(--gutter)) / var(--fit)), 21svh);
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 0.76;
+  text-shadow: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* (Dark on the pavement. Where no script runs there is only the wall.) */
+@media (scripting: none) {
+  .journey-root[data-renderer="html"] .journey-main .journey-beat .journey-panel :is(.line, .aside, .sum, .sum p),
+  body:has(.journey-root .journey-main) .site-footer {
+    color: inherit;
+  }
+}
+
+/* (Sticky where it stands anyway: from its `top` the page tells the shade where the words are.) */
+.journey-main .aside {
+  position: sticky;
+  top: var(--head);
+  max-width: 21.5rem;
+}
+
+/* (The first, in a squarer window, before the saddle: the scene keeps its width there.) */
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 8/5) {
+  .journey-main .journey-beat--hero .aside {
+    max-width: min(21.5rem, 31.5vw - var(--gutter));
+  }
+}
+
+.journey-main .aside :is(p, .journey-lede) {
+  margin: 0 0 1.5rem;
+  color: inherit;
+  font-size: clamp(1rem, 1.12vw, 1.18rem);
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.journey-main .aside h2 {
+  margin: 0 0 1.1rem;
+  font-size: clamp(2.2rem, 3.4vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.primary-button {
+  padding: 0.85rem 1.35rem 0.8rem;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* What can be chosen: words, each with a stripe of its paint, which runs out long when it is taken. */
+.journey-main .order {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.journey-main .order__group {
+  display: grid;
+  justify-items: start;
+}
+
+.journey-main .order__one {
+  display: flex;
+  min-height: 2.05rem;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-family: var(--display);
+  font-size: 1.56rem;
+  font-weight: 800;
+  gap: 0.75rem;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.journey-main .order__one::before {
+  width: 4.2rem;
+  height: 0.62rem;
+  background: var(--stripe, currentColor);
+  box-shadow: 0 0 0 1px rgb(var(--j-paper-rgb) / 0.5);
+  content: "";
+  scale: 0.24 1;
+  transform-origin: left;
+  transition: scale 380ms var(--ease-out);
+}
+
+.journey-main .order__one[aria-pressed="true"]::before {
+  scale: 1 1;
+}
+
+.journey-main .order__one small {
+  font-family: var(--body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.journey-main .order__one:focus-visible,
+.journey-main .order__turn:focus-visible {
+  outline: 3px solid var(--j-accent);
+  outline-offset: 4px;
+}
+
+.journey-main .sum p {
+  margin: 0 0 1.35rem;
+  color: var(--j-ink);
+  font-size: 1rem;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.journey-main .journey-panel .line--sum {
+  display: flex;
+  justify-content: space-between;
+  font-size: min(4.7vw, 17svh);
+}
+
+.journey-main .line--sum b {
+  font-weight: 800;
+}
+
+.journey-main .order__turn {
+  position: absolute;
+  top: 12vh;
+  right: calc(var(--gutter) + 4rem);
+  bottom: 20vh;
+  left: 32%;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+
+.journey-main .order__turn:active {
+  cursor: grabbing;
+}
+
+.journey-root[data-flat] .order__turn {
+  visibility: hidden;
+}
+
+/* (As strong as the one that lifts it clear of the palette picker, which would set it on the title.) */
+body .journey-main .journey-beat .journey-cue {
+  --journey-mark: var(--j-ink);
+  --journey-pen: var(--j-ink);
+  right: var(--gutter);
+  bottom: calc(var(--more) + 21.2vh);
+  left: auto;
+  justify-items: end;
+  translate: none;
+}
+
+/* The marks at the side lie over the whitewashed wall at the end, and over the pavement on the second page's
+   drive: they are drawn in ink there, with the wall's own white behind them where a shadow crosses. */
+.journey-main:has(:is(.journey-beat--road, .journey-beat--intro)[data-here]) .journey-rail {
+  --journey-mark: var(--j-ink);
+  --journey-halo: 0 0 2px #f1efe4, 0 0 5px #f1efe4, 0 0 10px #f1efe4;
+}
+
+/* (With no WebGL the still's blue wall is behind them all the way down the first page, and the pavement all the
+   way down the second.) */
+@media (min-width: 768px) and (min-height: 481px) and (orientation: landscape) {
+  .journey-root[data-flat] .journey-main[data-journey="home"] .journey-rail {
+    --journey-mark: var(--j-paper);
+    --journey-halo: 0 0 3px rgb(var(--j-night-rgb) / 0.6), 0 0 9px rgb(var(--j-night-rgb) / 0.6);
+  }
+
+  .journey-root[data-flat] .journey-main[data-journey="about"] .journey-rail {
+    --journey-mark: var(--j-ink);
+    --journey-halo: 0 0 2px #f1efe4, 0 0 5px #f1efe4, 0 0 10px #f1efe4;
+  }
+}
+
+/* The second page: on the drive the words stand on the pavement with their line, and at the joint, where
+   there is only wall, the line goes to the head of the window in two rows of pale type. */
+.journey-main .journey-beat--intro .journey-panel {
+  justify-content: flex-end;
+  gap: 1.35rem;
+}
+
+.journey-main .journey-beat--intro .aside {
+  max-width: 34rem;
+  color: var(--j-ink);
+}
+
+.journey-main .journey-beat--intro .aside p {
+  margin: 0;
+}
+
+.journey-main .journey-beat--joint .line {
+  max-width: 7.2em;
+  order: 0;
+  color: var(--j-paper);
+  font-size: min(8.9vw, 20svh);
+  line-height: 0.86;
+  white-space: pre-line;
+}
+
+.journey-main .journey-beat--joint .aside {
+  order: 1;
+  color: #fffdf6; /* a shade over the paper, for small type on the bare wall */
+}
+
+/* Where no scene can be drawn the one picture is the drive, and the joint's words stand on the pavement
+   under it too, in one row of ink. */
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (max-height: 480px) and (orientation: landscape) {
+  .journey-root[data-renderer="html"] .journey-main .journey-beat--joint .journey-panel {
+    justify-content: flex-end;
+    gap: 1.35rem;
+  }
+
+  .journey-root[data-renderer="html"] .journey-main .journey-beat--joint .line {
+    max-width: none;
+    order: 1;
+    color: var(--j-ink);
+    font-size: min(calc((100vw - 2 * var(--gutter)) / var(--fit)), 21svh);
+    line-height: 0.76;
+    white-space: nowrap;
+  }
+
+  /* (Its link beside the words, not under them, which keeps both on the pavement.) */
+  .journey-root[data-renderer="html"] .journey-main .journey-beat--joint .aside {
+    display: flex;
+    max-width: none;
+    align-items: end;
+    order: 0;
+    color: var(--j-ink);
+    gap: 2.4rem;
+  }
+
+  .journey-root[data-renderer="html"] .journey-main .journey-beat--joint .aside p {
+    max-width: 34rem;
+    margin: 0;
+  }
+
+  .journey-root.journey-root[data-flat] .journey-main[data-journey="about"][data-ui] {
+    --journey-shade: 0%;
+  }
+
+  /* (On the first the wall is shaded, for the pale words, and the pavement is not, for those in ink.) */
+  .journey-root[data-flat] .journey-main[data-journey="home"]::before {
+    mask-image: linear-gradient(#000 56%, transparent 71%);
+  }
+}
+
+/* A phone, or any window taller than it is wide: the picture has the upper part, and the words stand on the
+   pavement under it, in ink. At the joint, where there is wall over the bicycle and none under it, they
+   stand at the head of the window in pale type, so that page keeps the clock of a wide window. (Sizes go
+   by the height too: with a browser's bars in the way, a phone is a good deal shorter.) */
+@media (max-width: 767px) and (min-height: 481px), (max-aspect-ratio: 1/1) {
+  .journey-main[data-journey] {
+    --journey-shade: 0%;
+  }
+
+  .journey-main[data-journey="about"] {
+    --journey-start: 0.5;
+  }
+
+  .journey-main .journey-beat {
+    justify-content: flex-end;
+    --foot: min(1.5rem, 2.4svh);
+    padding: 0 var(--gutter) var(--foot);
+  }
+
+  .journey-main .journey-beat .journey-panel {
+    top: auto;
+    bottom: calc(var(--foot) + var(--under, 0px));
+    min-height: 0;
+    padding-block: 0;
+    gap: min(1.1rem, 1.9svh);
+  }
+
+  .journey-main .journey-panel .line {
+    font-size: min(calc((100vw - 2 * var(--gutter)) / var(--tall)), 9.2svh);
+    line-height: 0.84;
+    order: 0;
+    white-space: pre-line;
+  }
+
+  .journey-main .journey-panel .aside {
+    max-width: none;
+    color: var(--j-ink);
+  }
+
+  .journey-main .aside :is(p, .journey-lede) {
+    margin-bottom: min(1rem, 1.8svh);
+    font-size: clamp(0.9rem, 1.9svh, 1rem);
+    line-height: 1.42;
+  }
+
+  .journey-main .aside > :last-child {
+    margin-bottom: 0;
+  }
+
+  .journey-main .aside h2 {
+    margin-bottom: min(0.6rem, 1svh);
+    font-size: min(2.3rem, 4.4svh);
+  }
+
+  .journey-main .order {
+    gap: 0.3rem;
+  }
+
+  .journey-main .order__group {
+    column-gap: 0.75rem;
+    grid-template-columns: 1fr 1fr;
+    justify-items: stretch;
+  }
+
+  .journey-main .order__one {
+    min-height: min(2.6rem, 5svh);
+    font-size: 1.28rem;
+    gap: 0.45rem;
+    white-space: nowrap;
+  }
+
+  .journey-main .order__one::before {
+    width: 1.6rem;
+    box-shadow: 0 0 0 1px rgb(var(--j-ink-rgb) / 0.45);
+    scale: 0.36 1;
+  }
+
+  .journey-main .order__one small {
+    font-size: 0.82rem;
+  }
+
+  .journey-main .sum p {
+    margin-bottom: min(0.7rem, 1.3svh);
+    font-size: clamp(0.84rem, 1.72svh, 0.9rem);
+    line-height: 1.35;
+  }
+
+  .journey-main .journey-panel .line--sum {
+    align-items: center;
+    font-size: min(5.6vw, 4svh);
+    gap: 1rem;
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+
+  .journey-main .line--sum b {
+    font-size: 1.9em;
+  }
+
+  .journey-main .order__turn {
+    top: auto;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 42svh;
+  }
+
+  .journey-main .journey-beat--joint {
+    justify-content: flex-start;
+  }
+
+  .journey-main .journey-beat--joint .journey-panel {
+    top: 5.8rem;
+    bottom: auto;
+  }
+
+  .journey-main .journey-beat--joint :is(.line, .aside) {
+    color: var(--j-paper);
+  }
+
+  /* (With no WebGL the page keeps the one picture of the whole bicycle, and all under it is the pavement.) */
+  .journey-root.journey-root[data-flat] .journey-main[data-journey] {
+    --journey-scrim: #cac0ac;
+    --journey-shade-foot: 0%;
+  }
+
+  .journey-root[data-flat] .journey-main .journey-beat--joint :is(.line, .aside),
+  body:has(.journey-root[data-flat]) .site-footer {
+    color: var(--j-ink);
+  }
+
+  body:has(.journey-root[data-flat]) .site-footer::before {
+    display: none;
+  }
+
+  .journey-main .journey-beat .journey-cue {
+    display: none;
+  }
+}
+
+/* A small laptop: the last line is lower than the wheels. */
+@media (max-height: 760px) and (min-aspect-ratio: 1/1) {
+  .journey-main .journey-beat--road .line {
+    font-size: min(calc((100vw - 2 * var(--gutter)) / var(--fit)), 12.5svh);
+  }
+}
+
+/* A phone held sideways: everything smaller, in the narrow strip of wall behind the back wheel. */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .journey-main .journey-beat .journey-panel {
+    --head: 4rem;
+    padding-bottom: 0.8rem;
+  }
+
+  .journey-main .journey-panel .aside {
+    max-width: 22vw;
+  }
+
+  .journey-main .journey-beat--intro .journey-panel {
+    gap: 0.6rem;
+  }
+
+  .journey-main .journey-beat--intro :is(.aside, p) {
+    max-width: none;
+  }
+
+  .journey-main .journey-beat--joint .aside {
+    max-width: 47vw;
+  }
+
+  .journey-main .aside :is(p, .journey-lede) {
+    margin-bottom: 0.7rem;
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+
+  .journey-main .aside h2 {
+    margin-bottom: 0.45rem;
+    font-size: 1.7rem;
+  }
+
+  .journey-main .aside .primary-button {
+    padding: 0.6rem 0.9rem 0.55rem;
+    font-size: 1.1rem;
+  }
+
+  .journey-main .order {
+    gap: 0.35rem;
+  }
+
+  .journey-main .order__one {
+    min-height: 1.55rem;
+    font-size: 1.15rem;
+    gap: 0.5rem;
+  }
+
+  .journey-main .order__one::before {
+    width: 2.6rem;
+    height: 0.5rem;
+  }
+
+  .journey-main .sum p {
+    margin-bottom: 0.55rem;
+    font-size: 0.8rem;
+  }
+
+  .journey-main .journey-beat--joint .line {
+    font-size: 15svh;
+  }
+
+  .journey-main .journey-beat--road .line {
+    font-size: 13svh;
+  }
+
+  .site-footer {
+    padding-block: 0.4rem;
+  }
+
+  body:has(.journey-main) .site-footer .footer-base {
+    padding-top: 0.4rem;
+  }
+}
+
+/* (Lower still, with a browser's own bars showing: what can be chosen stands in two columns.) */
+@media (max-height: 480px) and (orientation: landscape) {
+  /* (The top tube runs through the middle: the words keep over it, and the way back is under it.) */
+  .journey-root:not([data-renderer="html"]) .journey-main .journey-beat--joint .journey-panel {
+    gap: 0.25rem;
+  }
+
+  .journey-root:not([data-renderer="html"]) .journey-main .journey-beat--joint .aside {
+    top: auto;
+    bottom: 0;
+    display: flex;
+    max-width: 21rem;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  /* (In two lines, however narrow the phone: a third would lie on the tube.) */
+  .journey-root:not([data-renderer="html"]) .journey-main .journey-beat--joint .aside p {
+    max-width: none;
+  }
+
+  .journey-root:not([data-renderer="html"]) .journey-main .journey-beat--joint .line {
+    font-size: 11svh;
+  }
+
+  .journey-main .journey-beat .journey-panel {
+    --head: 3.6rem;
+  }
+
+  /* (Its title begins at the header's own name, in the same type: a little lower, they stay two things.) */
+  .journey-root:not([data-renderer="html"]) .journey-main .journey-beat--joint .journey-panel {
+    --head: 4rem;
+  }
+
+  .journey-main .journey-beat:last-child {
+    --under: 2.4rem;
+  }
+
+  /* (As much as the footer takes, so that it does not push them up against the header.) */
+  .journey-root:not([data-renderer="html"]) .journey-main .journey-beat--joint {
+    --under: 3.1rem;
+  }
+
+  .journey-main .journey-beat--road .line {
+    font-size: 12svh;
+  }
+
+  .journey-main .journey-beat--order .aside {
+    max-width: 42vw;
+  }
+
+  .journey-main .order {
+    justify-content: start;
+    gap: 0.2rem 1.1rem;
+    grid-template-columns: auto auto;
+  }
+
+  .journey-main .order__group:first-child {
+    grid-row: 1 / 3;
+  }
+
+  .journey-main .order__one {
+    min-height: 1.6rem;
+    font-size: 1.05rem;
+    gap: 0.45rem;
+    white-space: nowrap;
+  }
+
+  .journey-main .order__one::before {
+    width: 1.5rem;
+  }
+
+  .journey-main .order__one small {
+    font-size: 0.78rem;
+  }
+
+  .journey-main .journey-panel .line--sum {
+    font-size: min(4.7vw, 11svh);
+  }
+}
+
+/* With reduced motion the picture is cut from beat to beat and the words with it: they stand still in the
+   window, or a line this long would slide up over the wheels, and a beat is one window of scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  .journey-main[data-live] .journey-beat[data-words] {
+    --more: 10svh;
+    min-height: 110svh;
+  }
+
+  .journey-main[data-live] .journey-beat .journey-panel {
+    position: fixed;
+    right: var(--gutter);
+    left: var(--gutter);
+    width: auto;
+  }
+
+  /* (The keyboard may be in a beat that is not up. Its words show then, and only those.) */
+  .journey-main:has([data-words]:not([data-words="up"]) :focus-visible) [data-words="up"] .journey-panel {
+    opacity: 0;
+  }
+}
+
+/* An address that is not there: the way back beside the words, which keeps both on the pavement. */
+@media (min-width: 768px) and (min-aspect-ratio: 1/1), (max-height: 480px) and (orientation: landscape) {
+  .journey-root[data-still] .journey-main .journey-panel--title {
+    height: auto;
+    min-height: 0;
+    flex: 1 0 auto;
+    gap: 1.7rem;
+  }
+
+  .journey-root[data-still] .journey-main .aside {
+    display: flex;
+    max-width: none;
+    align-items: center;
+    gap: 2.4rem;
+  }
+
+  .journey-root[data-still] .journey-main .aside p {
+    max-width: 24rem;
+  }
+
+  .journey-root[data-still] .journey-main .journey-panel .line {
+    font-size: min(calc((100vw - 2 * var(--gutter)) / var(--fit)), 17.4svh);
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-root[data-still] .journey-poster {
+    object-position: 50% 100%;
+  }
+
+  /* (With no WebGL the second page's words are on the pavement of that picture: all of it, and close.) */
+  .journey-root[data-flat]:has(.journey-main[data-journey="about"]) .journey-poster {
+    object-position: 50% 100%;
+  }
+
+  .journey-root[data-renderer="html"] .journey-main .journey-beat--joint .journey-panel {
+    gap: 0.6rem;
+  }
+
+  .journey-root[data-renderer="html"] .journey-main .journey-beat--road {
+    --under: 1.8rem;
+  }
+
+  .journey-root[data-renderer="html"] .journey-main .journey-beat--road .line {
+    font-size: 9svh;
+  }
+
+  .journey-root[data-renderer="html"] .journey-main .journey-beat--joint .text-link {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767px) and (min-height: 481px), (max-aspect-ratio: 1/1) {
+  .journey-root[data-still] .journey-main .aside .primary-button {
+    margin-top: 0.9rem;
+  }
+}

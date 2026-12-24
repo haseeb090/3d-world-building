@@ -10,7 +10,6 @@
 // at y = 0. The watch lies face up at the origin with twelve o'clock toward -z.
 import * as THREE from "three"
 import { createBuilder, seeded } from "./build.js"
-import { createNoise } from "./terrain.js"
 
 // The world's own colours. Brass and gilt warm against blued steel and a white enamel dial, on
 // dark green leather: the lamp is the only warm light, so the metals carry the colour.
@@ -32,7 +31,6 @@ const PAINT = {
 
 const TAU = Math.PI * 2
 const random = seeded(20261204)
-const noise = createNoise(11)
 const tone = new THREE.Color()
 const mixed = (from, to, amount) => tone.set(from).lerp(new THREE.Color(to), Math.min(1, Math.max(0, amount))).getHex()
 const fract = (value) => value - Math.floor(value)
@@ -191,20 +189,19 @@ const screw = (b, [x, z], y, turn = 0) => {
 
 // ---------------------------------------------------------------- the parts that move
 const parts = []
-const part = (id, make, settings = {}) => {
-  const b = createBuilder()
+const part = (id, make, { made: stuff, ...settings } = {}) => {
+  const b = createBuilder({ made: stuff, edge: 0.004 })
   make(b)
   parts.push({ id, geometry: b.geometry(), ...settings })
 }
-// How things take the light. Polished brass and gold catch the lamp; gilt plates and wheels are
-// a little softer; the blued steel is near a mirror; the enamel is glossy but not metal.
-const POLISHED = { metalness: 1, roughness: 0.2 }
-const GILT = { metalness: 1, roughness: 0.34 }
-const BLUED = { metalness: 0.85, roughness: 0.18 }
-const ENAMEL = { metalness: 0, roughness: 0.3, envMapIntensity: 0.5 }
-// Glass adds only what it reflects (it is black, added on): a pale see-through sheet would grey
-// the dial under it.
-const GLASS = { metalness: 0, roughness: 0.04, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, envMapIntensity: 0.5 }
+// What things are made of (surface.js). Polished brass gives back the light panels below; gilt
+// plates and wheels are brushed and softer; the blued steel is near a mirror; the enamel is
+// glossy but not metal. Each part's builder starts from one of these.
+const BRASS = { is: "polished", rough: 0.16, size: 1.6 }
+const GILT = { metal: 1, rough: 0.3 }
+const BLUED = { metal: 1, rough: 0.14 }
+const ENAMEL = { rough: 0.13 }
+const CRYSTAL = { color: "#eef6f2", thick: 0.03, bend: 1.25, deep: 3, rough: 0.01 }
 // How far each layer goes when the watch is all the way apart: up its own axis.
 // The hands stay near the dial, so from the ride's height they are seen against its white and
 // read as hands; lifted far they are a line against the dark wall.
@@ -242,7 +239,7 @@ part("case", (b) => {
   // The hinge's middle knuckle, on the case.
   b.cylinder(0.036, 0.036, 0.16, { at: [0.08, H.bezel, -0.985], turn: [0, 0, Math.PI / 2], color: PAINT.brass, sides: 16 })
   b.box(0.16, 0.05, 0.06, { at: [0, H.bezel - 0.05, -0.965], color: PAINT.brass })
-}, { finish: POLISHED })
+}, { made: BRASS })
 
 // The lid: a dome turned on a hinge at twelve, built about that hinge (its origin), so it only
 // has to be turned to open. Outside, engine turning: rays from a plain centre, then a band of
@@ -284,8 +281,8 @@ part("lid", (b) => {
   b.box(0.12, 0.03, 0.09, { at: [0, -0.004, 2.03], color: PAINT.brass })
 }, {
   at: LID.hinge,
-  // Engine-turned: the cut lines spread the lamp, where a mirror lid would show it as one white spot.
-  finish: { metalness: 1, roughness: 0.46 },
+  // Engine-turned: the cut lines spread the light, where a mirror lid would show it as one white spot.
+  made: { metal: 1, rough: 0.27 },
   text: [{ text: "your words,\nengraved here", at: [0, 0.096, 1.0], turn: [Math.PI / 2, 0, 0], width: 0.95, color: PAINT.engraved, font: "display", italic: true }],
 })
 
@@ -293,7 +290,7 @@ part("lid", (b) => {
 part("crystal", (b) => {
   b.lathe([[0.902, H.crystal], [0.9, 0.42], [0.86, 0.437], [0.72, 0.451], [0.45, 0.459], [0, 0.462]], { color: PAINT.glass, sides: 96 })
   b.lathe([[0, 0.454], [0.45, 0.451], [0.72, 0.443], [0.86, 0.43], [0.892, 0.412], [0.895, H.crystal]], { color: PAINT.glass, sides: 96 })
-}, { finish: GLASS, shadow: false, ...lifted(LIFT.crystal) })
+}, { glass: CRYSTAL, shadow: false, ...lifted(LIFT.crystal) })
 
 // The dial: white enamel with its hours as marks, a railway minute track, and a sunk seconds
 // dial at six, snailed in fine rings.
@@ -331,7 +328,7 @@ part("dial", (b) => {
     const [x, z] = polar(second % 5 ? 0.158 : 0.152, a, SECONDS.at)
     b.box(second % 5 ? 0.003 : 0.006, 0.0016, second % 5 ? 0.024 : 0.036, { at: [x, top, z], turn: Math.PI - a, color: PAINT.mark })
   }
-}, { finish: ENAMEL, ...lifted(LIFT.dial) })
+}, { made: ENAMEL, ...lifted(LIFT.dial) })
 
 // The hands, in blued steel, each built pointing at twelve about its own arbor: a hollow ring
 // near the tip of the hour and minute hands, a fine needle for the seconds.
@@ -349,15 +346,15 @@ const TIME = { hour: -((10 + 8 / 60) / 12) * TAU, minute: -(8 / 60) * TAU, secon
 part("hour", (b) => {
   hand(b, 0.5, 0.05, 0.38, H.hour, 0.05)
   b.cylinder(0.028, 0.028, H.hour - H.dial[1], { at: [0, H.dial[1], 0], color: PAINT.giltDark, sides: 16 })
-}, { turn: TIME.hour, finish: BLUED, ...lifted(LIFT.hands) })
+}, { turn: TIME.hour, made: BLUED, ...lifted(LIFT.hands) })
 part("minute", (b) => {
   hand(b, 0.76, 0.04, 0.6, H.minute, 0.04)
   b.lathe([[0.026, 0], [0.024, 0.008], [0.012, 0.014], [0, 0.015]], { at: [0, H.minute + 0.007, 0], color: PAINT.blued, sides: 24 })
-}, { turn: TIME.minute, finish: BLUED, ...lifted(LIFT.hands) })
+}, { turn: TIME.minute, made: BLUED, ...lifted(LIFT.hands) })
 part("seconds", (b) => {
   b.add(cut([[-0.006, 0.055], [0.006, 0.055], [0.0025, -0.17], [-0.0025, -0.17]], [], 0.005, 0), { at: [0, H.hour - 0.003, 0], color: PAINT.blued })
   b.cylinder(0.016, 0.016, 0.009, { at: [0, H.hour - 0.005, 0], color: PAINT.blued, sides: 20 })
-}, { at: [SECONDS.at[0], 0, SECONDS.at[1]], turn: TIME.seconds, finish: BLUED, ...lifted(LIFT.hands) })
+}, { at: [SECONDS.at[0], 0, SECONDS.at[1]], turn: TIME.seconds, made: BLUED, ...lifted(LIFT.hands) })
 
 // The upper plate: a gilt disc with a round opening for the balance, dressed with Geneva stripes,
 // jewels in gold settings where the arbors run, blued screws, and the balance cock reaching over
@@ -389,7 +386,7 @@ part("upper", (b) => {
   b.cylinder(0.075, 0.075, 0.022, { at: [bx, y1, bz], color: PAINT.giltLight, sides: 40 })
   jewel(b, AT.balance, y1 + 0.022)
   screw(b, away, y1 + 0.022, 0.7)
-}, { finish: GILT, ...lifted(LIFT.upper) })
+}, { made: GILT, ...lifted(LIFT.upper) })
 
 // The lower plate: the movement's floor, in perlage (overlapping spots of circular graining),
 // with three pillars that carry the upper plate and a jewel under each arbor.
@@ -408,7 +405,7 @@ part("lower", (b) => {
   })
   for (const a of [1.05, 2.8, 5.24]) b.cylinder(0.04, 0.045, H.upper[0] - y1, { at: [...polar(0.8, a)].flatMap((v, i) => (i ? [y1, v] : [v])), color: PAINT.brass, sides: 18 })
   for (const id of ["centre", "third", "fourth", "escape", "pallet", "balance", "barrel"]) jewel(b, AT[id], y1)
-}, { finish: GILT, ...lifted(LIFT.lower) })
+}, { made: GILT, ...lifted(LIFT.lower) })
 
 // A wheel with its pinion and arbor, built about its own arbor. The wheel is gilt brass with
 // crossings; the pinion and arbor are steel.
@@ -422,7 +419,7 @@ function gear(b, { teeth, radius, level, pinion, pinionRadius, pinionLevel, pini
   b.cylinder(0.013, 0.013, H.upper[0] - H.lower[1], { at: [0, H.lower[1], 0], color: PAINT.steel, sides: 10 })
 }
 const L = H.levels
-const train = (id, make, extra = {}) => part(id, make, { at: [AT[id][0], 0, AT[id][1]], turn: REST[id] || 0, finish: GILT, ...lifted(LIFT.train), ...extra })
+const train = (id, make, extra = {}) => part(id, make, { at: [AT[id][0], 0, AT[id][1]], turn: REST[id] || 0, made: GILT, ...lifted(LIFT.train), ...extra })
 // The barrel: the drum that holds the mainspring, its teeth round its foot, a steel ratchet wheel
 // on its cover.
 train("barrel", (b) => {
@@ -492,25 +489,18 @@ export const POINTS = {
 }
 
 // ---------------------------------------------------------------- the bench
-const b = createBuilder()
-// The bench top, dark wood, and on it a pad of green leather with a stitched edge. The watch
-// lies on the leather.
-b.box(44, 0.5, 30, { at: [0, -0.56, -2], color: PAINT.bench, paint: (x, y, z) => mixed(PAINT.benchEdge, PAINT.bench, 0.55 + 0.45 * noise.layered(x * 0.4, z * 0.05, 2)) })
-const PAD = { x: [-4.6, 6.2], z: [-3.8, 3.6] }
-b.add(new THREE.BoxGeometry(PAD.x[1] - PAD.x[0], 0.06, PAD.z[1] - PAD.z[0], 108, 1, 74).translate((PAD.x[0] + PAD.x[1]) / 2, -0.03, (PAD.z[0] + PAD.z[1]) / 2), {
-  paint: (x, y, z) => {
-    if (y < -0.01) return PAINT.leatherEdge
-    const grain = noise.layered(x * 1.7, z * 1.7, 3)
-    const worn = Math.exp(-((x - 0.3) ** 2 + z ** 2) / 9)
-    return mixed(mixed(PAINT.leather[2], PAINT.leather[1], grain), PAINT.leather[0], 0.3 + worn * 0.4)
-  },
-})
+// Everything here is forty times life, and so is the grain of what it is made of (`size`).
+const b = createBuilder({ edge: 0.02 })
+// The bench top, oiled walnut, and on it a pad of green leather with a stitched edge.
+b.box(44, 0.5, 30, { at: [0, -0.56, -2], color: PAINT.bench, is: "wood", size: 11, rough: 0.34, bump: 0.5, grain: "x" })
+const PAD = { x: [-7.8, 6.2], z: [-3.8, 3.6] }
+b.box(PAD.x[1] - PAD.x[0], 0.06, PAD.z[1] - PAD.z[0], { at: [(PAD.x[0] + PAD.x[1]) / 2, -0.06, (PAD.z[0] + PAD.z[1]) / 2], color: PAINT.leather[1], is: "leather", size: 11, rough: 0.46, edge: 0.025 })
 const stitches = (from, to) => {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1])
   const turn = -Math.atan2(to[1] - from[1], to[0] - from[0])
   for (let along = 0.1; along < length - 0.05; along += 0.19) {
     const u = along / length
-    b.box(0.11, 0.008, 0.024, { at: [from[0] + (to[0] - from[0]) * u, 0, from[1] + (to[1] - from[1]) * u], turn, color: PAINT.stitch })
+    b.cushion(0.13, 0.026, 0.03, { at: [from[0] + (to[0] - from[0]) * u, -0.008, from[1] + (to[1] - from[1]) * u], turn: turn + 0.12, color: PAINT.stitch, sides: 8, rough: 0.8 })
   }
 }
 const inset = 0.22
@@ -522,14 +512,14 @@ stitches([PAD.x[0] + inset, PAD.z[1] - inset], [PAD.x[0] + inset, PAD.z[0] + ins
 // Behind the bench, a cabinet of small drawers with brass pulls, out of the lamp's reach, in a
 // dark wall.
 const BACK = -12.5
-b.box(120, 40, 1, { at: [0, -8, BACK - 1.6], color: PAINT.benchEdge })
-b.box(30, 16, 1.2, { at: [0, -0.3, BACK - 0.6], color: PAINT.cabinet })
+b.box(120, 40, 1, { at: [0, -8, BACK - 1.6], color: PAINT.benchEdge, rough: 0.9 })
+b.box(30, 16, 1.2, { at: [0, -0.3, BACK - 0.6], color: PAINT.cabinet, is: "wood", size: 9, rough: 0.4 })
 for (let row = 0; row < 7; row++) {
   for (let column = 0; column < 12; column++) {
     const x = -12.1 + column * 2.2
     const y = 0.4 + row * 1.6
-    b.box(2.0, 1.4, 0.3, { at: [x, y, BACK + 0.15], color: mixed(PAINT.drawer, PAINT.cabinet, random() * 0.5) })
-    b.ball(0.13, { at: [x, y + 0.7, BACK + 0.36], color: PAINT.pull, detail: 1 })
+    b.box(2.0, 1.4, 0.3, { at: [x, y, BACK + 0.15], color: mixed(PAINT.drawer, PAINT.cabinet, random() * 0.5), is: "wood", size: 7, rough: 0.36, edge: 0.05, grain: "x" })
+    b.lathe([[0.001, 0.26], [0.1, 0.24], [0.15, 0.17], [0.12, 0.08], [0.06, 0.05], [0.06, 0], [0.001, 0]], { at: [x, y + 0.7, BACK + 0.3], turn: [Math.PI / 2, 0, 0], color: PAINT.pull, is: "polished", rough: 0.24, sides: 24 })
   }
 }
 
@@ -537,44 +527,52 @@ for (let row = 0; row < 7; row++) {
 // Tweezers, their points toward the watch.
 b.group({ at: [-4.3, 0, 2.6], turn: 0.25 }, () => {
   for (const side of [-1, 1]) {
-    b.add(cut([[0, 0], [0, side * 0.07], [2.4, side * 0.17], [5.2, side * 0.02], [5.2, side * 0.008], [2.4, side * 0.1]], [], 0.045, 0.006), { color: PAINT.steel })
+    b.add(cut([[0, 0], [0, side * 0.07], [2.4, side * 0.17], [5.2, side * 0.02], [5.2, side * 0.008], [2.4, side * 0.1]], [], 0.045, 0.006), { color: PAINT.steel, is: "brushed", size: 3 })
   }
-  b.box(0.5, 0.07, 0.16, { at: [0.25, 0, 0], color: PAINT.steelDark })
+  b.box(0.5, 0.07, 0.16, { at: [0.25, 0, 0], color: PAINT.steelDark, metal: 1, rough: 0.3 })
 })
 // A screwdriver lying along the front of the pad, its blade toward the tweezers: a blued handle,
 // a knurled grip, a fine blade. The back of the pad is kept clear, because the first page's
 // words stand over it.
 b.group({ at: [3.3, 0.11, 2.85], turn: Math.PI - 0.1 }, () => {
-  b.cylinder(0.11, 0.11, 2.8, { at: [0, 0, 0], turn: [0, 0, -Math.PI / 2], color: PAINT.handle, sides: 16 })
-  b.cylinder(0.12, 0.12, 0.9, { at: [-0.9, 0, 0], turn: [0, 0, -Math.PI / 2], color: PAINT.knurl, sides: 20 })
-  b.cylinder(0.03, 0.02, 1.4, { at: [2.8, 0, 0], turn: [0, 0, -Math.PI / 2], color: PAINT.steel, sides: 10 })
+  b.round(0.11, 2.8, { turn: [0, 0, -Math.PI / 2], color: PAINT.handle, metal: 1, rough: 0.22, edge: 0.03 })
+  b.cylinder(0.12, 0.12, 0.9, { at: [-0.9, 0, 0], turn: [0, 0, -Math.PI / 2], color: PAINT.knurl, sides: 40, is: "knurl", size: 5, metal: 1 })
+  b.cylinder(0.03, 0.02, 1.4, { at: [2.8, 0, 0], turn: [0, 0, -Math.PI / 2], color: PAINT.steel, sides: 16, metal: 1, rough: 0.2 })
 })
 // The ticket that goes with a watch in for repair, tied to the bow: the visitor's next step.
-export const TICKET = { at: [2.15, 0.006, 0.55], turn: -0.3, size: [1.7, 1.05] }
+export const TICKET = { at: [2.12, 0.006, 1.4], turn: -0.42, size: [1.7, 1.05] }
 b.group({ at: TICKET.at, turn: TICKET.turn }, () => {
-  b.box(TICKET.size[0], 0.006, TICKET.size[1], { at: [0, -0.006, 0], color: PAINT.card })
-  ring(b, 0.035, 0.06, 0.004, { at: [-TICKET.size[0] / 2 + 0.14, 0, 0], color: PAINT.brassDark, sides: 20 })
+  b.box(TICKET.size[0], 0.012, TICKET.size[1], { at: [0, -0.006, 0], color: PAINT.card, is: "paper", size: 5, edge: 0.004 })
+  ring(b, 0.035, 0.07, 0.012, { at: [-TICKET.size[0] / 2 + 0.14, 0, 0], color: PAINT.brass, sides: 32, metal: 1, rough: 0.25 })
 })
 const tie = new THREE.Vector3(-TICKET.size[0] / 2 + 0.14, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), TICKET.turn).add(new THREE.Vector3(...TICKET.at))
-b.tube([[tie.x, 0.012, tie.z], [tie.x - 0.2, 0.03, tie.z - 0.6], [1.25, 0.03, -0.8], [0.7, 0.06, -1.5], [0.43, 0.14, -1.42]], 0.012, { color: PAINT.string, sides: 5 })
+b.tube([[tie.x, 0.012, tie.z], [tie.x - 0.2, 0.03, tie.z - 0.6], [1.25, 0.03, -0.8], [0.7, 0.06, -1.5], [0.43, 0.14, -1.42]], 0.014, { color: PAINT.string, sides: 8, is: "linen", size: 3 })
 
 export const BUILT = b.geometry()
 export const EVERYTHING = 4
 
-// One lamp, high on the left and a little in front: warm, and the only strong light. A dimmer
-// one behind the watch gives the polished metal and the glass something to reflect.
-export const LAMPS = [
-  { at: [-3.2, 6.8, 2.6], color: "#ffe3bd", power: 110, reach: 30 },
-  { at: [1.5, 5.5, -5.5], color: "#ffe6c0", power: 22, reach: 22 },
+// The room is dark and the watch is lit as a photographer lights one: a wide soft light up and
+// behind, which the polished metal, the enamel and the crystal give back; a tall narrow one down
+// the right side, which draws the line along the case; and a warm lamp from the left.
+export const PANELS = [
+  { at: [1.2, 8.4, -7.6], to: [0, 0.6, 0], size: [11, 6.4], color: "#fff8ee", power: 1.5 },
+  { at: [7.4, 3.4, 0.4], to: [0, 0.4, 0], size: [1.3, 7], color: "#fff4e4", power: 5 },
+  { at: [-6.4, 2.6, 3.4], to: [0, 0.4, 0], size: [2.2, 4.2], color: "#fff0da", power: 2.6 },
+  { at: [0.6, 1.4, 9], to: [0, 0.3, 0], size: [9, 1.6], color: "#fff6ea", power: 0.9 },
 ]
-// The ticket's words, in the page's own type (world/Assets.js draws them).
+export const LAMPS = [{ at: [-3.4, 6.4, 2.2], aim: [3.4, -6.2, -2.2], wide: 0.66, soft: 0.9, color: "#fff1dd", power: 168, reach: 30, shadow: true }]
+// The ticket's words, in the page's own type (world/Assets.js draws them), at a weight whose thin strokes
+// hold at this size.
 export const ASSETS = [
-  { text: "cleaned, oiled\nand put back together", at: [TICKET.at[0] + 0.06, TICKET.at[1] + 0.003, TICKET.at[2]], turn: [-Math.PI / 2, TICKET.turn, 0], width: 1.25, color: PAINT.ink, font: "display", italic: true },
+  { text: "cleaned, oiled\nand put back together", at: [TICKET.at[0] + 0.06, TICKET.at[1] + 0.009, TICKET.at[2]], turn: [-Math.PI / 2, TICKET.turn, 0], width: 1.25, color: PAINT.ink, font: "body", weight: 600, italic: true },
 ]
-// A room at night lit by one lamp: the sun is brought to within a few metres (it stands for the
-// lamp's light falling across the bench), shadows are worked out over the bench alone, and the
-// camera may come close to the parts.
-export const SETTING = { sun: 0.55, ambient: 0.5, fog: 28, shadow: [6, 10], sunAt: 7, bias: [-0.0003, 0.015], near: 0.05, sunY: 1.15, evenFog: true }
+// A room at night lit by one lamp: the sun is brought to within a few metres and kept low, shadows
+// are worked out over the bench alone, and the camera may come close to the parts.
+export const SETTING = {
+  sun: 0.12, ambient: 0.4, fog: 14, shadow: [6, 10], sunAt: 7, bias: [-0.0003, 0.015], near: 0.05, sunY: 1.15, evenFog: true,
+  shadeBox: [-5, -0.7, -4.6, 6.6, 3.6, 4.4], bounce: 1, rim: 0,
+  picture: { exposure: 1.12, contrast: 1.08, colour: 1.04, bloom: 0.55, reach: 0.22, corners: 0.7, vignette: 0.26 },
+}
 // Dust turning slowly in the lamplight.
 export const AIR = [{ kind: "dust", count: 140, box: [7, 4, 7], band: [0.2, 4.5], size: 0.007, drift: 0.05, fall: -0.002, color: "#ffe2b4", glow: 0.3, opacity: 0.5, shy: 0.1 }]
 export const TERRAIN = null

@@ -2,8 +2,7 @@
 // can do to a page is tried one thing at a time: the graphics context lost and given back, the
 // page frozen for a while, the window left out of focus until the scene holds still.
 //   node wake.cjs [base] [which: lost,frozen,held]
-const { chromium } = require("./site.cjs")
-const { sharp } = require("./site.cjs")
+const { chromium, pictures, sharp } = require("./site.cjs")
 const base = process.argv[2] || "http://localhost:3000"
 const which = (process.argv[3] || "lost,frozen,held").split(",")
 ;(async () => {
@@ -17,15 +16,7 @@ const which = (process.argv[3] || "lost,frozen,held").split(",")
       if (message.type() === "error") errors.push("CONSOLE " + message.text().slice(0, 160))
       if (/Context (Lost|Restored)/.test(message.text())) notes.push(message.text())
     })
-    await page.addInitScript(() => {
-      window.__pictures = 0
-      const proto = WebGL2RenderingContext.prototype
-      let target = null
-      const bind = proto.bindFramebuffer
-      proto.bindFramebuffer = function (where, buffer) { if (where !== 0x8ca8) target = buffer; return bind.call(this, where, buffer) }
-      const clear = proto.clear
-      proto.clear = function (mask) { if (!target && this.canvas?.closest?.(".journey-stage")) window.__pictures++; return clear.call(this, mask) }
-    })
+    await page.addInitScript(pictures)
     await page.goto(base + "/", { waitUntil: "load", timeout: 180000 })
     await page.waitForSelector(".journey-stage[data-ready]", { timeout: 120000 })
     await page.waitForTimeout(4000)

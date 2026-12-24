@@ -33,12 +33,12 @@ if (command === "install") {
   for (const [name, kit] of kits) console.log(name.padEnd(width) + kit.is)
   console.log("\nAdd one to a site: npx 3d-world-building add <site folder> <kit>")
 } else if (command === "worlds") {
-  // By kind, in the order the kinds were added: a world, a product, a film, a place.
+  // By what a site is for (`focus`), each with its kind: a world, a product, a film, a place.
   const worlds = Object.entries(JSON.parse(fs.readFileSync(path.join(skill, "worlds", "index.json"), "utf8")))
   const width = Math.max(...worlds.map(([name]) => name.length)) + 2
-  for (const kind of [...new Set(worlds.map(([, world]) => world.kind || "world"))]) {
-    console.log(`\n${kind}`)
-    for (const [name, world] of worlds) if ((world.kind || "world") === kind) console.log("  " + name.padEnd(width) + world.is)
+  for (const focus of [...new Set(worlds.map(([, world]) => world.focus))]) {
+    console.log(`\n${focus}`)
+    for (const [name, world] of worlds) if (world.focus === focus) console.log("  " + name.padEnd(width) + (world.kind || "world").padEnd(9) + world.is)
   }
 } else {
   console.log(`3d-world-building
@@ -51,7 +51,7 @@ if (command === "install") {
   new <folder> --kind product --form can --label my-label.png
                  start from the first example of a kind (world, product, film, place),
                  with your own artwork on it
-  worlds         list the examples, by kind
+  worlds         list the examples, by what a site is for, each with its kind
   kits           list the kits: what a site takes on for one more kind of experience
   add <site folder> <kit>
                  add a kit to a site that already exists

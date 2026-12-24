@@ -9,6 +9,8 @@
     "product/Illusion"
   ],
   "over": [],
+  "css": ["product/product.css"],
   "needs": {},
-  "with": []
+  "with": [],
+  "options": ["label", "form"]
 }

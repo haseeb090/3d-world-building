@@ -1,6 +1,8 @@
-import { MARQUEE, SCREEN } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { stop, timeline, k } from "./rig.js"
 
+// The home journey: the front of the palace from across the wet street; under its marquee; in
+// through the doors to the hall with its lamps up; and then a seat, low behind the rows, as the
+// lamps go down, the curtain parts and the picture begins.
 const beats = [
   { key: "hero", chapter: "house" },
   { key: "marquee", chapter: "tickets" },
@@ -8,65 +10,53 @@ const beats = [
   { key: "screen", chapter: "screen" },
 ]
 const at = timeline(beats)
-function view(key, start, finish, focus, fov, first = 0.18) {
-  const direction = focus.map((coordinate, i) => coordinate - start[i])
-  return [rail(at(key, first), start, direction, fov), rail(at(key, 0.86), finish, direction, fov)]
-}
 
 export const HOME = {
   id: "home",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/home.webp",
   beats,
   chapters: [
-    { id: "house", label: "Picture palace" },
-    { id: "tickets", label: "Box office" },
-    { id: "auditorium", label: "Auditorium" },
-    { id: "screen", label: "Screen" },
+    { id: "house", label: "The front" },
+    { id: "tickets", label: "Tickets" },
+    { id: "auditorium", label: "The hall" },
+    { id: "screen", label: "The picture" },
   ],
-  sides: { hero: "left" },
+  sides: { hero: "center", marquee: "center", auditorium: "center", screen: "center" },
   cue: "hero",
-  cueText: "step inside",
+  cueText: "scroll to go in",
   camera: [
-    ...view("hero", [-4.8, 5.9, 45.6], [-4.4, 5.75, 43.8], [-3.8, 7.35, 19.5], 53, 0),
-    ...view("marquee", [1.3, 3.7, 27.0], [1.6, 3.65, 26.4], [5.6, 3.05, 19.9], 55),
-    ...view("auditorium", [-1.0, 5.2, 4.25], [-1.0, 5.12, 3.65], [-5.35, 5.92, -17.45], 54),
-    ...view("screen", [-2.05, 4.36, -3.45], [-2.0, 4.37, -3.9], [-3.85, 6.54, -18.0], 53),
+    ...stop([0, 1.05, 22.2], [0, 1.05, 21.4], [0, 2.5, 0], 50, at("hero", 0), at("hero", 0.6)),
+    ...stop([-5.0, 1.5, 9.2], [-4.7, 1.5, 8.8], [-0.9, 2.1, -1.6], 51, at("marquee", 0.34), at("marquee", 0.68)),
+    k(at("marquee", 0.84), [2.0, 1.6, 3.2], [2.91, 1.7, -4], 54),
+    k(at("marquee", 0.94), [2.91, 1.62, -2.6], [2.91, 1.7, -9], 56),
+    k(at("auditorium", 0.06), [2.91, 1.7, -8.4], [1.4, 2.2, -18], 58),
+    ...stop([0, 2.6, -11.2], [0, 2.55, -11.7], [0, 2.2, -31], 58, at("auditorium", 0.32), at("auditorium", 0.72)),
+    ...stop([0, 0.8, -18.9], [0, 0.8, -19.0], [0, 2.3, -33.7], 50, at("screen", 0.14), at("screen", 0.98)),
   ],
+  // A tall window: the tower whole over its street, and a seat further back, so that the picture is as wide
+  // as the window and the rows fill what lies under it.
   cameraPortrait: [
-    ...view("hero", [-1.1, 5.8, 49.4], [-0.95, 5.72, 47.6], [0, 4.5, 19.5], 63, 0),
-    ...view("marquee", [3.35, 4.0, 29.4], [3.6, 4.0, 28.8], [7.58, 2.35, 19.8], 61),
-    ...view("auditorium", [-0.55, 5.1, 6.6], [-0.55, 5.06, 6.05], [0, 5.15, -17.55], 67),
-    ...view("screen", [-0.35, 5.3, 1.4], [-0.35, 5.24, 0.86], [0.25, 4.89, -17.95], 65),
+    ...stop([0, 1.05, 22.2], [0, 1.05, 21.4], [0, 0.3, 0], 64, at("hero", 0), at("hero", 0.6)),
+    ...stop([-5.0, 1.5, 9.2], [-4.7, 1.5, 8.8], [-0.9, -0.22, -1.6], 65, at("marquee", 0.34), at("marquee", 0.68)),
+    k(at("marquee", 0.84), [2.0, 1.6, 3.2], [2.91, 0.96, -4], 65),
+    k(at("marquee", 0.94), [2.91, 1.62, -2.6], [2.91, 1.06, -9], 68),
+    k(at("auditorium", 0.06), [2.91, 1.7, -8.4], [1.4, 0.23, -18], 72),
+    ...stop([0, 2.6, -11.2], [0, 2.55, -11.7], [0, -1.83, -31], 72, at("auditorium", 0.32), at("auditorium", 0.72)),
+    ...stop([0, 1.02, -14.1], [0, 1.02, -14.2], [0, 0.72, -33.7], 51, at("screen", 0.14), at("screen", 0.98)),
   ],
-  daylight: [[0, 0.17]],
-  labels: [
-    { id: "sign", title: "the evening show", anchor: MARQUEE.at, from: at("hero", 0.2), to: at("hero", 0.92), side: "right", kind: "lead" },
-    {
-      id: "ticket",
-      title: "the ticket window",
-      anchor: [8.15, 2.3, 20.5],
-      from: at("marquee", 0.22),
-      to: at("marquee", 0.91),
-      side: "right",
-      kind: "lead",
-    },
-    {
-      id: "balcony",
-      title: "a rake toward the screen",
-      anchor: [5.35, 2.28, 2.35],
-      from: at("auditorium", 0.24),
-      to: at("auditorium", 0.9),
-      side: "right",
-      kind: "lead",
-    },
-    {
-      id: "frame",
-      title: "moon over the river",
-      anchor: [3.92, 7.75, SCREEN.at[2]],
-      from: at("screen", 0.26),
-      to: at("screen", 0.92),
-      side: "right",
-      kind: "lead",
-    },
-  ],
+  sunSpin: () => 3.82, // the last of the light stands behind the tower
+  daylight: [[0, 0], [at("marquee", 0.84), 0], [at("auditorium", 0.06), 0.5], [at("auditorium", 0.8), 0.5], [at("screen", 0.2), 1], [at("screen", 0.999), 1]],
+  // What happens in the hall, by the scroll: the coves going down one after another, the picture
+  // coming up on the closed curtain and growing brighter as it parts, the moon rising in the picture.
+  show: {
+    coves: [[at("auditorium", 0.78), 0], [at("screen", 0.18), 1]],
+    film: [[at("screen", 0.13), 0], [at("screen", 0.2), 1], [at("screen", 0.5), 1.25]],
+    curtain: [[at("screen", 0.17), 0], [at("screen", 0.42), 1]],
+    moon: [[at("screen", 0.2), 0.5], [at("screen", 0.5), 0.735]],
+  },
+  words: { screen: [0.5, 1] }, // not before the curtain is open
+  labels: [],
 }
+
 export const JOURNEYS = [HOME]

@@ -20,15 +20,17 @@ node <skill>/scripts/devices.cjs http://localhost:3000 [--engines chromium,firef
 ```
 
 For each engine, size and page it says whether the page came up with its scene ready or fell
-back to plain HTML as designed, whether any page or console error was raised, whether the scene
-is blank (its pixels must vary), whether the page scrolls, whether the ride follows the scroll
-(with reduced motion the scene must cut to the next beat), and whether reduced motion holds the
-scene still. One table; anything not as expected is marked `<`. A picture of each page's first
-screen is left in `.journey-check/devices-*.png`: look at them. It times nothing.
+back to plain HTML as designed, whether any page or console error was raised, whether the page is
+wider than its window (a phone then lays the whole page out wider, and the header's last link is
+off the screen), whether the scene is blank (its pixels must vary), whether the page scrolls,
+whether the ride follows the scroll (with reduced motion the scene must cut to the next beat), and
+whether reduced motion holds the scene still. One table; anything not as expected is marked `<`. A
+picture of each page's first screen is left in `.journey-check/devices-*.png`: look at them. It
+times nothing.
 
-`--phones` adds two phone sizes, 390x844 and 360x800, with touch (and the mobile mode Chrome
-and WebKit have; Firefox has none). A phone size is a narrow window that says it has a touch
-screen. The page is scrolled by script, not by a finger.
+`--phones` adds three phone sizes with touch (and the mobile mode Chrome and WebKit have; Firefox
+has none): 390x664 and 360x800 upright, and 750x342 on its side. A phone size is a narrow window
+that says it has a touch screen. The page is scrolled by script, not by a finger.
 
 It needs playwright-core and the Firefox and WebKit builds that version of it installs:
 
@@ -144,7 +146,7 @@ WebKit (Playwright's build, version 27.2), at 1280x720 and at both phone sizes: 
   Firefox's phone pictures before calling a panel's height final.
 - **WebKit (WebGL refused)**: every page fell back to plain HTML as designed: the heading,
   copy and links painted over the theme's own background, no error, and the page scrolled. A
-  journey with a `poster` shows that still dimly behind the copy as well. On a
+  journey with a `poster` shows that still behind the copy as well. On a
   phone that first screen is the theme's gradient above a panel at the foot: as designed, but
   bare. Its user agent says Safari on a Mac, which it is not.
 - **Context loss** (found with `?devicecheck`, by losing the stage's context on purpose in

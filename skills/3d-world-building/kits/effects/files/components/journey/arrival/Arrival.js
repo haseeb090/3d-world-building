@@ -5,7 +5,6 @@ import Mark from "@/components/brand/Mark"
 import { site } from "@/data/site"
 import { getReady, watchReady } from "../store"
 import { ARRIVALS, HOLD, LINES, WAIT, overAfter, wordSize } from "./arrive"
-import "./arrival.css"
 
 // How a visit opens. Without this the first page comes up under the loader's plain veil. A
 // journey that says how it is arrived at

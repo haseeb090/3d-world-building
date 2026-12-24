@@ -1,11 +1,11 @@
 import { BEHIND, CAN } from "../world/world.js"
 import { phoneStop, stop, timeline } from "./rig.js"
 
-// The home journey: the can on its stage with the other two flavours behind it, then close on
-// the back of its label, down onto its lid as the tab lifts and the fizz comes up, back out for
-// three flavours the visitor can choose between, and into the box the page keeps for it beside
-// the next step. The camera holds a view at each stop; what moves is the can, by its own track
-// (`poses`), and the fruit, ice and light round it.
+// The home journey: the can standing in the drink's name, then close on the back of its label,
+// down onto its lid as the tab lifts and the fizz comes up, back out as the other two flavours
+// rise out of the water for the visitor to choose between, and into the box the page keeps for it
+// beside the next step. The camera holds a view at each stop; what moves is the can, by its own
+// track (`poses`), the set, which turns the flavour's colour, and the fruit, which changes with it.
 const beats = [
   { key: "hero", chapter: "can" },
   { key: "back", chapter: "can" },
@@ -19,15 +19,13 @@ const [cx, foot, cz] = CAN.at
 const middle = foot + CAN.height / 2
 const top = foot + CAN.height
 const ease = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from))) ** 2 * (3 - 2 * Math.min(1, Math.max(0, (t - from) / (to - from))))
-// The camera stands left of the can: this turn brings the front of the label to face it. The
+// This turn brings the front of the label to face the camera, the fruit on it a little round. The
 // back panel (the story and the small print) is a third of the way round from there.
-const FRONT = -0.42
-const BACK = FRONT - 0.33 * TURN
+const FRONT = -0.12
+const BACK = FRONT - 0.385 * TURN
 
 export const HOME = {
   id: "home",
-  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
-  poster: "/posters/home.jpg",
   beats,
   chapters: [
     { id: "can", label: "The can" },
@@ -38,22 +36,22 @@ export const HOME = {
   cue: "hero",
   cueText: "scroll",
   camera: [
-    ...stop([-1.1, 1.22, 3.65], [-0.98, 1.18, 3.42], [cx - 1.15, middle + 0.02, cz], 34, at("hero", 0), at("hero", 0.85)),
+    ...stop([0.3, 0.8, 3.86], [0.18, 0.78, 3.62], [cx, 0.74, cz], 31, at("hero", 0), at("hero", 0.85)),
     // Close to, but the whole can, lid and all, clear of the header.
-    ...stop([-0.4, middle + 0.14, 3.15], [-0.34, middle + 0.12, 3.0], [cx - 0.25, middle + 0.07, cz], 31, at("back", 0.15), at("back", 0.9)),
+    ...stop([-1.05, 0.86, 2.62], [-0.98, 0.84, 2.5], [cx - 0.34, middle + 0.05, cz], 32, at("back", 0.15), at("back", 0.9)),
     // From above, onto the lid.
-    ...stop([-0.55, top + 1.35, 2.5], [-0.5, top + 1.3, 2.36], [cx - 0.55, top - 0.2, cz], 32, at("open", 0.15), at("open", 0.9)),
-    ...stop([-1.0, 1.65, 4.6], [-0.9, 1.6, 4.35], [cx - 1.2, middle + 0.05, cz], 36, at("flavours", 0.12), at("flavours", 0.92)),
-    ...stop([-0.7, 1.3, 3.9], [-0.62, 1.28, 3.7], [cx - 0.75, middle, cz], 36, at("yours", 0.2), at("yours", 0.95)),
+    ...stop([-0.7, top + 1.25, 2.1], [-0.64, top + 1.2, 1.98], [cx - 0.52, top - 0.32, cz], 32, at("open", 0.15), at("open", 0.9)),
+    ...stop([-0.5, 0.92, 4.9], [-0.44, 0.9, 4.66], [cx - 0.62, 0.8, cz], 33, at("flavours", 0.12), at("flavours", 0.92)),
+    ...stop([-0.7, 1.1, 3.9], [-0.62, 1.08, 3.7], [cx - 0.75, middle, cz], 36, at("yours", 0.2), at("yours", 0.95)),
   ],
-  // A phone: the whole can, large, in the room the docked sheet leaves above it (`n`, -1 to 1 up
-  // the screen, is where its middle stands; `far` sets its size).
+  // A phone: the whole can, large, in the room the copy leaves above it (`n`, -1 to 1 up the
+  // screen, is where its middle stands; `far` sets its size).
   cameraPortrait: [
-    ...phoneStop([cx, middle, cz], 4.3, 0.36, 0.3, at("hero", 0), at("hero", 0.85)),
-    ...phoneStop([cx, middle, cz], 2.95, 0.22, 0.18, at("back", 0.15), at("back", 0.9)),
-    ...phoneStop([cx, top - 0.25, cz], 3.4, 0.3, 1.5, at("open", 0.15), at("open", 0.9)),
-    ...phoneStop([cx, middle, cz], 3.6, 0.22, 0.25, at("flavours", 0.12), at("flavours", 0.92)),
-    ...phoneStop([cx, middle, cz], 3.4, 0.25, 0.22, at("yours", 0.2), at("yours", 0.95)),
+    ...phoneStop([cx, middle, cz], 4.55, 0.38, 0.24, at("hero", 0), at("hero", 0.85)),
+    ...phoneStop([cx, middle, cz], 3.15, 0.34, 0.18, at("back", 0.15), at("back", 0.9)),
+    ...phoneStop([cx, top - 0.25, cz], 3.2, 0.3, 1.5, at("open", 0.15), at("open", 0.9)),
+    ...phoneStop([cx, middle, cz], 4.7, 0.5, 0.25, at("flavours", 0.12), at("flavours", 0.92)),
+    ...phoneStop([cx, middle, cz], 5.2, 0.54, 0.22, at("yours", 0.2), at("yours", 0.95)),
   ],
   // One gesture, one beat: the page comes to rest where each is read, the can clear of the copy.
   stops: true,
@@ -99,17 +97,12 @@ export const HOME = {
       [at("yours", 0.16), { turn: FRONT - 3 * TURN + 0.2, variant: "berry", drag: 0 }],
       [at("yours", 0.3), { turn: FRONT - 3 * TURN + 0.2, drag: 1 }],
     ],
-    // The fruit and ice round it: some at the top of the page, none while the label is read
-    // close to or the lid is looked down on, all of it for the flavours.
-    bits: [
-      [at("hero", 0), { amount: 0.7 }],
-      [at("hero", 0.8), { amount: 0.7 }],
-      [at("back", 0.15), { amount: 0 }],
-      [at("flavours", 0.08), { amount: 0 }],
-      [at("flavours", 0.25), { amount: 1 }],
-      [at("yours", 0.1), { amount: 1 }],
-      [at("yours", 0.3), { amount: 0.3 }],
-    ],
+    // The other two flavours: under the water until the range is asked for, then up through it.
+    ...Object.fromEntries(["second", "third"].map((id, index) => {
+      const [x, , z] = BEHIND[index].at
+      const [from, to] = [at("flavours", 0.1 + index * 0.06), at("flavours", 0.4 + index * 0.06)]
+      return [id, [[0, { at: [x, -1.3, z], scale: 0 }], [from - 0.02, { scale: 0 }], [from, { scale: 1, at: [x, -1.3, z] }], [to, { at: [x, 0, z] }], [at("yours", 0.05), { at: [x, 0, z] }], [at("yours", 0.3), { at: [x, -1.3, z], scale: 1 }], [at("yours", 0.32), { scale: 0 }]]]
+    })),
     // The fizz: up as the tab lifts, gone again as the can is left.
     fizz: [
       [at("open", 0.3), { amount: 0 }],
@@ -121,9 +114,8 @@ export const HOME = {
   // At the end the can leaves the rail for the box the page keeps beside the next step.
   stand: { amount: (t) => ease(t, at("yours", 0.12), at("yours", 0.45)), eye: [cx - 1.0, 1.25, 3.4], foot: CAN.at, height: CAN.height, width: CAN.radius * 2 },
   labels: [
-    { id: "back", title: "two calories", detail: "and no added sugar", anchor: [cx + CAN.radius * 0.9, middle - 0.12, cz + CAN.radius * 0.4], from: at("back", 0.38), to: at("back", 0.97), side: "right", kind: "lead" },
+    { id: "back", title: "two calories", detail: "and no added sugar", anchor: [cx + CAN.radius * 0.9, middle + 0.2, cz + CAN.radius * 0.4], from: at("back", 0.38), to: at("back", 0.97), side: "right", kind: "lead", wide: true },
     { id: "open", title: "open it cold", detail: "the fizz lasts longer", anchor: [cx + CAN.radius * 0.8, top + 0.02, cz], from: at("open", 0.44), to: at("open", 0.97), side: "right", kind: "lead" },
-    { id: "others", title: "the other two", detail: "wait behind it", anchor: [BEHIND[1].at[0], CAN.height + 0.04, BEHIND[1].at[2]], from: at("flavours", 0.4), to: at("flavours", 0.98), side: "above", kind: "lead", wide: true },
   ],
 }
 

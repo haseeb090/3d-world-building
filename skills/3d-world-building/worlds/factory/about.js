@@ -1,42 +1,34 @@
-import { CATWALK, CELL, EVERYTHING, LINE, OPEN } from "../world/world.js"
-import { rail, timeline, toward } from "./rig.js"
+import { EVERYTHING } from "../world/world.js"
+import { k, stop, timeline } from "./rig.js"
 
-// A second page: another ride through the same hall. It is the smallest complete journey: copy
-// it, with its route and its page, to add one (see README.md here for everything a journey can
-// say).
 const beats = [
   { key: "intro", chapter: "about" },
   { key: "more", chapter: "about" },
 ]
 const at = timeline(beats)
 
-// From the clear lane in front of the open dock door, looking back up the line the home page came
-// down; then up on the catwalk over the weld cell. Facing back, left and right swap: the camera
-// stands on the world's +x side of the line so that the line falls on the right of the view.
-const door = [OPEN + 0.2, 2.5, -66.4]
-// Half way between two trusses, so no hanger of the catwalk stands in front of the lens.
-const over = [CATWALK.x, CATWALK.deck + 1.7, CELL.z + 9.85]
-const BACK = toward(door, [LINE.x - 2.5, 1.9, -25])
-const DOWN = toward(over, [LINE.x + 1.5, 0.6, CELL.z - 4])
-
 export const ABOUT = {
   id: "about",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/about.webp",
   beats,
-  chapters: [{ id: "about", label: "About" }],
+  chapters: [{ id: "about", label: "Panels" }],
   camera: [
-    rail(at("intro", 0), door, BACK, 56),
-    rail(at("intro", 0.8), [door[0], door[1], door[2] + 1.4], BACK, 56),
-    rail(at("more", 0.3), over, DOWN, 52),
-    rail(at("more", 0.9), [over[0], over[1], over[2] - 2.4], DOWN, 52),
+    ...stop([2.7, 1.4, 8.8], [2.7, 1.38, 8.2], [-0.05, 1.45, -0.7], 30, at("intro", 0), at("intro", 0.65)),
+    // Round the end of the guard rail.
+    k(at("more", 0), [-3.6, 1.9, 3.4], [-7.4, 1.5, -5.6], 36),
+    ...stop([-7.6, 1.4, -12.6], [-7.85, 1.38, -12.9], [-15.4, 1.35, -18.8], 36, at("more", 0.35), at("more", 0.95)),
   ],
-  daylight: [[0, 0.9]],
-  // The sun comes in through the roof and the windows, so it stays where it is whichever way the
-  // visitor faces. Every other page says how much of the world stands, as a moment of the home
-  // journey.
+  cameraPortrait: [
+    ...stop([1.3, 1.5, 8.2], [1.3, 1.49, 7.9], [2.2, -0.14, -1.62], 54, at("intro", 0), at("intro", 0.65)),
+    k(at("more", 0), [-3.6, 1.9, 3.4], [-7.4, 1.4, -5.6], 50),
+    ...stop([-7.6, 1.4, -12.6], [-7.72, 1.39, -12.75], [-13.62, -0.37, -20.39], 48, at("more", 0.35), at("more", 0.95)),
+  ],
+  daylight: [[0, 0.5]],
+  // Here the sun comes from the right, so that it falls along the wall the racks stand by.
+  sunSpin: () => 3.2,
   world: () => EVERYTHING,
-  labels: [
-    { id: "back", title: "the way you came", anchor: [LINE.x, 2.4, -40], from: at("intro", 0.1), to: at("intro", 0.95), side: "left", kind: "lead" },
-  ],
+  shift: { lamps: [[0, -64]], crane: [[0, -50]], work: [[0, 9]], trolley: [[0, -34]], door: [[0, 0]] },
 }
 
 export const JOURNEYS = [ABOUT]

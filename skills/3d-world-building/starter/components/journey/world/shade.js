@@ -1,12 +1,12 @@
 // Shade where things meet. A corner where a wall meets the floor, the ground under a table, the
 // foot of a house, the gap between two crates: less of the sky's light reaches such places, and
-// a world drawn without that reads as flat colour. Shadows from the sun do not give it (they
-// are one direction, and the lighter picture has none at all).
+// a world drawn without that reads as flat colour. Shadows from the sun do not give it: they
+// are one direction.
 //
 // So the world is worked out once, as it loads, into a small block of cells (a 3D texture): how
 // much of each cell is filled by something built, by the ground, by something scattered. Every
 // pixel of a built thing then looks a little way out from its own surface, near and further off,
-// and is darkened by what it finds there. Three reads of one texture a pixel (two in the lighter
+// and is darkened by what it finds there. Four reads of one texture a pixel (two in the lighter
 // picture), no further pass, and nothing to work out again while the world stands still.
 //
 //   SETTING.shade      how deep the shade is (0 none, 1 the default, up to about 1.6)
@@ -27,6 +27,7 @@ import * as THREE from "three"
 export const SHADE = {
   on: true,
   taps: 4,
+  lamps: 0, // how many of the world's lamps are stopped by what stands in their way
   map: { value: null },
   min: { value: new THREE.Vector3() },
   inv: { value: new THREE.Vector3(1, 1, 1) },
@@ -58,15 +59,19 @@ const UP = new THREE.Vector3(0, 1, 0)
 const AT = new THREE.Vector3()
 const BY = new THREE.Vector3()
 const EULER = new THREE.Euler()
+const TINT = new THREE.Color()
 
-// Points on the faces of a shape, `pace` apart, in the shape's own space: [x, y, z, x, y, z, ...].
-// More than `most` of them and it is walked again at a longer pace.
+// Points on the faces of a shape, `pace` apart, in the shape's own space, each with its colour:
+// [x, y, z, r, g, b, x, y, z, ...]. More than `most` of them and it is walked again at a longer pace.
 function pointsOn(geometry, pace, most) {
   const array = geometry.attributes.position.array
+  const colours = geometry.attributes.color?.array
   const index = geometry.index?.array
   const corners = index ? index.length : array.length / 3
   const out = []
-  for (let corner = 0; corner < corners; corner += 3) {
+  // A tree has more leaves than there are points wanted: one leaf in so many stands for them all.
+  const some = Math.max(1, Math.ceil(corners / most)) * 3
+  for (let corner = 0; corner < corners; corner += some) {
     const a = (index ? index[corner] : corner) * 3
     const b = (index ? index[corner + 1] : corner + 1) * 3
     const c = (index ? index[corner + 2] : corner + 2) * 3
@@ -77,17 +82,21 @@ function pointsOn(geometry, pace, most) {
     const vy = array[c + 1] - array[a + 1]
     const vz = array[c + 2] - array[a + 2]
     const steps = Math.max(1, Math.ceil(Math.max(Math.hypot(ux, uy, uz), Math.hypot(vx, vy, vz), Math.hypot(ux - vx, uy - vy, uz - vz)) / pace))
+    const [red, green, blue] = [0, 1, 2].map((channel) => (colours ? (colours[a + channel] + colours[b + channel] + colours[c + channel]) / 3 : 0.5))
     for (let i = 0; i <= steps; i++) {
-      for (let j = 0; j <= steps - i; j++) out.push(array[a] + (ux * i + vx * j) / steps, array[a + 1] + (uy * i + vy * j) / steps, array[a + 2] + (uz * i + vz * j) / steps)
+      for (let j = 0; j <= steps - i; j++) out.push(array[a] + (ux * i + vx * j) / steps, array[a + 1] + (uy * i + vy * j) / steps, array[a + 2] + (uz * i + vz * j) / steps, red, green, blue)
     }
-    if (out.length > most * 3) return pointsOn(geometry, pace * 1.6, most)
+    if (out.length > most * 6) return pointsOn(geometry, pace * 1.6, most)
   }
   return out
 }
 
 // Works the world out into cells. Plain data, so a test can hold it:
 //   { data: Uint8Array (x fastest, then y, then z), dims: [nx, ny, nz], min: [x, y, z], voxel }
-// `built` is the builder's geometry, `terrain` { heightAt }, `scatter` [{ geometry, spots }].
+// `built` is the builder's geometry, `terrain` { heightAt, colourAt }, `scatter` [{ geometry, spots }].
+// And, in cells of twice the size, what light does there (bounce.js):
+//   { wide: [wx, wy, wz], tint: Uint8Array of [r, g, b, how full] (r, g and b as square roots),
+//     glowing: the same for light of its own, or null where nothing gives any }
 export function bakeShade({ built, terrain = null, scatter = [], box = null, cells = 1400000, most = 256 } = {}) {
   const points = built?.attributes.position
   if (!points?.count) return null
@@ -125,6 +134,13 @@ export function bakeShade({ built, terrain = null, scatter = [], box = null, cel
   const fine = new Uint8Array(fx * fy * fz)
   const pace = voxel * 0.5 * 0.6
   const scale = 2 / voxel
+  const wide = dims.map((side) => Math.ceil(side / 4) * 2)
+  const [wx, wy, wz] = wide
+  const sums = new Float32Array(wx * wy * wz * 4) // colour, and how many points gave it
+  const shone = new Float32Array(wx * wy * wz * 3)
+  let shines = false
+  const colours = built.attributes.color?.array
+  const glows = built.attributes.aGlow?.array
   const index = built.index?.array
   const corners = index ? index.length : points.count
   for (let corner = 0; corner < corners; corner += 3) {
@@ -146,6 +162,9 @@ export function bakeShade({ built, terrain = null, scatter = [], box = null, cel
     if (Math.max(ay, ay + uy, ay + vy) < 0 || Math.min(ay, ay + uy, ay + vy) >= fy) continue
     if (Math.max(az, az + uz, az + vz) < 0 || Math.min(az, az + uz, az + vz) >= fz) continue
     const longest = Math.max(Math.hypot(ux, uy, uz), Math.hypot(vx, vy, vz), Math.hypot(ux - vx, uy - vy, uz - vz))
+    const [red, green, blue] = [0, 1, 2].map((channel) => (colours ? (colours[a + channel] + colours[b + channel] + colours[c + channel]) / 3 : 0.5))
+    const glow = glows ? glows[a / 3] : 0
+    if (glow > 0) shines = true
     // In fine cells already; a very large face is walked more coarsely than it should be, which
     // leaves it thin and never wrong.
     const steps = Math.min(1800, Math.max(1, Math.ceil(longest / (pace * scale))))
@@ -156,7 +175,20 @@ export function bakeShade({ built, terrain = null, scatter = [], box = null, cel
         const x = Math.floor(ax + ux * s + vx * t)
         const y = Math.floor(ay + uy * s + vy * t)
         const z = Math.floor(az + uz * s + vz * t)
-        if (x >= 0 && y >= 0 && z >= 0 && x < fx && y < fy && z < fz) fine[x + fx * (y + fy * z)] = 1
+        if (x < 0 || y < 0 || z < 0 || x >= fx || y >= fy || z >= fz) continue
+        const cell = x + fx * (y + fy * z)
+        if (fine[cell] && !glow) continue
+        fine[cell] = 1
+        const home = (x >> 2) + wx * ((y >> 2) + wy * (z >> 2))
+        sums[home * 4] += red
+        sums[home * 4 + 1] += green
+        sums[home * 4 + 2] += blue
+        sums[home * 4 + 3] += 1
+        if (glow) {
+          shone[home * 3] += red * glow
+          shone[home * 3 + 1] += green * glow
+          shone[home * 3 + 2] += blue * glow
+        }
       }
     }
   }
@@ -178,6 +210,14 @@ export function bakeShade({ built, terrain = null, scatter = [], box = null, cel
     for (let z = 0; z < nz; z++) {
       for (let x = 0; x < nx; x++) {
         const top = (terrain.heightAt(min[0] + (x + 0.5) * voxel, min[2] + (z + 0.5) * voxel) - min[1]) / voxel
+        if (top > 0 && top < ny) {
+          const [red, green, blue] = terrain.colourAt?.(min[0] + (x + 0.5) * voxel, min[2] + (z + 0.5) * voxel) || [0.25, 0.25, 0.22]
+          const home = ((x >> 1) + wx * ((Math.floor(top) >> 1) + wy * (z >> 1))) * 4
+          sums[home] += red * 4
+          sums[home + 1] += green * 4
+          sums[home + 2] += blue * 4
+          sums[home + 3] += 4
+        }
         for (let y = 0; y < ny && y < top; y++) {
           const at = x + nx * (y + ny * z)
           data[at] = Math.max(data[at], Math.min(255, Math.round((top - y) * 255)))
@@ -192,27 +232,61 @@ export function bakeShade({ built, terrain = null, scatter = [], box = null, cel
   const matrix = new THREE.Matrix4()
   const turn = new THREE.Quaternion()
   for (const set of scatter) {
-    if (!set.geometry?.attributes.position || !set.spots?.length) continue
+    // (Grass casts none, and would only raise the ground.)
+    if (!set.geometry?.attributes.position || !set.spots?.length || set.shadow === false || set.near) continue
     const sizes = set.spots.map((spot) => (Array.isArray(spot.scale) ? Math.max(...spot.scale) : spot.scale ?? 1))
     // As many points a thing as a few million in all allow: fewer is thinner, and never wrong.
     const shape = pointsOn(set.geometry, (voxel * 0.45) / Math.max(0.001, ...sizes), Math.max(200, Math.min(60000, Math.floor(3e6 / set.spots.length))))
     for (const spot of set.spots) {
+      TINT.set(spot.tint || "#ffffff")
       const by = Array.isArray(spot.scale) ? spot.scale : [spot.scale ?? 1, spot.scale ?? 1, spot.scale ?? 1]
       if (Array.isArray(spot.turn)) turn.setFromEuler(EULER.set(spot.turn[0], spot.turn[1], spot.turn[2]))
       else turn.setFromAxisAngle(UP, spot.turn || 0)
       const e = matrix.compose(AT.set(spot.at[0], spot.at[1], spot.at[2]), turn, BY.set(by[0], by[1], by[2])).elements
-      for (let point = 0; point < shape.length; point += 3) {
+      for (let point = 0; point < shape.length; point += 6) {
         const x = Math.floor((e[0] * shape[point] + e[4] * shape[point + 1] + e[8] * shape[point + 2] + e[12] - min[0]) / voxel)
         const y = Math.floor((e[1] * shape[point] + e[5] * shape[point + 1] + e[9] * shape[point + 2] + e[13] - min[1]) / voxel)
         const z = Math.floor((e[2] * shape[point] + e[6] * shape[point + 1] + e[10] * shape[point + 2] + e[14] - min[2]) / voxel)
         if (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz) continue
         const cell = x + nx * (y + ny * z)
         if (data[cell] < 140) data[cell] = 140
+        const home = ((x >> 1) + wx * ((y >> 1) + wy * (z >> 1))) * 4
+        sums[home] += shape[point + 3] * TINT.r
+        sums[home + 1] += shape[point + 4] * TINT.g
+        sums[home + 2] += shape[point + 5] * TINT.b
+        sums[home + 3] += 1
       }
     }
   }
-  return { data, dims, min, voxel }
+
+  // The wide cells: the mean colour of what is in each, and how full it is. A wall one fine cell
+  // thick stops the light as well as a thick one does, so half full counts as full.
+  const tint = new Uint8Array(wx * wy * wz * 4)
+  const glowing = shines ? new Uint8Array(wx * wy * wz * 4) : null
+  for (let z = 0; z < wz; z++) {
+    for (let y = 0; y < wy; y++) {
+      for (let x = 0; x < wx; x++) {
+        let full = 0
+        for (let corner = 0; corner < 8; corner++) {
+          const [cx, cy, cz] = [x * 2 + (corner & 1), y * 2 + ((corner >> 1) & 1), z * 2 + (corner >> 2)]
+          if (cx < nx && cy < ny && cz < nz) full += data[cx + nx * (cy + ny * cz)]
+        }
+        if (!full) continue
+        const home = x + wx * (y + wy * z)
+        const count = sums[home * 4 + 3]
+        for (let channel = 0; channel < 3; channel++) {
+          tint[home * 4 + channel] = Math.round(Math.sqrt(count ? Math.min(1, sums[home * 4 + channel] / count) : 0.25) * 255)
+          if (glowing) glowing[home * 4 + channel] = Math.round(Math.sqrt(count ? Math.min(1, shone[home * 3 + channel] / count / GLOW_MOST) : 0) * 255)
+        }
+        tint[home * 4 + 3] = Math.min(255, Math.round(full / 4))
+      }
+    }
+  }
+  return { data, dims, min, voxel, wide, tint, glowing }
 }
+
+// The most light of its own a cell can hold, against its colour.
+export const GLOW_MOST = 8
 
 // The block as a texture, and the shared uniforms set to it. Returns the texture (to dispose).
 // How a pixel looks about it: how many cells out each look goes, the most metres that may be

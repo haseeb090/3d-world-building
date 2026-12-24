@@ -1,39 +1,40 @@
 import { EVERYTHING } from "../world/world.js"
-import { rail, timeline, toward } from "./rig.js"
+import { MACHINE, SUN_SPIN } from "../bar/room.js"
+import { stop, timeline } from "./rig.js"
 
-// A second page: another ride through the same room. It is the smallest complete journey: copy
-// it, with its route and its page, to add one (see README.md here for everything a journey can
-// say).
+// The second page: up close to the machine's face and crest, then back to the tables, from where the
+// whole of the bar is seen.
 const beats = [
-  { key: "intro", chapter: "about" },
-  { key: "more", chapter: "about" },
+  { key: "intro", chapter: "machine" },
+  { key: "more", chapter: "counter" },
 ]
 const at = timeline(beats)
-
-// From behind the counter, looking out across the room to the window and the street.
-const behind = [5.2, 1.65, -3.5]
-const closer = [3.0, 1.5, -1.2]
-const ROOM = toward(behind, [-4.6, 1.0, 1.4])
-const STREET = toward(closer, [-3.4, 1.2, 4.4])
+const [x, y, z] = MACHINE.at
 
 export const ABOUT = {
   id: "about",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/about.webp",
   beats,
-  chapters: [{ id: "about", label: "About" }],
-  camera: [
-    rail(at("intro", 0), behind, ROOM, 62),
-    rail(at("intro", 0.8), [behind[0] - 0.4, behind[1], behind[2] + 0.2], ROOM, 62),
-    rail(at("more", 0.3), closer, STREET, 58),
-    rail(at("more", 0.9), [closer[0] - 0.4, closer[1], closer[2] + 0.4], STREET, 58),
+  chapters: [
+    { id: "machine", label: "Machine" },
+    { id: "counter", label: "Counter" },
   ],
-  daylight: [[0, 0.95]],
-  // The sun is where the street is, so it stays put: a room's light comes through its windows
-  // whichever way the visitor faces. (Outdoors a page that turns round brings the sun with it.)
-  // Every other page says how much of the world stands, as a moment of the home journey.
+  sides: { intro: "right", more: "right" },
   world: () => EVERYTHING,
-  labels: [
-    { id: "street", title: "a street outside", detail: "enough to be somewhere", anchor: [-1, 2.2, 4.5], from: at("intro", 0.1), to: at("intro", 0.95), side: "left", kind: "lead" },
+  camera: [
+    ...stop([x + 0.85, y + 0.68, z + 1.0], [x + 0.83, y + 0.67, z + 0.97], [x + 0.17, y + 0.62, z - 0.18], 35, at("intro", 0), at("intro", 0.75)),
+    ...stop([-1.9, 1.32, 4.4], [-1.82, 1.32, 4.35], [0.42, 1.2, -1.0], 36, at("more", 0.35), at("more", 0.95)),
   ],
+  cameraPortrait: [
+    ...stop([-0.2, 1.72, 0.6], [-0.22, 1.71, 0.57], [-0.978, 1.452, -0.557], 44, at("intro", 0), at("intro", 0.75)),
+    ...stop([-0.5, 1.4, 4.4], [-0.505, 1.4, 4.34], [-0.62, 0.386, -0.481], 50, at("more", 0.35), at("more", 0.95)),
+  ],
+  daylight: [[0, 0]],
+  sunSpin: () => SUN_SPIN,
+  lens: { focus: [[at("intro", 0.75), [x + 0.1, y + 0.6, z + 0.15]], [at("more", 0.35), [-0.2, 1.1, 0]]], blur: [[0, 1], [at("more", 0.35), 0.5]] },
+  labels: [],
+  shadows: [[at("intro", 0.75), 3.4], [at("more", 0.35), 6.6]],
 }
 
 export const JOURNEYS = [ABOUT]

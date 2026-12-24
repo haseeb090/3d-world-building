@@ -23,6 +23,7 @@ const out = path.resolve(args.out || "frames")
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
   // The canvas keeps its size from its first picture, whatever else the machine is doing: a
   // slow frame must not soften a picture.
+  await page.addInitScript(require("./site.cjs").pictures) // window.__pictures: how many the page has shown
   await page.addInitScript(() => {
     const timer = setInterval(() => {
       if (!window.__three || !window.__pace) return
@@ -56,7 +57,7 @@ const out = path.resolve(args.out || "frames")
         // since for whatever eases in after it. A busy machine takes as long as it takes.
         await page.evaluate(() => new Promise((resolve) => {
           const three = window.__three
-          const start = three.gl.info.render.frame
+          const start = window.__pictures
           let last = ""
           let same = 0
           const timer = setInterval(() => {
@@ -70,7 +71,7 @@ const out = path.resolve(args.out || "frames")
             if (three.scene.fog) now += "|" + three.scene.fog.density + "," + three.scene.fog.color.toArray().join()
             same = now === last ? same + 1 : 0
             last = now
-            if (same >= 8 && three.gl.info.render.frame - start > 240) {
+            if (same >= 8 && window.__pictures - start > 240) {
               clearInterval(timer)
               resolve()
             }
@@ -94,12 +95,13 @@ const out = path.resolve(args.out || "frames")
           }
           window.dispatchEvent(new Event("resize"))
         })
+        // Two seconds of pictures with the clock pinned: light that has come off something is worked
+        // out a little a picture, and must have come to its end.
         await page.evaluate(() => new Promise((resolve) => {
-          const three = window.__three
-          const start = three.gl.info.render.frame
+          const start = window.__pictures
           const timer = setInterval(() => {
             window.dispatchEvent(new Event("resize"))
-            if (three.gl.info.render.frame - start >= 6) {
+            if (window.__pictures - start >= 120) {
               clearInterval(timer)
               resolve()
             }

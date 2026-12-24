@@ -1,87 +1,102 @@
-import { dolly } from "../effects/dolly.js"
-import { DOOR, SCULPTURE, workAt } from "../world/world.js"
-import { k, rail, stop, timeline, toward } from "./rig.js"
+import { CLOSE, DOOR, HALL, SUN_ROOM, work } from "../world/world.js"
+import { k, stop, timeline } from "./rig.js"
 
-// The home journey: in at the door of the hall, where the piece on the plinth holds its size
-// while the room stretches away behind it (a dolly zoom); along the east wall, where the lens
-// pulls focus from one frame to the next; to a work on the west wall that is also in the page;
-// and round to the doorway at the far end, which is the way to the second page (`leave`).
 const beats = [
   { key: "hero", chapter: "hall" },
-  { key: "focus", chapter: "hall" },
-  { key: "pictures", chapter: "works" },
-  { key: "door", chapter: "beyond" },
+  { key: "closer", chapter: "paint" },
+  { key: "forms", chapter: "forms" },
+  { key: "door", chapter: "dark" },
 ]
 const at = timeline(beats)
 
-// The ends of the hall's dolly zoom: a long lens at the door, a wide one by the plinth.
-const ENTRY = [0, 1.55, 7.4]
-const DOWN_THE_HALL = [0, 1.5, -10]
-const NEAR_FRAME = workAt("horizon")
-const FAR_FRAME = workAt("cutouts")
-const PICTURE = workAt("orbits")
-// What the way out walks toward: just through the doorway.
-const THROUGH = [DOOR.x, 1.5, DOOR.z - 0.6]
+// Tide hangs facing the way the visitor came. A place on it, `out` metres off the canvas.
+const tide = work(CLOSE.id)
+const [wide, high] = tide.size
+const over = ([x, y], out) => [tide.at[0] - out, tide.at[1] + high / 2 - y, tide.at[2] - wide / 2 + x]
+// Looking up the canvas from there, so that it lies under the eye like land: `down` degrees below
+// straight up. The way in and the way out keep to the one upright plane, or the horizon would tip.
+const along = (t, place, out, down, fov) => {
+  const pos = over(place, out)
+  const a = (down * Math.PI) / 180
+  return k(t, pos, [pos[0] + Math.sin(a) * 2, pos[1] + Math.cos(a) * 2, pos[2]], fov)
+}
+const [x, y] = CLOSE.foot
+const hall = [-2.6, 1.62, 0]
+const down = [SUN_ROOM.x[1] - 2.5, 2.49, 0] // through the two doors, to the light behind the last
+const last = [SUN_ROOM.x[1] + 1, 1.6, DOOR.at]
+
+// The last of the day's own keys: by it the light in the dark room is worked out again as its colour
+// changes (world/Works.js). The theme's last two lights differ only in what no one sees, the ground outside.
+const late = [at("door", 0.2), 1]
 
 export const HOME = {
   id: "home",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster), taken with the title off the wall
+  // (ASSETS in world.js): the page's own stands on it there.
+  poster: "/posters/home.webp",
   beats,
   chapters: [
     { id: "hall", label: "Hall" },
-    { id: "works", label: "Works" },
-    { id: "beyond", label: "Beyond" },
+    { id: "paint", label: "Paint" },
+    { id: "forms", label: "Bronze" },
+    { id: "dark", label: "Dark room" },
   ],
-  sides: { hero: "left" },
   cue: "hero",
-  cueText: "scroll to walk in",
+  cueText: "scroll to come closer",
+  sides: { closer: "right", forms: "right" },
+  words: { closer: [0.41, 0.64] },
   camera: [
-    rail(at("hero", 0), ENTRY, toward(ENTRY, DOWN_THE_HALL), 30),
-    ...dolly(at("hero", 0.3), at("focus", 0.08), ENTRY, SCULPTURE, 30, 66, DOWN_THE_HALL),
-    ...stop([3.0, 1.6, 3.0], [2.95, 1.6, 2.8], [3.0 + Math.sin(0.14) * 8, 1.55, 3.0 - Math.cos(0.14) * 8], 46, at("focus", 0.3), at("focus", 0.88)),
-    // Turned toward the hall's near end, so the work on the wall stands at the right of the
-    // screen, clear of the copy and of the page's own large picture of it between them.
-    ...stop([-0.6, 1.55, -3.2], [-0.45, 1.55, -3.3], [-4.4, 1.6, -2.75], 50, at("pictures", 0.32), at("pictures", 0.88)),
-    ...stop([-1.3, 1.6, -4.2], [-1.2, 1.6, -4.5], [-1.0, 1.5, -12], 50, at("door", 0.3), at("door", 0.92)),
+    ...stop(hall, [-2.4, 1.62, 0], down, 42, at("hero", 0), at("hero", 0.85)),
+    along(at("closer", 0.12), [x, 1.5], 3.4, 88, 42),
+    along(at("closer", 0.24), [x, y - 0.1], 0.62, 42, 42),
+    along(at("closer", 0.35), [x, y], 0.2, 13, 40),
+    along(at("closer", 0.62), [x, y - 0.16], 0.12, 11, 40),
+    along(at("closer", 0.73), [x, y - 0.3], 0.7, 46, 40),
+    along(at("closer", 0.82), [x, 1.5], 3, 88, 38),
+    ...stop([0.1, 1.6, 5.5], [-0.1, 1.6, 5.5], [tide.at[0], 1.72, 5.5], 36, at("closer", 0.92), at("forms", 0.03)),
+    // Past the end of the bench, and through the door.
+    k(at("forms", 0.14), [4.3, 1.6, 1.3], [9.6, 1.6, -1], 40),
+    k(at("forms", 0.24), [7.4, 1.6, 0.4], [12.4, 1.62, -1.7], 42),
+    k(at("forms", 0.32), [9.3, 1.57, 0.9], [12.8, 1.65, -2.6], 42),
+    ...stop([10.35, 1.55, 1.7], [10.45, 1.55, 1.55], [12.94, 1.68, -2.6], 42, at("forms", 0.42), at("forms", 0.88)),
+    ...stop([11, 1.6, 1.2], [11.3, 1.6, 1.1], [SUN_ROOM.x[1], 1.75, 0.1], 42, at("door", 0.3), at("door", 0.95)),
   ],
-  // A phone sees a narrow slice: each subject stands in the middle, in the upper half of the
-  // screen, above the sheet of copy.
+  // Held upright: from the back of the hall, for the title and the doors to stand side by side; and
+  // everything the words are about in the upper part of the picture, for they stand at its foot.
   cameraPortrait: [
-    rail(at("hero", 0), [1.0, 1.7, 7.6], toward([1.0, 1.7, 7.6], [1.2, 0.45, 1.0]), 40),
-    ...dolly(at("hero", 0.3), at("focus", 0.08), [1.0, 1.7, 7.6], SCULPTURE, 40, 72, [1.2, 0.45, 1.0]),
-    ...stop([2.6, 1.6, 6.0], [2.55, 1.6, 5.8], [2.6 + Math.sin(0.223) * 6, 0.6, 6.0 - Math.cos(0.223) * 6], 55, at("focus", 0.3), at("focus", 0.88)),
-    // Back across the hall, so the work on the wall sits left and clear of the page's picture of it.
-    ...stop([3.7, 1.45, -4.8], [3.6, 1.45, -4.8], [-4.4, -0.7, -5.6], 55, at("pictures", 0.32), at("pictures", 0.88)),
-    ...stop([0, 1.5, -2.6], [0, 1.5, -2.9], [0, 0.5, -10], 55, at("door", 0.3), at("door", 0.92)),
+    ...stop([-4.5, 1.62, 0], [-4.2, 1.62, 0], [HALL.x[1], 1.62, -2.56], 68, at("hero", 0), at("hero", 0.85)),
+    along(at("closer", 0.12), [x, 1.5], 3.4, 88, 56),
+    along(at("closer", 0.24), [x, y - 0.1], 0.62, 44, 56),
+    along(at("closer", 0.35), [x, y - 0.05], 0.34, 30, 57),
+    along(at("closer", 0.62), [x, y - 0.12], 0.22, 26, 57),
+    along(at("closer", 0.72), [x, y - 0.3], 0.7, 52, 54),
+    along(at("closer", 0.8), [x, 1.5], 3, 88, 54),
+    ...stop([-1.5, 1.6, 3.95], [-1.7, 1.6, 3.95], [tide.at[0], 1.5, 3.95], 60, at("closer", 0.91), at("forms", 0.05)),
+    k(at("forms", 0.16), [4.3, 1.6, 1.3], [9.6, 1.6, 0], 58),
+    k(at("forms", 0.26), [7.6, 1.6, 0.2], [12.4, 1.6, -0.9], 60),
+    k(at("forms", 0.34), [8.5, 1.57, -0.35], [12.4, 1.3, -1.9], 64),
+    ...stop([8.95, 1.55, -1], [9.07, 1.55, -1.05], [13.45, 0.77, -3.18], 76, at("forms", 0.44), at("forms", 0.88)),
+    ...stop([10.4, 1.6, 0.95], [10.7, 1.6, 0.9], [SUN_ROOM.x[1], 0.85, 0.05], 60, at("door", 0.3), at("door", 0.95)),
   ],
-  // A bright day overhead, the whole way.
-  daylight: [[0, 1]],
-  // The lens: sharp for the opening and its dolly, then soft round whatever the copy is about.
-  // At the east wall it holds on the near frame, then pulls to the far one as the page goes on.
-  lens: {
-    focus: [
-      [at("focus", 0.2), NEAR_FRAME],
-      [at("focus", 0.42), NEAR_FRAME],
-      [at("focus", 0.72), FAR_FRAME],
-      [at("pictures", 0.25), PICTURE],
-      [at("door", 0.25), [DOOR.x, 1.5, DOOR.z]],
-    ],
-    blur: [
-      [at("hero", 0.9), 0],
-      [at("focus", 0.25), 0.85],
-      [at("pictures", 0.1), 0.85],
-      [at("pictures", 0.3), 0.45],
-      [at("door", 0.3), 0.35],
-    ],
+  // The day goes in while the paint is looked at, so that the one low light is seen to cross it.
+  daylight: [[at("closer", 0.12), 1], [at("closer", 0.32), 0.5], [at("closer", 0.64), 0.5], [at("closer", 0.79), 0.8], [at("closer", 0.86), 1], [at("door", 0), 1], late],
+  relit: (tick) => {
+    late[1] = 1 - tick * 0.02
   },
-  // Through the doorway to the next room: the camera walks on toward it as the light comes up.
-  leave: { by: "push", toward: THROUGH },
-  labels: [
-    { id: "skylight", title: "a skylight the length of the room", anchor: [0, 4.5, -3], from: at("hero", 0.1), to: at("hero", 0.95), side: "right", kind: "lead" },
-    { id: "near", title: "in focus first", anchor: [NEAR_FRAME[0], 1.75, NEAR_FRAME[2] + 0.72], from: at("focus", 0.3), to: at("focus", 0.55), side: "right", kind: "lead" },
-    { id: "far", title: "then this one", anchor: [FAR_FRAME[0], 2.45, FAR_FRAME[2]], from: at("focus", 0.62), to: at("focus", 0.98), side: "below", kind: "note" },
-    { id: "wall", title: "the same work, on the wall", anchor: [PICTURE[0], 2.45, PICTURE[2] - 0.5], from: at("pictures", 0.35), to: at("pictures", 0.98), side: "right", kind: "lead" },
-    { id: "door", title: "the next room", anchor: [DOOR.x + 0.5, 2.7, DOOR.z], from: at("door", 0.35), to: at("door", 1), side: "right", kind: "lead" },
-  ],
+  // That light (world/Works.js): when, the way it comes from round the canvas and how low it stands
+  // at the ends and at the middle (radians), and its power.
+  raking: { from: at("closer", 0.2), to: at("closer", 0.74), turn: [3.5, 1.05], low: [0.17, 0.3], power: 9 },
+  lens: {
+    focus: [[at("closer", 0.3), over([x, 1.6], 0.005)], [at("closer", 0.62), over([x, 1.35], 0.005)]],
+    blur: [[at("closer", 0.26), 0], [at("closer", 0.36), 0.8], [at("closer", 0.62), 0.8], [at("closer", 0.7), 0]],
+  },
+  // The label beside it on the wall.
+  labels: [{
+    id: "tide", title: "Tide", detail: "316 strokes and drips, laid one over another by a script. The paint stands up to 21 millimetres off the canvas.",
+    anchor: [tide.at[0], 1.02, tide.at[2] + wide / 2 + 0.22], from: at("closer", 0.9), to: at("forms", 0.12), side: "right", kind: "lead", wide: true,
+  }],
+  // Through the last door from where it is in sight; from anywhere else on the way one is facing (world/Works.js).
+  leave: { by: "push", toward: last, door: last, seen: (t) => t < at("hero", 0.9) || t > at("door", 0.1) },
 }
 
 export const JOURNEYS = [HOME]

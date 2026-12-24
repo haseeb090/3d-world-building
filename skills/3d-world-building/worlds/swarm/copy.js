@@ -3,19 +3,25 @@
 export const HOME_COPY = {
   hero: {
     title: "One cloud, every shape",
-    lede: "Forty-eight thousand beads in the dark. Scroll, and the word becomes a galaxy, a helix, a photograph and a globe, each change crossing the cloud as a wave.",
-    action: ["Blow it apart", "/about"],
+    lede: "A word written in grains of light. Scroll, and it lets go of itself.",
+    action: ["See the earth", "/about"],
   },
-  galaxy: ["Any form from numbers", "A galaxy, a sphere, a torus, a helix, a wave, a dot-matrix grid: each is a few numbers in the world file."],
-  helix: ["Worked out on the GPU", "Every shape is made once, as the page loads. Where each bead is, between one shape and the next, is worked out on the graphics card: the processor never moves one."],
-  photo: ["A photograph, as its own dust", "Each bead is a pixel of the photograph, in its colour, set out by its depth map."],
-  end: ["Still when the page is", "Nothing moves unless the page does, so a cloud at rest costs nothing to keep on screen. This is where the call to action goes."],
+  galaxy: ["Then a galaxy", "Two arms, a hot middle and dark dust, worked out from a few numbers as the page loads."],
+  helix: ["It winds itself up", "Each arm is drawn in and becomes a strand. No grain is lost and none is made."],
+  flower: ["And opens", "Petal by petal, from the outside in. Touch it: the grains part, and close again behind you.", ["See the earth", "/about"]],
 }
 
 export const ABOUT_COPY = {
   intro: {
-    title: "Blown apart",
-    lede: "The same cloud, thrown out from its middle and gathered again. Move the pointer through it: the beads part round it.",
+    title: "The same grains, as the earth at night",
+    lede: "Towns along the coasts, a thin edge of air, and northern lights over the pole.",
   },
-  more: ["Gathered again", "Any shape can be scattered and gathered, at any point of the ride.", ["Back to the word", "/"]],
+  more: ["A photograph, as its own dust", "Every grain has the colour of its own spot in the picture, and stands as near or as far.", ["Back to the word", "/"]],
+}
+
+// What an address that is not there says (app/not-found.js).
+export const LOST_COPY = {
+  title: "No shape for this one",
+  lede: "There is no page at this address.",
+  action: ["Back to the cloud", "/"],
 }

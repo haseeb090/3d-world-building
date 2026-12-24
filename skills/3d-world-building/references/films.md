@@ -83,7 +83,8 @@ Not `journeys/film.js`: every other `.js` file there is a page.
 A film page draws no light of its own. Of a theme, it uses the colours (copy, panels, header,
 footer, buttons, the night under a short picture on a phone) and, of its looks, only two
 things: `ui`, which sets the copy's tone at each point of the journey's `daylight` (light copy
-over a dark frame, dark over a light one), and the veil the page fades up through. Sky, sun,
+over a dark frame, dark over a light one), and the veil the next page fades up through (the one a
+visit opens on has its poster to show, and no veil). Sky, sun,
 fog, glow and the scene's `style` change nothing a visitor sees, so one look is enough: write
 `daylight` to follow the film's own light, so the copy stays readable over it.
 
@@ -139,13 +140,13 @@ into the journey. Run it from the project's root (sharp comes with Next).
 
 - **How many frames.** Enough that a move steps no more than a few pixels of picture at a
   time. Count the scroll a move takes: a run of 0.6 beats of 135vh on a 900 px window is about
-  730 px of scroll. The example gives such a run 40 frames, about 18 px of scroll a frame, which
+  730 px of scroll. The example gives such a run 48 frames, about 15 px of scroll a frame, which
   suits its slow paper layers; a fast camera move needs more. Judge it by scrolling (below): too
   few frames step, and the kit never fills a gap by fading one frame into the next.
 - **Format.** WebP at quality 80 by default; AVIF (`--format avif`) is smaller and slower to
   encode; JPEG is the fallback. What a frame weighs depends on the picture: a synthetic test
-  video came to 53 kB a frame at 1920x1080 and 16 kB at half size, and the example's drawn
-  frames (SVG) to about 15 kB. Busy footage weighs more. film-frames prints the real figure for
+  video came to 53 kB a frame at 1920x1080 and 16 kB at half size, and the example's paper
+  theatre, which is all fine texture, to about 180 kB and 65 kB. film-frames prints the real figure for
   your frames: read it.
 - **Budget.** Aim for under 25 MB for a page's full set and a third of that for its half set.
   Frames are fetched in an order that makes the whole film scrubbable early (the poster, the
@@ -154,8 +155,10 @@ into the journey. Run it from the project's root (sharp comes with Next).
 - **Memory.** The kit keeps at most about 200 MB of decoded pixels (24 frames at 1920x1080,
   48 at half size) and decodes three at a time (a drawing, SVG, one at a time), ahead of the
   visitor in the way they are going.
-- **Weak machines.** In `lite` (the engine's verdict on a slow machine) and with no WebGL the
-  half set is taken, drawn at one device pixel. Make the half set: it is a quarter of the bytes.
+- **Phones and weak machines.** In `lite` and with no WebGL the half set is taken, drawn at one device
+  pixel: about a third of the bytes. A frame the film rests on is then fetched whole and laid over it,
+  so that what is looked at is sharp and only what moves is not. That is about one more file a beat, and
+  none where the visitor has data saving on. Make the half set.
 
 ## Section stops
 
@@ -199,7 +202,7 @@ cannot be shot or rendered again is the common case: the first two routes are fo
 3. **A set rendered for the phone**: a taller frame drawn or rendered for the phone with more
    ground or water under the subject, laid from the top (`focus: [0.5, 0]`, `crop` reaching
    past 1 where it reaches below the frame). Only where the film can be made again: a render, a
-   drawing, a baked ride. The example draws such a set (make.cjs, `PW` and `PH`).
+   drawing, a baked ride. The example draws such a set (film/draw.cjs, the `tall` stage of each film).
 
 **A cut that follows the subject.** One focus holds one place, and a camera that pans moves the
 subject through the frame. Give `--focus` keys, `"frame:x[,y] frame:x[,y] ..."`, with frames as

@@ -1,52 +1,56 @@
-import { CATWALK, CELL, LINE, OPEN, TORCH } from "../world/world.js"
-import { rail, stop, timeline, toward } from "./rig.js"
+import { k, ramp, stop, timeline } from "./rig.js"
 
-// The home journey: from the catwalk high in the roof, down to the floor beside the presses,
-// along the line past the weld cell, to the loading dock, where a door stands open to the yard.
-// The camera keeps to the pedestrian aisle on the left of the line and looks across it to the
-// right, so the copy's column on the left falls on the aisle and the wall, never on a machine.
-// The pallet by the packer is stacked as the visitor walks past it, and the one on the wrapper
-// is wrapped as they reach the dock (`b.at(...)` in the world file).
 const beats = [
-  { key: "hero", chapter: "roof" },
+  { key: "hero", chapter: "light" },
   { key: "line", chapter: "line" },
   { key: "machines", chapter: "line" },
   { key: "dock", chapter: "dock" },
 ]
 const at = timeline(beats)
 
-const EYE = CATWALK.deck + 1.7
-
 export const HOME = {
   id: "home",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/home.webp",
   beats,
   chapters: [
-    { id: "roof", label: "Roof" },
+    { id: "light", label: "First light" },
     { id: "line", label: "Line" },
     { id: "dock", label: "Dock" },
   ],
-  sides: { hero: "left" },
-  cue: "hero",
-  cueText: "scroll to go down",
   camera: [
-    // In the front corner of the landing at the head of the catwalk, leaning over its rails (both
-    // fall below and beside the view), looking down the length of the hall.
-    ...stop([CATWALK.landing[1] - 0.4, EYE, CATWALK.landing[2] + 0.6], [CATWALK.landing[1] - 0.4, EYE, CATWALK.landing[2] + 0.4], [LINE.x + 3, 0.5, -26], 54, at("hero", 0), at("hero", 0.8)),
-    // Over the rail and down, between the rows of lamps, to the floor beside the parts waiting
-    // for the presses.
-    rail(at("hero", 1.05), [-7.8, EYE - 0.9, 11], toward([-7.8, EYE - 0.9, 11], [LINE.x, 1.4, -14]), 54),
-    ...stop([-4.4, 2.3, 9.0], [-4.4, 2.3, 7.0], [LINE.x - 1.0, 0.8, -12], 56, at("line", 0.3), at("line", 0.85)),
-    ...stop([-3.0, 1.85, CELL.z + 7.6], [-3.0, 1.85, CELL.z + 6.0], [TORCH[0], 1.45, TORCH[2] - 0.6], 52, at("machines", 0.3), at("machines", 0.85)),
-    ...stop([-1.4, 1.8, -64.4], [-1.1, 1.8, -66.4], [OPEN + 0.3, 1.6, -78], 52, at("dock", 0.3), at("dock", 0.92)),
+    ...stop([-1.3, 1.2, 7.0], [-1.3, 1.2, 6.6], [-0.9, 1.55, -8], 34, at("hero", 0), at("hero", 0.6)),
+    ...stop([0.9, 3.15, 11.2], [0.9, 3.05, 10.1], [-0.72, 2.45, 1.32], 38, at("line", 0.15), at("line", 0.85)),
+    ...stop([5.75, 1.55, 4.55], [5.6, 1.53, 4.35], [-2.2, 1.4, -1.55], 32, at("machines", 0.3), at("machines", 0.8)),
+    // Round the head of the line, clear of the wires, and down the aisle beside it.
+    k(at("machines", 0.95), [1.6, 2.7, 7.6], [-3.6, 2.1, 0], 38),
+    k(at("dock", 0.05), [-4.7, 2.9, 1.6], [-5.6, 2.1, -16], 42),
+    k(at("dock", 0.2), [-5.7, 2.2, -22], [-6.8, 1.9, -42], 41),
+    ...stop([-5, 1.6, -46.2], [-5.05, 1.56, -48], [-8.99, 1.88, -55.37], 36, at("dock", 0.42), at("dock", 0.95)),
   ],
-  // Where along the theme's light the page stands: high daylight, a little warmer at the dock.
-  daylight: [[0, 0.95], [at("machines", 0.5), 0.9], [at("dock", 0.6), 0.82]],
-  labels: [
-    { id: "hall", title: "a shed of steel", detail: "frames, trusses, skylights: one geometry", anchor: [10, EYE + 1.6, -20], from: at("hero", 0), to: at("hero", 0.95), side: "right", kind: "lead" },
-    { id: "parts", title: "set down by the hundred", detail: "one part, many places", anchor: [-1.2, 1.05, 2.0], from: at("line", 0.35), to: at("line", 0.98), side: "right", kind: "lead" },
-    { id: "robot", title: "built in code", detail: "cylinders and boxes, posed by hand", anchor: [LINE.x - 1.4, 2.5, CELL.z + 0.15], from: at("machines", 0.35), to: at("machines", 0.98), side: "right", kind: "lead" },
-    { id: "door", title: "the way out", detail: "daylight beyond", anchor: [OPEN, 3.2, -76], from: at("dock", 0.35), to: at("dock", 1), side: "right", kind: "lead" },
+  // A tall window: each subject in the upper half, over its words, and the line seen down its middle.
+  // Between the stops there are no words, so it looks up, and the hall fills it.
+  cameraPortrait: [
+    ...stop([-1.9, 1.15, 7.6], [-1.9, 1.15, 7.3], [1.24, -0.14, -1.81], 46, at("hero", 0), at("hero", 0.6)),
+    k(at("hero", 0.86), [0.5, 2.15, 9.85], [2.2, 1.6, 0], 50),
+    ...stop([3.2, 3.3, 12.7], [3.2, 3.22, 12], [3.2, 1.03, 2.96], 56, at("line", 0.15), at("line", 0.85)),
+    k(at("machines", 0.07), [0.92, 2.42, 8.72], [3.42, 1.55, -0.96], 50),
+    ...stop([-1.5, 1.6, 5.5], [-1.44, 1.59, 5.35], [3.5, -0.27, -2.95], 44, at("machines", 0.3), at("machines", 0.8)),
+    k(at("dock", 0.05), [-4.7, 2.7, 1.6], [-5.6, 1.9, -12], 50),
+    k(at("dock", 0.2), [-5.7, 2.2, -22], [-6.8, 1.4, -36], 50),
+    ...stop([-5.4, 1.55, -48.2], [-5.42, 1.54, -48.9], [-7.89, -0.13, -57.74], 52, at("dock", 0.42), at("dock", 0.95)),
   ],
+  daylight: [[0, 0], [at("line", 0.1), 0], [at("line", 0.5), 0.5], [at("machines", 0.9), 0.5], [at("dock", 0.4), 1]],
+  // The sun comes from ahead on the left; by the time the dock is open it has gone round.
+  sunSpin: (t) => ramp([[0, 4.52], [at("machines", 0.9), 4.52], [at("dock", 0.4), 3.3]], t),
+  // How far the line has woken (world/Line.js).
+  shift: {
+    lamps: [[at("hero", 0.95), 19], [at("line", 0.42), -64]],
+    crane: [[at("line", 0.12), -16.5], [at("line", 0.44), -60]],
+    work: [[at("line", 0.2), 0], [at("line", 0.46), 9]],
+    trolley: [[at("line", 0.3), -17], [at("line", 0.95), -34], [at("dock", 0), -45], [at("dock", 0.3), -57]],
+    door: [[at("machines", 0.95), 0], [at("dock", 0.42), 1]],
+  },
 }
 
 export const JOURNEYS = [HOME]

@@ -1,8 +1,11 @@
 "use client"
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import { Component, Suspense, useEffect, useRef } from "react"
+import { Component, Suspense, useEffect, useRef, useState } from "react"
 import Scene from "./Scene"
+import { plainPicture } from "./renderer"
+import { AHEAD } from "./world/once"
+import { PICTURE } from "./world/Picture"
 import { assetsLoading, atPace, drawDue, drawGap, fitMachine, framePeriod, getRide, holdsStill, newFrames, paceOf, setReady, stepRide } from "./store"
 
 function showStage(stage) {
@@ -40,6 +43,7 @@ function Driver({ stage }) {
     let asked = 0 // when they were asked for
     let clear = 0 // when something was last still compiling
     let handed = -Infinity // when the scene was last handed to the compiler
+    let rehearsed = 0 // pictures worked out and not drawn since
     let materials = [] // and what it was handed
     let seen = performance.now()
     let focused = document.hasFocus()
@@ -92,6 +96,7 @@ function Driver({ stage }) {
         compiled = false
         asked = clear = now
         handed = -Infinity
+        rehearsed = 0
       }
       if (!compiled) {
         // Whatever stands in the scene is handed to the compiler, again and again: a page's own
@@ -102,19 +107,42 @@ function Driver({ stage }) {
         // nothing has been compiling for a little while and a last handing over finds nothing
         // new, or after six seconds whatever happens (a lost context never answers), and where
         // the browser cannot say, at once. Files the world is still loading are waited for too.
-        const unready = (material) => {
-          const program = state.gl.properties.get(material).currentProgram
-          return program && !program.isReady()
-        }
+        const unready = (material) => [...(state.gl.properties.get(material).programs?.values() || [])].some((program) => !program.isReady())
         const hand = () => {
           handed = now
-          materials = [...state.gl.compile(state.scene, state.camera)]
+          materials = [...AHEAD, [state.scene, false]].flatMap(([thing, onScreen]) => {
+            const scene = typeof thing === "function" ? thing() : thing
+            // three writes a material's program for where it will be drawn (Picture.js).
+            state.gl.setRenderTarget(onScreen ? null : PICTURE.target)
+            return scene ? [...state.gl.compile(scene, state.camera)] : []
+          })
+          state.gl.setRenderTarget(null)
           return materials
         }
         let waiting = (now - handed >= 50 ? hand() : materials).some(unready)
         if (!waiting && now - clear >= 80 && handed !== now) waiting = hand().some(unready)
         if (waiting) clear = now
-        if ((now - clear < 80 || assetsLoading()) && now - asked < 6000) return
+        const late = now - asked >= 6000
+        if ((now - clear < 80 || assetsLoading()) && !late) return
+        // Then two pictures are worked out and not drawn. What a page puts on the things it finds in the
+        // scene it puts on at its first picture, or at its second where another part has to speak
+        // first, and each such thing is a shader more to wait for.
+        if (rehearsed < 2) {
+          PICTURE.rehearsal = true
+          try {
+            while (rehearsed < 2) {
+              rehearsed += 1
+              clock += getRide().still ? 0 : period / 1000
+              state.advance(clock)
+            }
+          } finally {
+            PICTURE.rehearsal = false
+          }
+          if (hand().some(unready) && !late) {
+            clear = now
+            return
+          }
+        }
         compiled = true
         materials = []
       }
@@ -147,6 +175,7 @@ function Driver({ stage }) {
 
   useFrame((state, delta) => {
     const ride = stepRide(delta, state.size.width < state.size.height)
+    if (PICTURE.rehearsal) return
     const watch = pace.current
     if (watch.cut > 0 && --watch.cut === 0) showStage(stage)
     if (watch.warmup > 0) {
@@ -158,6 +187,13 @@ function Driver({ stage }) {
       else watch.warmup = ride.still ? 0 : Math.max(0, watch.warmup - Math.max(1, Math.round(delta * 60)))
       watch.dpr = watch.top = state.viewport.dpr
       return
+    }
+    // A new page or a new window size hands the canvas its full size again, and a screen of another
+    // sharpness changes what that is: a machine that was given less keeps what it was given.
+    if (state.viewport.dpr !== watch.dpr && !asked.current) {
+      watch.dpr = watch.dpr < watch.top ? Math.min(watch.dpr, state.viewport.dpr) : state.viewport.dpr
+      watch.top = state.viewport.dpr
+      if (state.viewport.dpr !== watch.dpr) state.setDpr(watch.dpr)
     }
     // Only pictures drawn at the usual pace say how fast the machine is, and not those of a cut,
     // which carry the new page's first loads.
@@ -200,31 +236,42 @@ class StageBoundary extends Component {
 export default function Stage({ lite, onFailure }) {
   const stage = useRef(null)
   const lost = useRef(0)
+  const [round, setRound] = useState(0)
   // Leaving the journey pages takes the scene with it: the next stage starts from nothing to show.
   useEffect(() => () => {
     clearTimeout(lost.current)
     setReady(false)
   }, [])
   // A lost context (a phone short of memory, a reset driver) is mostly given back by the browser
-  // at once, and three takes it up again. One not given back soon leaves the plain page, not an
-  // empty canvas over it.
+  // at once. What the graphics card had worked out for itself is gone all the same (the surfaces, the
+  // clouds, the light that comes off things), so the stage starts over, as if just opened. One not
+  // given back soon leaves the plain page, not an empty canvas over it.
   const watchContext = ({ gl }) => {
     gl.domElement.addEventListener("webglcontextlost", () => {
+      // (A canvas that has left the page is thrown away by losing its context: that is no failure.)
+      if (!gl.domElement.isConnected) return
       clearTimeout(lost.current)
       lost.current = setTimeout(onFailure, 3000)
     })
-    gl.domElement.addEventListener("webglcontextrestored", () => clearTimeout(lost.current))
+    gl.domElement.addEventListener("webglcontextrestored", () => {
+      clearTimeout(lost.current)
+      stage.current?.removeAttribute("data-ready")
+      setReady(false)
+      setRound((before) => before + 1)
+    })
   }
   return (
     <div ref={stage} className="journey-stage" aria-hidden="true">
       <StageBoundary onFailure={onFailure}>
         <Canvas
+          key={round}
           flat
           frameloop="never"
           // "percentage" is fiber's name for three's PCFShadowMap: the soft type its plain `true` asks for was removed in three 0.187, which warns and uses this one.
-          shadows={lite ? false : "percentage"}
-          dpr={lite ? [1, 1.25] : [1, 1.75]}
-          gl={{ antialias: !lite, powerPreference: "high-performance" }}
+          shadows={lite && plainPicture() ? false : "percentage"}
+          dpr={lite ? [1, 1.5] : [1, 1.75]}
+          // Edges are smoothed in the picture the world is drawn into (Picture.js), not on the canvas.
+          gl={{ antialias: false, powerPreference: "high-performance" }}
           camera={{ fov: 50, near: 0.3, far: 12000 }}
           onCreated={watchContext}
         >

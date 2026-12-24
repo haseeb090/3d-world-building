@@ -2,19 +2,26 @@
 // example shows: replace every word with the subject's own, from the brief.
 export const HOME_COPY = {
   hero: {
-    title: "A desk, under the lamp",
-    lede: "An example world that is small: a desk built at ten times life, so the visitor stands among the things on it, lit by a lamp, with the evening in the window.",
-    action: ["A second page", "/about"],
+    title: "An evening at the desk",
+    lede: "A still life you can walk into. The browser draws all of it, at ten times its size, and the pen writes as you scroll.",
+    action: ["Come to the window", "/about"],
   },
-  books: ["Ten times life size", "The engine works in metres, and its near plane, its shadows and its dust suit things a metre or more away. Built ten times over, a desk behaves like a room, and the camera can stand among the books."],
-  screen: ["Light of its own", "The screen, the bulb and the windows across the street give light of their own and cost nothing to draw. Only the lamp is a real light, and the scene's sun is brought to its side so shadows fall away from it."],
-  notebook: ["End somewhere", "A ride should finish at a place that means the visitor's next step. Here it is an open page, written as you arrive: this is where the call to action goes."],
+  glass: ["Look through the glasses", "Each lens bends the lines that lie under it. Behind them are a cup with its steam and four old books, and the view comes to rest on one thing after another, as an eye does."],
+  writing: ["Written as you scroll", "The pen moves only when you do. The ink goes down wet, shines, and dries to matt behind the nib."],
+  page: ["The page, on the desk", "This page is open on the laptop. Its screen shows this view and these words, as they are now."],
 }
 
 export const ABOUT_COPY = {
   intro: {
-    title: "A second page",
-    lede: "The same desk, from straight above. The scene did not reload to get here: it cut to this page's ride under the loader.",
+    title: "Rain at the window",
+    lede: "Drops gather on the glass, hang, and run. Each one holds the lights of the town upside down.",
   },
-  more: ["Three files make a page", "A journey, a route that holds the copy, and the page with its metadata.", ["Back to the lamp", "/"]],
+  more: ["One lamp", "Its shade is green glass laid over white, so it glows above and throws clean light below. It lights almost everything on the desk.", ["Back to the desk", "/"]],
+}
+
+// What an address that is not there says (app/not-found.js).
+export const LOST_COPY = {
+  title: "A blank page",
+  lede: "Nothing has been written at this address.",
+  action: ["Back to the desk", "/"],
 }

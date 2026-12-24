@@ -1,7 +1,7 @@
 // How a visit opens (Arrival.js) and how far the scene is drawn in from the screen's edges
 // (Inset.js): the ways there are, how long each takes, the size a word is set at. Plain
 // JavaScript, so the tests can hold it.
-import { read } from "../effects/lens.js"
+import { read } from "../world/focus.js"
 
 // For each way of arriving: `lead`, ms from the start of the opening until the hero's first line
 // comes up, and `open`, ms until the sheet is quite gone.

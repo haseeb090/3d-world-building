@@ -18,3 +18,10 @@ export const ABOUT_COPY = {
   },
   more: ["Moved by the clock", "What moves by itself takes its time from the scene's clock: it rests when the scene rests, and holds still for a visitor who asks for less motion.", ["Back to the bench", "/"]],
 }
+
+// What an address that is not there says (app/not-found.js).
+export const LOST_COPY = {
+  title: "A part is missing",
+  lede: "There is no page at this address. The watch is on the first.",
+  action: ["Back to the watch", "/"],
+}

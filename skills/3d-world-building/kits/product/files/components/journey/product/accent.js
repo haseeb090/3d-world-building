@@ -6,17 +6,20 @@
 //
 // They are written through themeCss, as the theme itself is, onto the page's root, so every
 // colour still comes from theme.js and the button and links stay readable. A variant the theme
-// does not name leaves the theme as it is.
+// does not name leaves the theme as it is. The root also says which it is (`data-variant`), for
+// what a stylesheet does by flavour.
 import { THEME, themeCss } from "../theme"
 
 const read = (theme) => Object.fromEntries(themeCss(theme).split(";").map((pair) => pair.split(/:(.*)/s).slice(0, 2)))
 let base = null
 let shown
 export function showVariant(id) {
-  if (typeof document === "undefined" || id === shown || !THEME.variants) return
+  if (typeof document === "undefined" || id === shown) return
   shown = id
-  base = base || read(THEME)
   const root = document.documentElement
+  root.dataset.variant = id ?? ""
+  if (!THEME.variants) return
+  base = base || read(THEME)
   const now = THEME.variants[id] ? read({ ...THEME, ...THEME.variants[id] }) : base
   for (const [name, value] of Object.entries(now)) {
     if (value !== base[name]) root.style.setProperty(name, value)

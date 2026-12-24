@@ -11,7 +11,8 @@
 //
 // Needs the temporary window.__freeze hook (hook.cjs), as frames.cjs does. Slow on purpose: each
 // frame waits until the camera and the light have come to rest at its point of the ride, so the
-// spring and the pace the live page keeps do not smear one frame into the next.
+// spring and the pace the live page keeps do not smear one frame into the next. The numbered stills an
+// earlier run left in --out are taken away first.
 const { spawnSync } = require("child_process")
 const fs = require("fs")
 const path = require("path")
@@ -38,6 +39,7 @@ if (!(count >= 2) || !(width > 0 && height > 0)) throw new Error("--frames is 2 
   const browser = await site.chromium.launch({ channel: "chrome", headless: true, args: ["--ignore-gpu-blocklist", "--enable-gpu", ...site.angle, "--hide-scrollbars"] })
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "no-preference" })
   // The canvas keeps its full size and the full picture, however busy the machine (as frames.cjs).
+  await page.addInitScript(site.pictures) // window.__pictures: how many the page has shown
   await page.addInitScript(() => {
     const timer = setInterval(() => {
       if (!window.__three || !window.__pace) return
@@ -61,12 +63,13 @@ if (!(count >= 2) || !(width > 0 && height > 0)) throw new Error("--frames is 2 
     document.head.append(style)
   })
   // The scroll position that puts the ride at t, worked out backwards from JourneyPage's line:
-  // line = y + h/2 * min(1, y/h).
+  // line = y + start * h * min(1, y/h), start being --journey-start (journey.css).
   const furthest = await page.evaluate(() => {
     const sections = [...document.querySelectorAll("[data-journey-beat]")]
     const tops = sections.map((section) => section.getBoundingClientRect().top + scrollY)
     const max = document.documentElement.scrollHeight - innerHeight
-    const line = max + innerHeight * 0.5 * Math.min(1, max / innerHeight)
+    const start = parseFloat(getComputedStyle(document.querySelector(".journey-main")).getPropertyValue("--journey-start")) || 0.5
+    const line = max + innerHeight * start * Math.min(1, max / innerHeight)
     let index = tops.length - 1
     while (index > 0 && line < tops[index]) index--
     return Math.min(sections.length - 0.001, index + (line - tops[index]) / sections[index].offsetHeight)
@@ -84,7 +87,7 @@ if (!(count >= 2) || !(width > 0 && height > 0)) throw new Error("--frames is 2 
       () =>
         new Promise((resolve) => {
           const three = window.__three
-          let seen = three.gl.info.render.frame
+          let seen = window.__pictures
           let last = null
           let calm = 0
           let steps = 0
@@ -97,8 +100,8 @@ if (!(count >= 2) || !(width > 0 && height > 0)) throw new Error("--frames is 2 
           }
           const tick = () => {
             window.dispatchEvent(new Event("resize")) // keeps the scene drawing
-            if (three.gl.info.render.frame !== seen) {
-              seen = three.gl.info.render.frame
+            if (window.__pictures !== seen) {
+              seen = window.__pictures
               steps += 1
               const now = state()
               calm = last && now.length === last.length && now.every((value, index) => Math.abs(value - last[index]) < 1e-4) ? calm + 1 : 0
@@ -119,13 +122,14 @@ if (!(count >= 2) || !(width > 0 && height > 0)) throw new Error("--frames is 2 
       const section = sections[index]
       const line = section.getBoundingClientRect().top + scrollY + (at - index) * section.offsetHeight
       const h = innerHeight
-      const y = line >= 1.5 * h ? line - 0.5 * h : h * (Math.sqrt(1 + (2 * line) / h) - 1)
+      const start = parseFloat(getComputedStyle(document.querySelector(".journey-main")).getPropertyValue("--journey-start")) || 0.5
+      const y = line <= (1 + start) * h ? line / (1 + start) : line - start * h
       window.scrollTo({ top: Math.max(0, y), behavior: "instant" })
       window.dispatchEvent(new Event("scroll"))
     }, t)
     await settle()
     await page.screenshot({ path: path.join(out, String(frame).padStart(4, "0") + ".png") })
-    process.stdout.write(`  ${frame + 1} of ${count}`)
+    process.stdout.write(`\r  ${frame + 1} of ${count}`)
   }
   await browser.close()
   console.log(`${count} frames of ${route}, t 0 to ${furthest.toFixed(3)}, in ${path.relative(process.cwd(), out) || out}`)

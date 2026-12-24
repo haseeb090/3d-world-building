@@ -8,7 +8,7 @@ import { takenHref } from "../passage/clicks.js"
 import { dolly, sizeOnScreen } from "./dolly.js"
 import { DROPS, RIPPLE, canvasBox, coverCrop, leanToward, lensOpen, lensRadius, lensStep, nextDrop, rippling, showing, wiped } from "./figures.js"
 import { ARRIVALS, LINES, insetAt, overAfter, wordSize } from "../arrival/arrive.js"
-import { lensAt, lensOn } from "./lens.js"
+import { lensAt, lensOn } from "../world/focus.js"
 import { tiltOf } from "./tilts.js"
 
 const near = (a, b, within = 1e-9) => Math.abs(a - b) <= within
@@ -169,6 +169,12 @@ test("a change of page takes only a plain click to another page of the site", ()
   assert.equal(takenHref(click, { href: "/" }, here), null, "this page")
   assert.equal(takenHref(click, { href: "mailto:someone@example.com" }, here), null, "mail")
   assert.equal(takenHref(click, null, here), null, "not a link")
+  // Served under a sub-path: the router adds it, so what it is given is without.
+  const under = { href: "https://example.com/name/", origin: "https://example.com", pathname: "/name/", search: "" }
+  assert.equal(takenHref(click, { href: "/name/about/" }, under, "/name"), "/about/")
+  assert.equal(takenHref(click, { href: "/name" }, { ...under, pathname: "/name/about/" }, "/name"), "/", "its own first page")
+  assert.equal(takenHref(click, { href: "/" }, under, "/name"), null, "the site above it")
+  assert.equal(takenHref(click, { href: "/names/about" }, under, "/name"), null, "another site beside it")
 })
 
 test("every journey's lens and leave are well formed", async () => {

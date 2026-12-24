@@ -1,45 +1,44 @@
-import { EVERYTHING, MERIDIAN } from "../world/world.js"
-import { rail, timeline, toward } from "./rig.js"
+import { DARK_ROOM, DOOR, EVERYTHING, FIELD } from "../world/world.js"
+import { k, stop, timeline } from "./rig.js"
 
-// The second page: the room beyond the doorway, with one long work under a skylight of its own.
-// It is reached by walking through the door (the home page's `leave`), and left by a wipe.
 const beats = [
-  { key: "intro", chapter: "about" },
-  { key: "more", chapter: "about" },
+  { key: "intro", chapter: "dark" },
+  { key: "more", chapter: "dark" },
 ]
 const at = timeline(beats)
-
-const inside = [-1.5, 1.6, -11.0]
-const closer = [-2.0, 1.55, -12.0]
-const WORK = MERIDIAN.at
-const ROOM = toward(inside, [WORK[0] - 1.6, 1.7, WORK[2]])
-// Held left of the work so it sits clear of the page's own picture of it.
-const LONG = toward(closer, [WORK[0] - 2.2, 1.6, WORK[2]])
+const [x, y, z] = FIELD.at
+const [near, far] = DARK_ROOM.x
+const out = [near - 1, 1.6, DOOR.at]
+// Facing the field, the day behind is as faint as it is to an eye used to the dark; turned round to
+// the door, it is day. Each of the two is a pair of the theme's lights that differ only in what no one
+// sees, the ground outside: going from one to the other and back has the light in the room worked out
+// again as its colour changes (world/Works.js).
+const hour = [[at("intro", 0.85), 0], [at("more", 0.3), 0.2]]
 
 export const ABOUT = {
   id: "about",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/about.webp",
   beats,
-  chapters: [{ id: "about", label: "About" }],
+  chapters: [{ id: "dark", label: "Dark room" }],
   camera: [
-    rail(at("intro", 0), inside, ROOM, 54),
-    rail(at("intro", 0.8), [inside[0] + 0.15, inside[1], inside[2] - 0.3], ROOM, 54),
-    rail(at("more", 0.3), closer, LONG, 50),
-    rail(at("more", 0.9), [closer[0] + 0.3, closer[1], closer[2] - 0.15], LONG, 50), // across more than in, so the bench stays whole
+    ...stop([near + 1, 1.5, 3.6], [near + 1.3, 1.5, 3.45], [x, y - 0.55, z - 2.1], 42, at("intro", 0), at("intro", 0.85)),
+    ...stop([near + 5.7, 1.55, -0.1], [near + 5.85, 1.55, -0.15], [near, 1.74, 1.95], 44, at("more", 0.3), at("more", 0.95)),
   ],
   cameraPortrait: [
-    rail(at("intro", 0), [0, 1.6, -10.8], toward([0, 1.6, -10.8], [0, 0.2, WORK[2]]), 58),
-    rail(at("intro", 0.8), [0, 1.6, -11.1], toward([0, 1.6, -10.8], [0, 0.2, WORK[2]]), 58),
-    rail(at("more", 0.3), [0, 1.5, -12.6], toward([0, 1.5, -12.6], [0, 0.4, WORK[2]]), 58),
-    rail(at("more", 0.9), [0, 1.5, -12.9], toward([0, 1.5, -12.6], [0, 0.4, WORK[2]]), 58),
+    ...stop([near + 0.9, 1.5, -0.9], [near + 1.2, 1.5, -0.9], [x, 0.98, -0.9], 60, at("intro", 0), at("intro", 0.85)),
+    // Round the end of the bench, by the wall the light lies along.
+    k(at("intro", 0.98), [near + 4.4, 1.52, -2.7], [far, 1.3, -4.9], 60),
+    k(at("more", 0.12), [far - 1.3, 1.54, -2.9], [far - 4.6, 1, -5.9], 63),
+    ...stop([far - 0.5, 1.55, -0.1], [far - 0.4, 1.55, -0.12], [near, -1.2, 0.1], 70, at("more", 0.3), at("more", 0.95)),
   ],
-  daylight: [[0, 1]],
+  daylight: hour,
+  relit: (tick) => {
+    hour.forEach((key, one) => (key[1] = one * 0.2 + tick * 0.02))
+  },
   world: () => EVERYTHING,
-  lens: { focus: [[0, WORK]], blur: [[at("intro", 0.6), 0], [at("more", 0.3), 0.4]] },
-  // Back to the hall under a wipe in the theme's colours.
-  leave: { by: "wipe" },
-  labels: [
-    { id: "long", title: "one long work", detail: "four metres of it, and a skylight of its own", anchor: [WORK[0] + 1.2, WORK[1] + 1.05, WORK[2]], from: at("intro", 0.1), to: at("intro", 0.95), side: "right", kind: "lead" },
-  ],
+  // Out by the door once one has turned round to it (world/Works.js).
+  leave: { by: "push", toward: out, door: out, seen: (t) => t > at("more", 0.2) },
 }
 
 export const JOURNEYS = [ABOUT]

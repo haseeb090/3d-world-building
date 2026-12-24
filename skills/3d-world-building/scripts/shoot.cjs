@@ -105,10 +105,11 @@ async function capture(browser, frames, errors) {
       const section = [...document.querySelectorAll("[data-journey-beat]")].find((item) => item.dataset.journeyBeat === beatKey)
       if (!section) return -1
       const rect = section.getBoundingClientRect()
-      // Invert JourneyPage's reading line, which moves from the top to mid-screen
-      // during the first viewport of scrolling.
+      // Invert JourneyPage's reading line, which moves from the top to its place in the window
+      // (--journey-start, journey.css) during the first viewport of scrolling.
       const line = rect.top + scrollY + f * rect.height
-      return Math.max(0, line <= 1.5 * vh ? line / 1.5 : line - 0.5 * vh)
+      const start = parseFloat(getComputedStyle(document.querySelector(".journey-main")).getPropertyValue("--journey-start")) || 0.5
+      return Math.max(0, line <= (1 + start) * vh ? line / (1 + start) : line - start * vh)
     }, [key, fraction, height])
     if (y < 0) {
       errors.push("NO BEAT " + key)
@@ -149,7 +150,8 @@ async function capture(browser, frames, errors) {
       return last
     }
     const beat = () => page.evaluate(() => {
-      const line = innerHeight * 0.5 * Math.min(1, scrollY / innerHeight)
+      const start = parseFloat(getComputedStyle(document.querySelector(".journey-main")).getPropertyValue("--journey-start")) || 0.5
+      const line = innerHeight * start * Math.min(1, scrollY / innerHeight)
       const section = [...document.querySelectorAll("[data-journey-beat]")].filter((item) => item.getBoundingClientRect().top <= line + 1).pop()
       return section ? section.dataset.journeyBeat : "top"
     })

@@ -167,7 +167,7 @@ export function drawProduct(context, product, view, pose, art, { tilt = 0.12, co
   // The label's `front` faces the camera at turn 0 (shapes.js frontTurn), as in 3D.
   if (shape.kind === "turned") pose = { ...pose, turn: turnOf(pose) + frontTurn(product, fit.arc) }
   if (shape.kind === "turned" || shape.kind === "tube") drawTurned(context, shape, view, pose, art, { tilt, cold, swatch, fit, fitNext: art.next ? fitOf(art.next) : fit, glassy: glassOf(product, shape) })
-  else drawFaces(context, shape, view, pose, art, { tilt, swatch })
+  else drawFaces(context, shape, view, pose, art, { tilt, swatch, body: product.finish?.body?.color })
 }
 
 function shadow(context, cx, foot, wide, deep) {
@@ -347,7 +347,7 @@ function drawTurned(context, shape, { cx, foot, height }, pose, art, { tilt, col
 
 // Faces: each visible face of a box, a card, a pouch or a device, drawn as its picture stretched
 // on the parallelogram it makes when turned.
-function drawFaces(context, shape, { cx, foot, height }, pose, art, { tilt, swatch }) {
+function drawFaces(context, shape, { cx, foot, height }, pose, art, { tilt, swatch, body }) {
   const [W, H, D] = shape.kind === "laptop" ? [shape.size[0], shape.label[1] + 18, shape.base * 3] : shape.size
   const mm = height / H
   const turn = turnOf(pose)
@@ -358,7 +358,7 @@ function drawFaces(context, shape, { cx, foot, height }, pose, art, { tilt, swat
   shadow(context, cx, foot + 4, Math.max(W, D) * mm * 0.75, Math.max(W, D) * mm * tilt + 8)
   const image = art.now
   // A face from corner `o`, along `u` and `v` (three points), with a part of the picture.
-  const face = (o, u, v, crop, light) => {
+  const face = (o, u, v, crop, light, plain = swatch || "#e9e6df") => {
     const [ox, oy] = at(...o)
     const [ux, uy] = at(...u)
     const [vx, vy] = at(...v)
@@ -369,7 +369,7 @@ function drawFaces(context, shape, { cx, foot, height }, pose, art, { tilt, swat
       const h = image.naturalHeight || image.height
       context.drawImage(image, crop[0] * w, crop[1] * h, crop[2] * w, crop[3] * h, 0, 0, 1, 1)
     } else {
-      context.fillStyle = swatch || "#e9e6df"
+      context.fillStyle = plain
       context.fillRect(0, 0, 1, 1)
     }
     // The light on it, laid over what was drawn only (a net's cut-away corners stay clear).
@@ -403,7 +403,7 @@ function drawFaces(context, shape, { cx, foot, height }, pose, art, { tilt, swat
       }
       // The top is hinged on the back's top edge, as the net folds: its far edge comes to the
       // front. Opened (`open`), it swings up and back as the 3D lid does (forms.js: 1.9 radians),
-      // over the dark of the box's inside; past upright its inside, plain card, is what shows.
+      // over the dark of the box's inside; past upright its inside is what shows, in its own colour.
       const lid = (pose.open || 0) * 1.9
       const far = [H + D * Math.sin(lid), -D / 2 + D * Math.cos(lid)]
       if (lid > 0.01) {
@@ -418,7 +418,7 @@ function drawFaces(context, shape, { cx, foot, height }, pose, art, { tilt, swat
       const winding = (o, u, v) => Math.sign((u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0]))
       const hinge = at(W / 2, H, -D / 2)
       const shown = winding(at(W / 2, far[0], far[1]), at(-W / 2, far[0], far[1]), hinge) === winding(at(W / 2, H, D / 2), at(-W / 2, H, D / 2), hinge)
-      face([W / 2, far[0], far[1]], [-W / 2, far[0], far[1]], [W / 2, H, -D / 2], shown ? crop(2 * D + W, D + H, W, D) : null, shown ? 0.12 : -0.08)
+      face([W / 2, far[0], far[1]], [-W / 2, far[0], far[1]], [W / 2, H, -D / 2], shown ? crop(2 * D + W, D + H, W, D) : null, shown ? 0.12 : -0.08, body)
       context.restore()
     }
     if (flat > 0 && image) {
@@ -437,14 +437,17 @@ function drawFaces(context, shape, { cx, foot, height }, pose, art, { tilt, swat
   const half = front ? [0, 0, 0.5, 1] : [0.5, 0, 0.5, 1]
   const z = (front ? 1 : -1) * Math.max(D, 0.5) / 2
   const x0 = front ? -W / 2 : W / 2
-  context.fillStyle = shape.kind === "card" || shape.kind === "pouch" ? swatch || "#e9e6df" : "#24272b"
-  const corners = [at(-W / 2, H, D / 2), at(W / 2, H, D / 2), at(W / 2, H, -D / 2), at(-W / 2, H, -D / 2)]
-  context.beginPath()
-  corners.forEach(([x, y], index) => (index ? context.lineTo(x, y) : context.moveTo(x, y)))
-  context.closePath()
-  context.fill()
+  const paper = shape.kind === "card" || shape.kind === "pouch"
+  if (paper) {
+    context.fillStyle = swatch || "#e9e6df"
+    const corners = [at(-W / 2, H, D / 2), at(W / 2, H, D / 2), at(W / 2, H, -D / 2), at(-W / 2, H, -D / 2)]
+    context.beginPath()
+    corners.forEach(([x, y], index) => (index ? context.lineTo(x, y) : context.moveTo(x, y)))
+    context.closePath()
+    context.fill()
+  }
   const light = (Math.abs(c) - 0.8) * 0.4
-  if (shape.kind === "card" || shape.kind === "pouch") {
+  if (paper) {
     face([x0, H, z], [-x0, H, z], [x0, 0, z], half, light)
     if (shape.kind === "pouch") {
       // The pouch is full: shade its sides away.
@@ -492,37 +495,93 @@ function drawFaces(context, shape, { cx, foot, height }, pose, art, { tilt, swat
     quad(-59, 59, back + deep - 84, back + deep - 12, 0.01, METAL[1])
   }
   if (shape.kind === "laptop" && !front) laptopBase()
-  // A device: dark glass with the screen set in it; its back is plain metal.
+  // A device is a slab with round corners. In its own millimetres, across and down from the top left of
+  // whichever side is seen, at a depth of `to` through it:
+  const lay = (to, draw) => {
+    const [ox, oy] = at(x0, H, to)
+    const [ux, uy] = at(-x0, H, to)
+    const [vx, vy] = at(x0, 0, to)
+    context.save()
+    context.transform((ux - ox) / W, (uy - oy) / W, (vx - ox) / H, (vy - oy) / H, ox, oy)
+    draw()
+    context.restore()
+  }
+  const round = (x, y, w, h, r) => {
+    context.beginPath()
+    if (context.roundRect) context.roundRect(x, y, w, h, r)
+    else context.rect(x, y, w, h)
+  }
+  const metal = body || METAL[3]
+  const r = shape.corner || 0
+  // Its edge, from the far side to the near one: as much of it shows as it is turned.
+  const thick = shape.lid || D
+  const steps = Math.max(2, Math.min(24, Math.ceil(thick * mm * (Math.abs(s) + tilt))))
+  for (let step = 0; step < steps; step++) {
+    lay(z - Math.sign(z) * thick * (1 - step / steps), () => {
+      round(0, 0, W, H, r)
+      context.fillStyle = metal
+      context.fill()
+      context.fillStyle = step && step < steps - 1 ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.45)"
+      context.fill()
+    })
+  }
+  const sheen = (much) => {
+    const across = context.createLinearGradient(0, 0, W, H)
+    across.addColorStop(0, `rgba(255,255,255,${much})`)
+    across.addColorStop(0.38, `rgba(255,255,255,${much * 0.2})`)
+    across.addColorStop(0.42, "rgba(255,255,255,0)")
+    across.addColorStop(1, `rgba(0,0,0,${much})`)
+    context.fillStyle = across
+  }
   if (front) {
-    face([x0, H, z], [-x0, H, z], [x0, 0, z], null, -0.9)
+    // Dark glass, and the screen set in it.
     const [sw, sh] = shape.label
     const bx = (W - sw) / 2
     const by = (H - sh) / 2
-    face([x0 + bx, H - by, z], [-x0 - bx, H - by, z], [x0 + bx, by, z], [0, 0, 1, 1], light)
+    const inner = Math.max(1, r - (shape.bezel || 0))
+    lay(z, () => {
+      round(0.5, 0.5, W - 1, H - 1, r)
+      context.fillStyle = "#0a0c0f"
+      context.fill()
+      if (!image) return
+      round(bx, by, sw, sh, inner)
+      context.clip()
+      context.drawImage(image, bx, by, sw, sh)
+      context.fillStyle = light > 0 ? `rgba(255,255,255,${light})` : `rgba(0,0,0,${-light})`
+      context.fillRect(bx, by, sw, sh)
+    })
     // Pictures set over the screen, parted from it in depth by `apart`.
     ;(art.layers || []).forEach((layer, index) => {
       if (!layer) return
-      const lift = (index + 1) * (0.35 + (pose.apart || 0) * 9)
-      context.save()
-      const [ox, oy] = at(x0 + bx, H - by, z + lift)
-      const [ux, uy] = at(-x0 - bx, H - by, z + lift)
-      const [vx, vy] = at(x0 + bx, by, z + lift)
-      context.transform(ux - ox, uy - oy, vx - ox, vy - oy, ox, oy)
-      context.drawImage(layer, 0, 0, 1, 1)
-      context.restore()
+      lay(z + (index + 1) * (0.35 + (pose.apart || 0) * 9), () => {
+        round(bx, by, sw, sh, inner)
+        context.clip()
+        context.drawImage(layer, bx, by, sw, sh)
+      })
     })
   } else {
-    // Its back: plain metal.
-    context.save()
-    context.fillStyle = METAL[3]
-    const [ax, ay] = at(x0, H, z)
-    const [bx2, by2] = at(-x0, H, z)
-    const [dx, dy] = at(x0, 0, z)
-    context.transform(bx2 - ax, by2 - ay, dx - ax, dy - ay, ax, ay)
-    context.fillRect(0, 0, 1, 1)
-    context.fillStyle = light > 0 ? `rgba(255,255,255,${light})` : `rgba(0,0,0,${-light})`
-    context.fillRect(0, 0, 1, 1)
-    context.restore()
+    // Its back: a sheet of the body's metal, and a phone's or a tablet's camera in one corner.
+    lay(z, () => {
+      round(0, 0, W, H, r)
+      context.fillStyle = metal
+      context.fill()
+      sheen(0.3)
+      context.fill()
+      if (shape.kind === "laptop") return
+      const bed = Math.min(26, W * 0.36)
+      const [left, top] = [W - bed - bed * 0.34, bed * 0.34]
+      round(left, top, bed, bed, bed * 0.26)
+      context.fillStyle = "rgba(0,0,0,0.34)"
+      context.fill()
+      for (const [x, y] of [[0.29, 0.29], [0.71, 0.71]]) {
+        for (const [size, fill] of [[0.21, "#050608"], [0.15, "#16202c"], [0.05, "#7d93ab"]]) {
+          context.beginPath()
+          context.arc(left + bed * (size < 0.1 ? x - 0.05 : x), top + bed * (size < 0.1 ? y - 0.05 : y), bed * size, 0, TURN)
+          context.fillStyle = fill
+          context.fill()
+        }
+      }
+    })
   }
   if (shape.kind === "laptop" && front) laptopBase()
 }

@@ -1,20 +1,23 @@
-// The words of each page, keyed like its journey's beats. Placeholder copy that says what the
-// example shows: replace every word with the subject's own, from the brief.
+// The words of each page, keyed like its journey's beats.
 export const HOME_COPY = {
   hero: {
-    title: "A factory, from the roof",
-    lede: "An example world that is a place of work: a long steel shed, a line of presses, robots and conveyors, parts by the hundred, and a loading dock at the far end.",
-    action: ["A second page", "/about"],
+    title: ["First light", "on the line"],
+    lede: "An example site: a steel works before the shift, with the low sun coming through its roof.",
+    action: ["See the panels", "/about"],
   },
-  line: ["Repeated things are set down", "Every part on the belts and in the bays is the same few boxes, built once and set down again in its own place. However many there are, they cost one draw call."],
-  machines: ["Machines made in code", "The presses, the robots and the packer are boxes, cylinders and tubes from the builder, merged with the hall into one geometry. A real light burns only at the torches."],
-  dock: ["End somewhere", "A ride should finish at a place that means the visitor's next step. Here it is the loading dock, with daylight beyond the open door: this is where the call to action goes."],
+  line: [["The hall", "wakes"], "Its lamps come on bay by bay, and the robots start to weld in time with each other."],
+  machines: [["Close to", "the arc"], "Cast arms, hoses, a torch and its wire, near enough to walk round."],
+  dock: [["Into the", "morning"], "The dock door is up and the first panel stands in the sun."],
 }
 
 export const ABOUT_COPY = {
-  intro: {
-    title: "A second page",
-    lede: "The same hall, from the dock looking back up the line. The scene did not reload to get here: it cut to this page's ride under the loader.",
-  },
-  more: ["Three files make a page", "A journey, a route that holds the copy, and the page with its metadata.", ["Back to the roof", "/"]],
+  intro: { title: ["Pressed", "to shape"], lede: "Every door stands between two robots, and both of them weld it at once." },
+  more: [["Racked", "in rows"], "Doors and wings in polished steel, each giving back the light of the hall.", ["Back to the start", "/"]],
+}
+
+// What an address that is not there says (app/not-found.js).
+export const LOST_COPY = {
+  title: ["Off", "the line"],
+  lede: "There is no page at this address.",
+  action: ["Back to the line", "/"],
 }

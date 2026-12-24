@@ -58,28 +58,40 @@ only where it has a job in this scene.
 
 ## Kinds of world, and how each is built
 
-The example worlds (`worlds/`) are one of each kind below. Start from the nearest.
+The example worlds (`worlds/`) are one of each kind below. Start from the nearest. Each keeps its own
+parts in files beside `world.js` (boats, flowers, a train), so a part can be read, and taken, alone.
 
-| Kind | Example | Made of | Told to the scene |
+| Kind | Example | Made of | What makes the picture |
 |---|---|---|---|
-| Open country | `valley` | A terrain (height and colour as functions), things scattered by the hundred, a few things built by hand, water | Nothing: the defaults suit it |
-| A place of buildings and gardens | `temple` | Level terrain with hills behind, buildings from the builder (swept roofs, turned shapes, rails along curves), repeated things set down as instances | Shadows worked out closer in |
-| An interior | `cafe` | No terrain: floor, walls with openings, ceiling; furniture; lamps of the world's own | That it is a room: clear air, close shadows, a near camera |
-| Land meeting water | `harbour` | One terrain from hills to sea bed, a water sheet over it, a quay wall built where they meet, boats set down by the dozen; drawn in the toon style | Nothing: the defaults suit it |
-| A place at night | `street` | No terrain: road and fronts; windows, signs and lamp heads that give light of their own (`glow`); a handful of real lamps | A dim moon, thicker air, close shadows |
-| No ground at all | `orbit` | A station from three.js's own shapes (a torus, cylinders), a planet painted point by point (`paint`), no terrain or water | No air, one hard sun brought near; a theme with one look written by hand |
-| A structure in open space | `network` | Hubs built in code, devices set down by the hundred, links as tubes along curves, one route laid in short pieces that each grow in on their own moment (`b.at`) | Deep haze, no sun (`sunSize: 0`), lamps inside the hubs; the phone has its own rail |
-| Under water | `reef` | A terrain for the bed with a drop-off, coral, fans and kelp scattered by rules, a wreck from one parametric surface, a lit diving bell | No sky: a theme with one look, the sun overhead; the scatter keeps off the stops and the swim between them |
-| A place of work | `factory` | A long shed (bays, trusses, skylights), a line of machines built from boxes and cylinders, parts and pallets set down by the hundred, a stack that builds as it is reached | Indoors with the sun through the roof: shadows worked out over the hall's length, the hall's lamps burning all day (`glowLife`) |
-| A small world | `desk` | A desk and its things built at ten times life (a lamp, books, a laptop, a notebook whose page writes itself), a window onto the evening | Built large so the near plane, shadows and dust behave; the sun stands in for the lamp at the world's own height (`SETTING.sunY`) |
+| Open country | `valley` | A terrain (height and colour as functions), grown things strewn by the thousand, a cabin and a jetty built by hand, a river | A low sun ahead, shafts through the pines, low mist, a mirror at the height of the water |
+| High country | `railway` | Ten kilometres of mountains from a few functions, cliffs, a stone viaduct on a curve, and one small red train that runs along the line | Scale: the train is tiny until it is beside you |
+| Buildings and gardens | `temple` | A gate and a hall framed as a carpenter would, one stone lantern set down many times, cedars, a pond | The blue hour after rain: each lantern lights as you reach it and the wet path gives it back |
+| Land meeting water | `harbour` | Rock, painted houses, a granite quay, boats, a lighthouse | The tide: the sea comes up the wall as the page is read, and lifts what floats |
+| An interior | `cafe` | Floor, walls with openings, a counter, furniture; a machine, pastries and glass drawn with materials of their own | The sun through one big window, across marble and green tile |
+| An interior full of growing things | `glasshouse` | Iron ribs and glass, two dozen kinds of plant, a bench, a round pond | Light through leaves, and mist for the sun to stand in |
+| A street and a room in one | `cinema` | A front with its marquee, a lobby, a hall of seats | Hundreds of bulbs on wet paving, then the coves, then the curtain and the film |
+| A place at night | `street` | Fronts, signs of bent glass tube, five lit shops with things in them | The lamps are the picture: shops light one after another, and the road mirrors them |
+| A place of work | `factory` | A long hall with a saw-tooth roof, a line of welding robots that move and reach | Dark, then the sun through the roof, then the lamps bay by bay, then the arcs |
+| No ground at all | `orbit` | A station built as the real ones are, over a planet drawn by its own shader | One hard sun: from day, over the edge into night, to sunrise through the wings |
+| A structure in open space | `network` | A forest of glass fibre, a lantern of copper and brass at its fork | One light runs up the strands, just ahead of the visitor |
+| Under water | `reef` | Coral by the garden, weed, fish that school, a wreck, a brass diving bell | Clear water with the sun overhead and its net moving on the sand |
+| A small world | `desk` | A desk at ten times life: a lamp, a pen that writes the page's own words, rain on the window | One lamp, a shallow lens, and the evening out of focus behind |
+| Rooms on one line | `gallery` | Three rooms seen one inside the other, paintings with paint on them, bronze | Daylight from above, and a last door with colour behind it |
 
-Three more examples combine those techniques. In `glasshouse`, open iron ribs frame the pond
-and the view into the canopy. The side view in `railway` shows how the stone arches carry the
-train across the gorge. In `cinema`, side lighting and gathered pleats give the curtain its shape.
+What they do for a trade, `world-ideas.md` says. The examples for a shop, a fashion house, a design
+practice and a software company are worlds and products of these same kinds, and are listed there.
 
 Others follow from these: a cave is an interior with a terrain for a floor; a model on a table
 is the desk with a town on it; a lake bed is the reef in green water; a city at night is the
 street with more of it; a warehouse is the factory without the line.
+
+What the best of them share, and a new one should have:
+
+- **One thing happens that could not happen on a flat page**, and the scroll does it: the tide comes
+  in, the lamps light ahead, a pen writes. Decide what it is before anything is built.
+- **A light with a direction and a reason**, set before the detail (`materials-and-light.md`).
+- **Something close to the lens, the subject, and something far**, in every view.
+- **A first picture that works alone**, at the width of a card, with the page's name on it.
 
 What each kind asked of the engine, learnt building them:
 
@@ -87,19 +99,18 @@ What each kind asked of the engine, learnt building them:
   things a metre to a few hundred metres off. Build a desk or a model at ten times life and say
   so in the world file; the camera can then stand among the pencils.
 - **Under a roof, the shadows must cover the hall.** Outside the sun's shadow box everything
-  counts as lit, so `shadow[0]` must reach the far end of what the view shows under the roof. A
-  phone or a slow machine draws no shadows at all: an interior lit through its roof reads evenly
-  lit there, so give it lamps of its own that carry the room without the sun. (The shade where
-  things meet is still drawn there, so corners and the feet of things keep their form.)
+  counts as lit, so `shadow[0]` must reach the far end of what the view shows under the roof. Only a
+  browser with no graphics card draws no shadows: an interior lit through its roof reads evenly lit
+  there, so give it lamps of its own that carry the room without the sun.
 - **A hall's lamps burn all day.** Light of a thing's own shows by the hour's `glowLife`, which
-  daylight turns down; a theme for a hall holds it up (the factory's `shift` theme shows how).
+  daylight turns down; a theme for a hall holds it up (the factory's theme shows how).
 - **A sun overhead lights twice as hard** as a low one. Under water or beneath a skylight, turn
   `light` down against the presets.
 - **Under water, the air is even** (`SETTING.evenFog`), and a bed below 0 tells the shadows where
   to fall (`SETTING.floor`).
 - **Not in a world file:** caustics and the underside of a water surface need a page `Scene` or
-  a style of their own in `style.js`; everything built is one opaque material. Shafts of light
-  are in the world file now (`BEAMS`, below).
+  a style of their own in `style.js`. What is seen through is `GLASS`, and shafts of light are
+  `BEAMS` (below).
 - **One tone a look:** the light's `ui` turns the bare copy, the panels and the notes together.
   A scene that is pale below and dark above cannot have both; choose by where the copy sits.
 
@@ -131,7 +142,7 @@ What each kind asked of the engine, learnt building them:
   the beat.
 - On a desktop the copy sits in a column on the left: stand left of the subject and look a
   little to the right, so the subject fills the right two thirds. Keep the top clear for the
-  header. On a phone the copy is a sheet over the lower half: give the page a portrait rail with
+  header. On a phone the words stand over the lower half: give the page a portrait rail with
   the subject in the upper half.
 - Eye height for a walk is 1.5 to 2.5 m and the lens 50 to 62 degrees (wider indoors). From the
   air, 44 to 50.
@@ -155,25 +166,37 @@ Four decisions, each made for the site in hand, each shown to the owner as real 
 4. Recommend one and say why. Where the owner would rather not choose, take the recommendation,
    tell them which it is, and leave the others in until they have seen it.
 5. Check it: `npm test` holds every theme to readable contrast (the button and its text, links
-   on light and dark panels, copy on panels and on the bare page). The button's text is ink or
-   paper, whichever reads better on the accent (`onAccent` in `theme.js`). Where neither reads,
-   as on many mid-tone brand colours, the button alone is made lighter or darker until it does,
-   and the accent stays the brand's everywhere else.
+   on light and dark panels, copy on panels and on the bare page). Unless the theme gives the
+   button a pair of its own, its text is ink or paper, whichever reads better on the accent
+   (`onAccent` in `theme.js`). Where neither reads, as on many mid-tone brand colours, the button
+   alone is made lighter or darker until it does, and the accent stays the brand's everywhere else.
 6. When one is chosen, delete the rest and the picker.
 
 A theme is the page's colours and the journey's light (sky, sun, haze). Things in the world
 keep colours of their own under it: grass is green in any palette, and the light does the rest.
 
-**Light.** Where the journey stands between night and day, and whether it moves. A walk may
-start before dawn and end at noon, sit in one golden hour throughout, or never leave the night.
+**Light.** The hour the journey stands in, and whether it moves. Six are ready out of doors (`HOURS`
+in `theme.js`: morning, noon, afternoon, dusk, night, overcast): `hours("morning", "noon")` runs
+from one to the other as the visitor goes, `hours("dusk")` stays there. Rooms, the sea bed and
+space have looks written by hand. Keep the sky a sky: the brand's colours go on the page and on
+what is built, and a sky tinted to match them looks ill.
 
 **Shading.** How things are drawn (`style` in the theme): matte, faceted or toon come with the
 starter, and a brief that wants ink outlines, watercolour, clay or a blueprint gets a material
-written for it in `world/style.js`.
+written for it in `world/style.js`. In matte, the full range of real stuff (wood, brass, brick,
+cloth, wet stone, glass) is a word on each part, and lamps, softboxes and reflections are a line
+each: `materials-and-light.md`.
 
-**Type and marks.** The fonts, and how the notes pinned to the scene are drawn. The starter's
-are plain on purpose. A handwriting font and a drawn arrow, a museum label, a brush stroke or a
-technical callout each change a site's character; choose for the subject.
+**Type and marks.** The fonts (`app/fonts.js`), how the copy stands on the scene (`app/site.css`), and
+how the notes pinned to the scene are drawn. The starter's are plain on purpose. A face that
+belongs to the subject, set large, does as much for a site's character as its world does; so does a
+handwriting font with a drawn arrow, a museum label or a technical callout.
+
+**The button.** A pill in the accent colour is what makes two sites with nothing else in common look
+like sisters. Make it a thing out of the scene: a ticket at the cinema, an enamel plate in the cafe, a
+slate at the florist's, the label sewn into a coat, a trail sign. An inset line, a border and one small
+mark are enough (`.primary-button` in `app/site.css`; nearly every example has one). Its colours are
+`button: [fill, text]` in the theme, which `npm test` holds to 4.5:1.
 
 The header, footer and anything else on the page take the theme too, and must read on the
 lightest and the darkest ground the ride crosses.
@@ -183,7 +206,8 @@ lightest and the darkest ground the ride crosses.
 - **In code, with the builder** (`world/build.js`): boxes, cylinders, cones, balls, turned
   profiles, extruded outlines, tubes along curves, swept roofs, walls with openings, and any
   three.js geometry. Nothing is downloaded, everything matches, and all of it is one draw call.
-  This is the default, and it suits a clear, designed, stylised look.
+  This is the default. Left as plain shapes it is a clear, stylised look; with materials, eased
+  edges and light set up as for a photograph it is a convincing one (`materials-and-light.md`).
 - **Scattered** (`SCATTER`): anything there is a lot of. Build it once, set it down by the
   hundred, vary size, turn and tint. A spot turns about the vertical by default; give `turn` as
   `[x, y, z]` to tilt it too (devices round a tilted ring, rocks on a slope, coral on a wall).
@@ -199,11 +223,8 @@ lightest and the darkest ground the ride crosses.
   the ground under a table, the corner of a room, the gap between two crates and the inside of a
   wood are darker, because less of the sky reaches them. The world is worked out once, as it
   loads, into a small block of cells that every built pixel reads (`world/shade.js`); it costs
-  two to four reads of one texture a pixel, and a phone that draws no shadows still has it
-  (a browser with no graphics card at all goes without: `performance.md`). Where no shadows
-  are drawn it holds back three quarters of the sun's light as well as the sky's, and so stands
-  in for them: the ground under a table is dark on a phone too. Where they are drawn it only
-  deepens them.
+  two to four reads of one texture a pixel, on a phone as well (a browser with no graphics card at
+  all goes without: `performance.md`). It holds back the sky's light and deepens the sun's shadows.
   `SETTING.shade` says how deep (0 none, 1 as given, up to about 1.6 for a world of hard
   daylight). It is the shade of what stands close by: a pixel looks no further than about
   six metres, so a hall's roof does not darken its whole floor. Its fineness follows from
@@ -221,7 +242,8 @@ lightest and the darkest ground the ride crosses.
   (`b.at`): those are shaded by what stands round them and shade nothing themselves.
   The coarser the cells, the fainter the shade, and past three metres a cell there is none:
   a wide world wants its `shadeBox`. Where nothing stands on anything (orbit, a diagram of a
-  network) set `shade: 0`.
+  network) set `shade: 0`; the light that comes off things (`bounce`) and the lamps' own shade
+  (`lampShade`) are worked out from the same cells and go with it, so a room keeps its shade.
   `SETTING.rim` is the sky's light glancing off the edges of upright and round things (0.2).
 - **Light seen in the air** (`BEAMS`): the cone under a street lamp, a projector's throw, the
   sun through a window or down through water. A lamp is a bright spot and a lit patch with
@@ -232,10 +254,7 @@ lightest and the darkest ground the ride crosses.
   every palette and goes when the sun is down. Each has a `color`, a `strength` and `when` it
   shows ("night", "day", "always"). Keep the strength low: 0.05 to 0.15 is lit air, 0.3 is a
   glass cone, and several in a row add up. A beam fades out toward the ground it lands on, so
-  it leaves no line there. All of a world's beams are one draw call. The lighter picture has
-  no shadows and is brighter all over, so there a beam lightens what is behind it by what that
-  has left to give and cannot burn out to white; look at a bright room with beams in it under
-  `?render=lite` all the same. Give one to every lamp
+  it leaves no line there. All of a world's beams are one draw call. Give one to every lamp
   head that glows and every window the sun comes through, and none where there is no light
   to explain it.
 - **Air that lies low** (`SETTING.mist`). The world's air is thicker along the ground than

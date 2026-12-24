@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react"
 import { showing } from "./figures"
-import "./effects.css"
 
 // A block of the page (copy, a picture, a card) that opens through a shape the first time it
 // comes into view, once, and is plain content from then on.

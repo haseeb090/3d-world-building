@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react"
 import { aim, letGo, tiltOf, tilter } from "./tilts"
-import "./effects.css"
 
 // A card of the page (a panel, a figure the scene does not draw, a price) that leans toward the
 // mouse in depth and catches the light, and swings back to rest when the mouse leaves.

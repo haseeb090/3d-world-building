@@ -1,0 +1,287 @@
+/* Film: a playbill. The words stand in the middle of the stage's dark foot, the title as large as
+   the stage allows, and nothing is laid over the picture. */
+.wordmark {
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.desktop-nav {
+  font-size: 1.12rem;
+}
+
+/* In a short upright window the head of the picture is open sky: the header's words bring a shade of
+   their own. */
+.site-header a {
+  text-shadow: 0 0 0.3rem rgb(var(--journey-head) / 0.7), 0 0 0.9rem rgb(var(--journey-head) / 0.7);
+}
+
+.journey-main .journey-panel {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.journey-main .journey-panel :is(h1, h2) {
+  font-weight: 400;
+  letter-spacing: -0.014em;
+  line-height: 1;
+}
+
+.journey-main .journey-panel--hero h1,
+.journey-main .journey-panel--title h1 {
+  margin-bottom: 0.85rem;
+  font-size: clamp(2.8rem, 6.4vw, 7.8rem);
+}
+
+.journey-main .journey-panel--sheet h2 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(2.35rem, 5.1vw, 6.2rem);
+}
+
+.journey-main .journey-panel :is(.journey-lede, p) {
+  max-width: 56rem;
+  margin: 0 auto 1.1rem;
+  color: var(--j-paper);
+  font-size: clamp(1.14rem, 1.32vw, 1.45rem);
+  line-height: 1.42;
+  text-wrap: balance;
+}
+
+.journey-main .journey-panel > :last-child {
+  margin-bottom: 0;
+}
+
+/* The way on is a ticket: gold paper with a bite out of either end. */
+.primary-button,
+.journey-main [data-journey-panel="door"] .text-link {
+  position: relative;
+  display: inline-flex;
+  min-height: 0;
+  padding: 0.62rem 1.9rem 0.7rem;
+  border: 0;
+  background: none;
+  color: var(--j-ink);
+  font-size: 1.24rem;
+  font-weight: 400;
+  isolation: isolate;
+  text-decoration: none;
+}
+
+.primary-button::before,
+.journey-main [data-journey-panel="door"] .text-link::before {
+  position: absolute;
+  z-index: -1;
+  background: var(--j-accent);
+  content: "";
+  inset: 0;
+  mask:
+    radial-gradient(circle at 0 50%, transparent 0.46rem, #000 0.49rem) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 0.46rem, #000 0.49rem) 100% 0 / 51% 100% no-repeat;
+  transition: background-color 200ms var(--ease-out);
+}
+
+.journey-main .journey-panel--bare .primary-button:hover,
+.journey-main [data-journey-panel="door"] .text-link:hover {
+  background: none;
+  color: var(--j-ink);
+}
+
+.primary-button:hover::before,
+.journey-main [data-journey-panel="door"] .text-link:hover::before {
+  background: var(--j-paper);
+}
+
+.journey-main .journey-actions {
+  justify-content: center;
+}
+
+.journey-main .journey-cue {
+  font-size: 1.08rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Notes are written on the lit sky and the lit water, so they are in ink. */
+.journey-main .journey-notes {
+  --journey-mark: var(--j-ink);
+  --journey-pen: var(--j-ink);
+  --journey-halo: none;
+}
+
+.journey-main .journey-note__text b {
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+
+.journey-main .journey-note__text em {
+  font-size: 1.04rem;
+  font-style: italic;
+  font-weight: 400;
+  opacity: 1;
+}
+
+/* The stage's foot is deep water already, so the words need little shade. */
+.journey-main {
+  --journey-shade: 42%;
+  --journey-shade-foot: 54%;
+}
+
+/* Phones and upright tablets: at the page's end the words rise with the footer, no further than they
+   must. */
+@media (max-width: 767px) and (min-height: 481px), (orientation: portrait) {
+  .journey-main .journey-beat {
+    padding-bottom: 0.5rem;
+  }
+
+  .journey-main .journey-panel {
+    max-width: none;
+  }
+}
+
+/* Less water shows at the foot of an upright tablet, or of a phone whose browser keeps its bars: the
+   words are set to stay clear of the stag, and in a deeper shade. */
+@media (min-aspect-ratio: 1/2) and (orientation: portrait) {
+  .journey-main {
+    --journey-shade-foot: 64%;
+  }
+
+  .journey-main .journey-panel--hero h1,
+  .journey-main .journey-panel--title h1 {
+    margin-bottom: 0.5rem;
+    font-size: 9vw;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    margin-bottom: 0.5rem;
+    font-size: calc(5.2vw + 0.75rem);
+  }
+
+  .journey-main .journey-panel :is(.journey-lede, p) {
+    margin-bottom: 0.8rem;
+    font-size: max(1.04rem, 2.5vw);
+    line-height: 1.36;
+  }
+}
+
+/* The opening is a beat like the rest: its words keep to the stage's foot until they go. */
+.journey-main .journey-beat--opening {
+  min-height: var(--journey-beat);
+}
+
+.journey-main .journey-panel--hero,
+.journey-main .journey-panel--title {
+  position: sticky;
+  bottom: 4.2rem;
+}
+
+.journey-main[data-journey-stops] .journey-beat--opening::before {
+  top: 0;
+}
+
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  /* The room kept under the words, and that which the scroll cue takes between the two. */
+  .journey-main {
+    --foot: clamp(1.8rem, 6.4vh, 4.2rem);
+    --cue: 2.1rem;
+  }
+
+  /* While palettes are on trial, their picker has the last lines of the window. */
+  body:has(.theme-picker) .journey-main {
+    --foot: 4.3rem;
+    --cue: 3.3rem;
+  }
+
+  .journey-main .journey-beat {
+    justify-content: flex-end;
+  }
+
+  .journey-main .journey-panel {
+    top: auto;
+    bottom: var(--foot);
+    max-width: 72rem;
+  }
+
+  .journey-main .journey-beat--opening {
+    padding-bottom: 0;
+  }
+
+  .journey-main .journey-beat--opening:has(.journey-cue) .journey-panel {
+    bottom: calc(var(--foot) + var(--cue));
+  }
+
+  body .journey-main .journey-beat--opening .journey-cue {
+    position: fixed;
+    bottom: calc(var(--foot) + var(--cue) - 3.7rem);
+  }
+}
+
+/* A phone held sideways has no room beside the words for the rail's label or for notes. */
+@media (max-height: 600px) {
+  .journey-main {
+    --journey-shade: 60%;
+    --journey-shade-foot: 60%;
+  }
+
+  .journey-main .journey-rail span {
+    opacity: 0;
+  }
+
+  .journey-main .journey-notes {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-height: 820px) {
+  body:has(.theme-picker) .journey-main {
+    --cue: 0rem;
+  }
+
+  body:has(.theme-picker) .journey-main .journey-cue {
+    display: none;
+  }
+}
+
+/* A phone held sideways: the words on the water, close to the foot. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-main {
+    --foot: 0.9rem;
+    --journey-shade: 34%;
+  }
+
+  .journey-main .journey-panel :is(h2, p) {
+    text-shadow: 0 0 0.25em rgb(var(--j-night-rgb) / 0.6), 0 0 0.9em rgb(var(--j-night-rgb) / 0.7);
+  }
+
+  .journey-main .journey-panel :is(.primary-button, .text-link) {
+    text-shadow: none;
+  }
+
+  .journey-main .journey-beat--opening .journey-panel,
+  .journey-main .journey-beat--opening:has(.journey-cue) .journey-panel {
+    bottom: var(--foot);
+  }
+
+  .journey-main .journey-panel--hero h1,
+  .journey-main .journey-panel--title h1 {
+    margin-bottom: 0.25rem;
+    font-size: min(10.8svh, 5vw);
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    margin-bottom: 0.25rem;
+    font-size: min(9.2svh, 4.3vw);
+  }
+
+  .journey-main .journey-panel :is(.journey-lede, p) {
+    margin-bottom: 0.4rem;
+    font-size: 0.92rem;
+    line-height: 1.32;
+  }
+
+  .primary-button,
+  .journey-main [data-journey-panel="door"] .text-link {
+    padding: 0.4rem 1.6rem 0.46rem;
+    font-size: 1.02rem;
+  }
+}

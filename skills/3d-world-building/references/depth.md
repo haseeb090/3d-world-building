@@ -5,7 +5,9 @@ pixel is put out along its own line of sight, as far as the map says it was, so 
 photograph was taken it is exactly the photograph, and from anywhere near that it has true
 parallax: the fern slides across the trunks, the rock across the peaks. It is not a stack of
 cards slid about; it is the photograph rebuilt in depth. The `vista` example has four, one per
-beat, and flies from each into the next. Add the kit with
+beat, and flies from each into the next: past the trunk of a tree, up a river into mist, down
+through ferns. Its second page stands the first photograph's sheets on a bench as four plates of
+glass, so that a visitor sees how it is done. Add the kit with
 
 ```bash
 node <skill>/scripts/add-kit.cjs . depth
@@ -66,8 +68,8 @@ behind a near edge, where the eye forgives it, and not through the edge.
 ## One sheet or layers
 
 One sheet is the photograph on one bent surface. It is right for a view the camera drifts in
-front of, and it is all a phone needs. Where a near edge stands against the far, the sheet
-stretches across the gap, which a small move hides. A photograph set into a built world can
+front of. Where a near edge stands against the far, the sheet stretches across the gap, which a
+small move hides. A photograph set into a built world can
 fade there instead (`tear: 0.3`), so the world shows through; in one that fills the view, the
 hole would show more than the stretch.
 
@@ -85,51 +87,87 @@ without the near thing (the owner steps the tripod's subject out of frame), or a
 used only as fill and checked at its seams, because a generated plate never quite keeps the
 framing. Then `layers` in `DEPTHS` names the `layers.json` it wrote.
 
+**For a ride that goes in deep, cut by hand what the lens passes close to.** Depth alone cuts a
+tree out with a rim of the sky on it. The `vista` sheets were cut each with a matte of its own
+(what share of every pixel is the leaf and what share the sky behind it), its colour cleaned of
+what was behind it, and that filled in behind it with what would be there: the ridge runs on, the
+river runs on, never a mirrored patch. A sheet may be larger than the photograph (`box`), with more
+sky painted above and more ground below, and may bring its own `near`, `far` and `flow` (what of it
+moves, as water does). `world/Depths.js` says how such a `layers.json` is written. Three to five
+sheets do for one photograph: what stands clear of what is behind it is a sheet, the ground is one,
+the sky is one.
+
 ## Setting it in the world
 
-- `from` and `look`: where the photograph was taken and what it looked at. The camera's rail
-  starts there.
+- `fills: true` for a photograph that is the whole picture. It then goes to the screen in its own
+  tones: a picture curve, bloom and vignette made for a built world turn a photograph hard. Leave
+  it out for one that stands in a built world, which must be exposed with the world.
+- `from` and `look`: for one that stands in a built world, where it was taken and what it looked
+  at; the camera's rail starts there. Photographs that fill the view need neither: each has a rail
+  of its own (`eyes`, below).
 - `fov`: the photograph's own lens, top to bottom. From the EXIF focal length on full frame,
   `2 * atan(12 / f)` in degrees (24 mm about 53, 50 mm about 27). A guess is fine: the test is
   that the first frame matches the photograph.
 - `near` and `far`: metres to its nearest and farthest parts. Their ratio is how deep it feels:
   a far of 30 times the near is a valley, 2 is a relief. The sky sits at `far`, so a far that
   is too close puts the sky in reach of the camera.
-- `edge` fades it into the world at its borders; 0 for a photograph that fills the view.
+- `edge` fades it into the world at its borders, and `past` carries it on beyond them (0.25 for one
+  that fills the view), so that no turn and no pointer ever finds where it ends.
 
 ## Riding it
 
 - **Hold near where it was taken.** One sheet stays true within about 15 degrees of `from`. The
   `vista` holds drift by how near the nearest thing is: a fern a metre and a half away moves a
   long way across the picture for every step the camera takes.
-- **A longer lens than the photograph's own** (about 0.8 of its fov) fills a wide screen without
-  showing the edge. A phone keeps the photograph's own lens and sees its middle.
-- **Never stand behind it.** From behind `from`, a photograph's edges come into view and it
-  reads as a cut-out hanging in the air. Every hold starts at `from` and moves in.
-- **Push on, and dissolve.** Between two photographs the camera pushes a metre or two into the
-  first, which dissolves into the second, taken from where the push ends (in the world they
-  overlap; `show` keeps one at a time). The second comes up only in the last of the push, when
-  the camera is all but at its `from`. A push deeper than about half the nearest thing's
-  distance smears the ground under the lens.
+- **Give each its own rail.** The journey's `eyes.<id>` says where the camera is in that
+  photograph's own metres, whatever the others do; the journey's `camera` still says the lens and
+  how long the way takes. Two photographs then need not agree about where they stand.
+- **A lens a little longer than the photograph's own** (about 0.85 of its fov) fills a wide screen
+  and leaves room to turn. A tall window must see no more from top to bottom than the photograph
+  has: give it its own lens (`cameraPortrait`) and turn it to the best of the picture
+  (`eyesPortrait`).
+- **Never stand behind it.** From behind where it was taken a photograph's edges come into view and
+  it reads as a cut-out hanging in the air. Every hold starts there and moves in.
+- **Go through, never dissolve.** Two photographs faded over each other are neither place. Each
+  passage goes by way of something that covers the lens, and the next is there behind it:
+  - *past an edge*: `door` shows the next photograph only beyond a line in this one, the trunk that
+    passes close to the lens, or (`shore`) the far end of the ground;
+  - *into mist*: both have `mist` of one colour, which thickens on the first and thins on the next,
+    the near things first;
+  - *under leaves*: a sheet or two of leaves close to the lens, painted for it if the photograph has
+    none, and the camera goes down through them and out below.
+
+  Sheets named in `front` stay in front of the next photograph while they go by, out of focus. Let
+  the camera slow as it comes to the edge and give the way at least two windows of scroll. `show`
+  is 0 or 1, and changes where nothing shows it. The kit's test holds that one is always there.
 - **Poses**: `rise` from 0 stands a flat print up into its depth as the page begins; `focus` and
   `blur` together pull focus from the near to the far while the copy is read, as a film does;
-  `apart` draws its layers out along their lines of sight, which only shows from the side;
-  `show` fades it. Give `focus` in a track's first stop: eased in from its resting value
+  `mist` lies between the sheets at its true depth and drifts; `dawn` brings the light up where the
+  photograph's sun is; `apart` draws its layers out along their lines of sight, which only shows
+  from the side. Give `focus` in a track's first stop: eased in from its resting value
   (all of it sharp) it sweeps through every depth on the way. The kit's test catches it.
-- **The pointer** turns it a little about the depth it is in focus at (`pointer`), so the
-  visitor looks round the near things. Reduced motion holds it still.
+- **The pointer** turns it a little about a point a third of the way in (`pointer`), so the
+  visitor looks round the near things. 0.03 is enough, and moves what is a metre off by a hand's
+  width: leave that much round every edge. Reduced motion holds it still.
+- **Words** want a place that is calm in the photograph itself: a sky, a dark bank, the shadow under
+  a log. Set them there, large, and they need no shade (`--journey-shade: 0%`), or a little over moss
+  and ferns. Tie their place to the picture's scale and not the window's (`vista`, `site.css`), so
+  that they stay on it.
 
 ## What it costs
 
 One sheet is a grid of 256 columns (128 on a machine that cannot keep up), a single draw, and
-two textures. A 1600 px WebP and its depth PNG together are 250 to 500 kB. Four layers are four
-draws and four pairs of files. Nothing moves unless the page does. Soften the out-of-focus part
-only while it is being looked at: `blur` is a few texture reads a pixel, and a weak machine
-skips it.
+two textures. A 1600 px WebP and its depth PNG together are 250 to 500 kB. Cut into sheets, each is
+a draw, a grid of 144 columns and a pair of files: the `vista` photographs are four to six sheets
+and 250 to 900 kB each, with no one file over 200. Only the photographs on the screen are drawn, two
+at a time in a passage. What is out of focus is gathered from 32 readings of its own sheet, and from
+fewer on a weak machine.
 
 ## Checking it
 
-Shoot the first frame of each stop and set it beside the photograph: from `from` they must
-match. Then shoot the drift's two ends and look for tearing along near edges, a sky that bends,
-and water that dips. Drive the scroll by hand through each fly-through; a far wall filling the
-screen for one frame is a fault.
+Shoot the first frame of each stop and set it beside the photograph: from where it was taken they
+must match, in tone too. Then shoot between the stops, every tenth of a beat, with the page's own
+words hidden, and read the near edges at full size: no rim of the old sky, no stretched skin, no
+border of the photograph, at the pointer's four corners as well. Do it again for a phone, whose tall
+window finds the top and the foot of the photograph first. A far wall filling the screen for one
+frame is a fault.

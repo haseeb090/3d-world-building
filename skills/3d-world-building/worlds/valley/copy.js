@@ -14,7 +14,14 @@ export const HOME_COPY = {
 export const ABOUT_COPY = {
   intro: {
     title: "A second page",
-    lede: "The same valley, finished, seen from the far end. The scene did not reload to get here: it cut to this page's ride under the loader.",
+    lede: "The same valley, finished, seen from the cabin's porch. The scene did not reload to get here: it cut to this page's ride under the loader.",
   },
   more: ["Three files make a page", "A journey, a route that holds the copy, and the page with its metadata.", ["Back to the start", "/"]],
+}
+
+// What an address that is not there says (app/not-found.js).
+export const LOST_COPY = {
+  title: "Off the trail",
+  lede: "There is no page at this address. The valley is behind you.",
+  action: ["Back to the trail", "/"],
 }

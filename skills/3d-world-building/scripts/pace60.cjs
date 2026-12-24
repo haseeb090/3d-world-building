@@ -1,7 +1,7 @@
 // Sixty pictures a second on the move: are they evenly spaced, how soon does the first one come
 // after the page starts to scroll, and what does the scene rest at before and after.
 //   node pace60.cjs [--base http://localhost:3000] [--luid <adapter luid>] [--size 2560x1440] [--dpr 1.5]
-const { chromium } = require("./site.cjs")
+const { chromium, pictures } = require("./site.cjs")
 const args = {}
 for (let index = 2; index < process.argv.length; index++) {
   const word = process.argv[index]
@@ -19,14 +19,8 @@ const [width, height] = (args.size || "1920x1080").split("x").map(Number)
   const errors = []
   page.on("pageerror", (error) => errors.push("PAGE " + error.message.slice(0, 200)))
   page.on("console", (message) => { if (message.type() === "error") errors.push("CONSOLE " + message.text().slice(0, 200)) })
+  await page.addInitScript(pictures)
   await page.addInitScript(() => {
-    window.__drawn = []
-    const proto = WebGL2RenderingContext.prototype
-    let target = null
-    const bind = proto.bindFramebuffer
-    proto.bindFramebuffer = function (where, buffer) { if (where !== 0x8ca8) target = buffer; return bind.call(this, where, buffer) }
-    const clear = proto.clear
-    proto.clear = function (mask) { if (!target && this.canvas?.closest?.(".journey-stage")) window.__drawn.push(performance.now()); return clear.call(this, mask) }
     // Scrolls a little on every frame the display shows, for `ms`: when it began, how many frames
     // the display showed, and when each picture of the scene was drawn.
     window.__ride = (ms, way) => new Promise((resolve) => {

@@ -1,47 +1,50 @@
-import { JETTIES, LIGHTHOUSE, QUAY, SHORE } from "../world/world.js"
-import { bearing, rail, stop, timeline } from "./rig.js"
+import { SUN } from "../world/bay.js"
+import { ramp, stop, timeline } from "./rig.js"
 
-// The home journey: from over the bay down onto the quay, along it past the jetties and their
-// boats, to where the breakwater runs out to the lighthouse. Everything stands from the start.
+// The home journey: across the harbour at low water, up to the wall, in among the boats, and out to
+// the light. It takes as long as a tide does: `tide` says how full it is at each moment (0 low, 1
+// high), and the harbour's own component (Harbour.js) stands the water and everything afloat where
+// that puts them. By high water the sun has gone round over the firth, and the lamp is lit.
+// Every stop leaves open water low on the left, where the words are.
 const beats = [
-  { key: "hero", chapter: "bay" },
+  { key: "hero", chapter: "quay" },
   { key: "quay", chapter: "quay" },
-  { key: "boats", chapter: "quay" },
+  { key: "boats", chapter: "boats" },
   { key: "light", chapter: "light" },
 ]
 const at = timeline(beats)
-
-const EYE = QUAY.top + 1.8
-const DOWN = bearing(24, -22)
+const evening = [[at("boats", 0.66), 0], [at("light", 0.3), 1]]
 
 export const HOME = {
   id: "home",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/home.webp",
   beats,
   chapters: [
-    { id: "bay", label: "Bay" },
-    { id: "quay", label: "Quay" },
-    { id: "light", label: "Light" },
+    { id: "quay", label: "The quay" },
+    { id: "boats", label: "The boats" },
+    { id: "light", label: "The light" },
   ],
-  sides: { hero: "left" },
   cue: "hero",
-  cueText: "scroll to walk the quay",
+  cueText: "scroll to bring the tide in",
+  tide: [[at("hero", 0.1), 0], [at("quay", 0.2), 0.1], [at("quay", 0.95), 0.52], [at("boats", 0.9), 0.88], [at("light", 0.4), 1]],
+  // How far the lamp is lit.
+  lamp: [[at("boats", 0.9), 0], [at("light", 0.25), 1]],
   camera: [
-    rail(at("hero", 0), [-30, 96, 150], DOWN, 46),
-    rail(at("hero", 0.9), [-20, 58, 92], DOWN, 46),
-    ...stop([SHORE - 9, EYE, 24], [SHORE - 9, EYE, 16], [SHORE + 26, 1.0, JETTIES[0] - 8], 52, at("quay", 0.25), at("quay", 0.85)),
-    // Between two jetties, on the quay: the boats of the next one are thirty metres off, not three.
-    ...stop([SHORE - 4, EYE, -96], [SHORE - 4, EYE, -102], [SHORE + 28, 0.6, JETTIES[2]], 50, at("boats", 0.25), at("boats", 0.85)),
-    // On the root of the breakwater, which leads the eye out to the light.
-    ...stop([SHORE + 6, 4.4, -233], [SHORE + 10, 4.4, -236], [LIGHTHOUSE.x, 11, LIGHTHOUSE.z], 46, at("light", 0.3), at("light", 0.9)),
+    ...stop([-7.9, 2.9, 19], [-7.3, 2.75, 17.6], [3.4, 0.93, -14.2], 46, at("hero", 0), at("hero", 0.85)),
+    ...stop([-3.7, 3.05, -1.7], [-3.2, 2.95, -2.6], [4.4, 1.0, -9.4], 48, at("quay", 0.28), at("quay", 0.88)),
+    ...stop([-7.3, 4.2, -11.9], [-7.8, 4.25, -13], [-5.6, 2.2, -33], 46, at("boats", 0.24), at("boats", 0.8)),
+    ...stop([-37, 4.7, -60], [-38.4, 4.6, -62.6], [-25.5, 10, -104], 46, at("light", 0.26), at("light", 0.7)),
   ],
-  // Early morning over the bay, full day by the light.
-  daylight: [[0, 0.55], [at("quay", 0), 0.72], [at("light", 0.4), 0.95]],
-  labels: [
-    { id: "shore", title: "one function", detail: "hills, quay, sea bed and the far headland", anchor: [160, 0, -120], from: at("hero", 0.3), to: at("hero", 0.95), side: "right", kind: "lead" },
-    { id: "jetty", title: "a jetty on posts", anchor: [SHORE + 26, 1.5, JETTIES[0]], from: at("quay", 0.15), to: at("quay", 0.98), side: "right", kind: "lead" },
-    { id: "boats", title: "one boat", detail: "set down fourteen times", anchor: [SHORE + 31, 3.5, JETTIES[2] - 4.4], from: at("boats", 0.15), to: at("boats", 0.98), side: "right", kind: "lead" },
-    { id: "light", title: "stripes painted point by point", anchor: [LIGHTHOUSE.x, 14, LIGHTHOUSE.z], from: at("light", 0.15), to: at("light", 1), side: "left", kind: "lead" },
+  cameraPortrait: [
+    ...stop([-7, 3.6, 36], [-6.7, 3.5, 34.4], [-0.6, 0.2, -14], 56, at("hero", 0), at("hero", 0.85)),
+    ...stop([-5.8, 3.65, 2.4], [-5.4, 3.55, 1.6], [4.2, -0.8, -9], 56, at("quay", 0.28), at("quay", 0.88)),
+    ...stop([-8.7, 4.35, -8.8], [-8.5, 4.3, -9.8], [-7, 1.2, -28], 58, at("boats", 0.24), at("boats", 0.8)),
+    ...stop([-41.4, 5, -52.6], [-42, 5, -54.6], [-19.8, 3.4, -104], 54, at("light", 0.26), at("light", 0.7)),
   ],
+  daylight: evening,
+  sunSpin: (t) => SUN[0].spin + (SUN[1].spin - SUN[0].spin) * ramp(evening, t),
+  labels: [],
 }
 
 export const JOURNEYS = [HOME]

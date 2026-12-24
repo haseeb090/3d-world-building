@@ -1,7 +1,8 @@
 # World ideas
 
 A catalogue to propose from: worlds by kind, then the three other kinds of site (a product on
-a stage, a film, a captured place), then a list by trade. Each entry says what the visitor
+a stage, a film, a captured place), then what a shop, a fashion house, a design practice and a
+software company each have to show, then a list by trade. Each entry says what the visitor
 travels through, who it suits, what it is made of with this skill's tools, and how the ride
 goes. Offer two or three that fit the brief, as rough rides (`world-design.md`), and prefer a
 direction invented for the subject to anything here.
@@ -24,6 +25,10 @@ default palette are in `worlds/index.json`.
 - Films
 - Captured places
 - Photographs in depth
+- Shops
+- Fashion
+- Design and architecture
+- Software
 - By trade
 - Choosing, and what the starter does not do yet
 
@@ -190,8 +195,8 @@ The same place, changing as the visitor scrolls. Any kind of world.
 
 One thing, seen properly. The stage is small and quiet so the thing is the whole picture; the
 ride is what happens to it. Made from the pack's shape and the owner's flat artwork
-(`products.md`). Start from `can`, `carton` or `device`; from `watch` where the thing comes
-apart.
+(`products.md`). Start from `can`, `carton` or `device`; from `watch` or `aperture` where the thing
+comes apart, `scent` where it is glass, `forge` where it is made in front of the visitor.
 
 - **A drink.** A can or a bottle, cold. It turns to show the whole label; each flavour arrives
   on a spin and brings its colour to the page; what it is made of circles it, keeps clear of
@@ -263,6 +268,70 @@ then flies through it into the next. A window, not a room: for walking round, a 
 - **The real view at the end of a world.** A ride through a world made in code that arrives at
   the photograph from the owner's own terrace.
 
+## Shops
+
+The page people buy from. The scene answers the choice: what the visitor picks is what they see
+change, and the price and the button stay ordinary HTML that works with no scene at all. Keep each
+choice a real button with `aria-pressed`, and the total a live region.
+
+- **One thing, built to order.** Start from `cycle`: a bicycle whose frame, bars and tyres are
+  chosen, the paint running along the tubes and the total following. Suits furniture, shoes,
+  instruments, watches, kitchens. Show it whole, apart, and in the place it will be used.
+- **A shelf to look through.** Start from `records`: a crate whose sleeves flick forward under the
+  scroll, the chosen one lifted out and played. Suits books, prints, wine, plants, anything bought by
+  its cover. What is picked has its own beat and its own address.
+- **Something put together by the visitor.** Start from `bouquet`: stems chosen one kind at a time
+  fly into the bunch, which is then wrapped. Suits florists, hampers, chocolates, cosmetics sets, a
+  menu. The making is the page; the order is what they made.
+- **A counter in the evening.** The room itself, with what is on offer standing where it would. Suits
+  bakeries, delicatessens, a gallery's shop.
+
+## Fashion
+
+What sells it is how it moves and how light comes through it, close enough to see the make.
+
+- **Cloth as a place.** Start from `silk`: lengths of it hung in a dark hall, which part as the
+  camera reaches them and end at the finished piece. Suits a house, a mill, a season's colours.
+- **The stone, the metal, the light.** Start from `facet`: one ring, its stone traced through every
+  facet, taken so close that the picture is its inside. Suits jewellers, watchmakers, glassmakers,
+  perfume.
+- **From the pattern to the piece.** Start from `atelier`: flat pieces on the cutter's table that
+  rise, close round the form and are sewn. Suits tailors, shoemakers, bag makers, upholsterers:
+  anyone whose worth is in the making.
+- **A rail of a collection.** Each look on a plain stand in one long room, the hour changing from
+  first to last. Suits a lookbook. Photographs of people stay photographs (`depth.md`): a drawn
+  person is not a model.
+
+## Design and architecture
+
+- **The building before it is built.** Start from `pavilion`: a house by still water, walked from the
+  shore to its end room while the hour changes. Suits architects, developers, hotels. Real sizes,
+  few materials, each true.
+- **A thing that makes itself.** Start from `fold`: one sheet of paper folds along its own lines,
+  closes into a pleated shade and is lit from inside. Suits lighting and furniture designers,
+  packaging, stationers, anyone whose worth is one clever piece of form. The making explains it better than a
+  paragraph can.
+- **The making of one print.** Start from `letterpress`: type locked up, inked, pressed and peeled.
+  Suits printers, type foundries, publishers, ceramics, any craft with a single best moment. Find that
+  moment first and build the page round it.
+- **A hang.** Start from `gallery` for a room a project, and from `desk` for one person's table.
+
+## Software
+
+Nothing to photograph, so give it a place whose parts are the product's own parts. Say what each
+stands for in the copy. The real screens go in when the visitor is ready to believe them (`device`).
+
+- **What it keeps safe.** Start from `vault`: a door, its works, and one small lit box inside. Suits
+  security, banking, backups, identity.
+- **How fast it is.** Start from `silicon`: a flight low over a board, a pulse racing the visitor to
+  the processor. Suits infrastructure, databases, chips, anything measured in milliseconds.
+- **The interface itself.** Start from `panes`: a screen that turns out to be a stack of glass, each
+  pane a part of the product. Suits an app with a face worth showing. Draw the owner's own screens
+  on it.
+- **What it connects.** Start from `network`: one message followed from end to end.
+- **What it runs.** Start from `factory` for a process with stages, `orbit` for what watches from
+  above.
+
 ## By trade
 
 Where to begin for a brief that names its trade and little else.
@@ -272,12 +341,19 @@ Where to begin for a brief that names its trade and little else.
 | A drinks or food brand | A product: `can`, or a bottle or jar form | The product on the counter of a built place; a film of the pour |
 | A cafe, restaurant or shop | A world from the real room (`cafe`, `street`) | A scan of the room if it must be recognised; a film page for the food |
 | A hotel, a let, a venue | A captured place (`courtyard`) | A built world of the grounds with one scanned room |
-| An architect or developer | A film of the fly-through (`film`) | A built world of the site for the pages the film does not cover |
-| A software company | A world that shows what moves (`network`, `factory`) | A `device` page with the real screens |
+| An architect or developer | The building, walked (`pavilion`), or a film of their own fly-through (`film`) | A built world of the site for the pages the film does not cover |
+| A software company | What it keeps, moves or connects as a place (`vault`, `silicon`, `network`) | A `device` or `panes` page with the real screens |
+| A shop with one thing to choose | The thing built to order (`cycle`) | It in the place it will be used |
+| A shop with many | A shelf to look through (`records`), or a set the visitor puts together (`bouquet`) | The shop itself (`cafe`, `street`) |
+| A fashion house, a mill | Cloth as a place (`silk`), or from the pattern to the piece (`atelier`) | Their photographs in depth (`vista`) |
+| A jeweller, a watchmaker | The piece, close (`facet`, `watch`) | The bench it is made at (`desk`) |
+| A perfumer, a glassmaker | The bottle and what is in it (`scent`) | The garden it comes from (`glasshouse`) |
+| A camera, audio or lighting maker | The thing taken apart along its axis (`aperture`) | |
+| A forge, a pottery, a printer | The making, to its best moment (`forge`, `letterpress`) | Their workshop, scanned (`courtyard`) |
 | A maker, a repairer | A thing taken apart (`watch`) | Their bench as a world (`desk`), or scanned |
 | A boxed or gift product | A product: `carton` | The street it is delivered to |
 | A person (a portfolio) | A world out of their own things (`desk`, `valley`) | A `device` page for screen work |
-| A studio, a consultancy | A world of how they work (`factory`, `harbour`) | |
+| A studio, a consultancy | A world of how they work (`factory`, `harbour`), or one sheet of paper (`fold`) | |
 | A gallery, an artist | A world that is the hang (`gallery`) | Pictures that ripple in the scene; a scan of the real room |
 
 ## Choosing
@@ -295,22 +371,43 @@ Where to begin for a brief that names its trade and little else.
   open country with hundreds of trees the dearest. Every example holds sixty pictures a
   second on a desktop; measure on a weak machine before promising it (`performance.md`).
 
-## What the starter does not do yet
+## Where each thing has been done
 
-Say so when a brief needs one of these, and build it for that site. Two things once on this
-list are now built: **parts that turn on a hinge**, slide, spin or come apart are the `moving`
-kit (`moving-parts.md`), and **words in the world** are an `ASSETS` entry with `text`
-(`architecture.md`).
+The starter has ground, water, sky, air, plants, clouds, letters, forty-one materials and the kits. What
+goes past them was built for one example, in files that can be taken whole. Each opens with a comment
+that says what it does and which numbers it goes by; its journey and `world.js` show it in use. The files
+are under `worlds/<name>/files/components/journey/`.
 
-- **Things that move as a body**: fish in shoals, birds in a flock. The air (`AIR`, built) has
-  points that drift each on its own (held round the camera, in a band of heights, or `at` one
-  place); a flock wants a few instanced shapes that keep together, in
-  a page's `Scene`, moved from the scene's clock.
-- **Waves that move the surface**: the water's waves are in its light only, and the sheet stays
-  flat. A swell that lifts boats needs the boats moved with it.
-- **People and animals**: none are built. Simple figures can be made with the builder; likenesses
-  need models.
-- **Things that bend**: cloth, a flag, a page turning as paper does, a cable swinging. The
-  `moving` kit moves rigid parts about a pivot; what bends needs its own geometry moved point
-  by point in a page's `Scene`.
-- **Sound**: none. If the brief wants it, it starts on a tap and is off by default.
+| For | Read |
+|---|---|
+| A shoal of fish, one swimming animal, light under water | `reef`: `reef/fish.js`, `reef/turtle.js`, `reef/water.js` |
+| Birds on the wing | `harbour`: `world/Flock.js`, `world/gull.js` |
+| A tide that comes in, a swell that lifts boats, wet stone where the sea has been | `harbour`: `world/tide.js`, `world/sea.js`, `world/fleet.js`; `device`: `world/water.js`, `world/wet.js` |
+| Clear shallow water and the net of light under it | `scent`: `scent/water.js` |
+| Cloth: hung in a draught, made into a dress, cut and sewn, a stage curtain | `silk`: `world/cloth.js`, `world/Gown.js`; `atelier`: `world/tailoring.js`, `world/Coat.js`; `cinema`: `world/curtain.js` |
+| Paper that bends, folds or wraps | `letterpress`: `world/sheet.js`; `fold`: `world/pleats.js`, `world/Paper.js`; `bouquet`: `bouquet/wrap.js` |
+| Coffee, tea or water poured | `cafe`: `bar/pour.js`; `carton`: `tea/` |
+| Glass and cut stones that really bend the light, and the light they throw | `scent`: `scent/glass.js`; `facet`: `facet/stone.js`, `facet/net.js`; `bouquet`: `bouquet/vase.js` |
+| Panes of glass one behind another | `panes`: `panes/glass.js` |
+| Chrome that shows its own room | `cafe`: `bar/reflect.js` |
+| Wet asphalt at night, neon, shops that light one after another | `street`: `world/road.js`, `world/neon.js`, `world/strike.js` |
+| Lamps by the dozen with a few real lights | `temple`: `world/Lanterns.js`; `cinema`: `world/lit.js` |
+| Rain on a window with a town behind it | `desk`: `desk/rain.js`; `bouquet`: `bouquet/rain.js` |
+| Moss, boughs, a birch, a palm house, cut flowers | `temple`: `world/Moss.js`, `world/foliage.js`; `pavilion`: `world/birch.js`; `glasshouse`: `world/plants.js`, `world/lily.js`; `bouquet`: `bouquet/flowers.js` |
+| Hot metal, sparks, an arc that does not flash | `forge`: `world/forging.js`, `world/temper.js`; `factory`: `world/weld.js`, `world/glow.js` |
+| Smoke, spray, steam | `harbour`: `world/Puffs.js`; `carton`: `tea/Steam.js` |
+| Light that runs along a line | `silicon`: `world/circuit.js`, `world/Board.js`; `network`: `world/fibre.js`, `world/Forest.js` |
+| Wires and threads finer than a pixel | `railway`: `world/Wires.js`; `network`: `world/rods.js` |
+| A planet, a sunrise from orbit | `orbit`: `world/planet.js` |
+| A moving picture on a screen in the scene | `cinema`: `world/film.js`; `device`: `world/live.js` |
+| Handwriting and ink as it dries | `desk`: `desk/script.js`, `desk/ink.js` |
+| Words of the page that a thing in the scene stands in front of | `vault`: `world/Behind.js`; `scent`: `scent/title.js` |
+| A thing the visitor orders, picks or puts together | `cycle`: `cycle/Order.js`, `cycle/hang.js`; `records`: `shop/`; `bouquet`: `bouquet/choice.js` |
+
+## What nothing here does
+
+Say so when a brief needs one of these, and build it for that site.
+
+- **People.** None are built, and a likeness needs a model. Show what people have left: a cup, a coat, an
+  open book, a lit window.
+- **Sound.** None. If the brief wants it, it starts on a tap and is off by default.

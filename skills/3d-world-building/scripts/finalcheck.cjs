@@ -13,19 +13,7 @@ const ALL = site.routes("")
   const errors = []
   page.on("pageerror", (error) => errors.push("PAGE " + error.message.slice(0, 200)))
   page.on("console", (message) => { if (message.type() === "error") errors.push("CONSOLE " + message.text().slice(0, 200)) })
-  // The scene's own pictures: a clear of the canvas itself, not of a texture it draws into.
-  await page.addInitScript(() => {
-    window.__pictures = 0
-    const proto = WebGL2RenderingContext.prototype
-    let target = null
-    const bind = proto.bindFramebuffer
-    proto.bindFramebuffer = function (where, buffer) { if (where !== 0x8ca8) target = buffer; return bind.call(this, where, buffer) }
-    const clear = proto.clear
-    proto.clear = function (mask) { if (!target && this.canvas?.closest?.(".journey-stage")) window.__pictures++; return clear.call(this, mask) }
-    // A film page (the film kit) draws its frames on a 2D canvas, and only when the frame changes.
-    const draw = CanvasRenderingContext2D.prototype.drawImage
-    CanvasRenderingContext2D.prototype.drawImage = function (...args) { if (this.canvas?.closest?.(".journey-film")) window.__pictures++; return draw.apply(this, args) }
-  })
+  await page.addInitScript(site.pictures)
   const rate = async (ms) => {
     const before = await page.evaluate(() => window.__pictures)
     await page.waitForTimeout(ms)

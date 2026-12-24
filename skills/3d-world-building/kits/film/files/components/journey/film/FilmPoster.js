@@ -1,5 +1,4 @@
 import { asset } from "../asset"
-import "./film.css"
 
 // A film page's first frame, as a real <img> in the page the server sends: it is the largest
 // thing on the first screen, so the browser fetches it first and the page is whole before any

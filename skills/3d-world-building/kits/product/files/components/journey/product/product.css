@@ -7,14 +7,26 @@
   width: 100%;
   height: 100%;
   inset: 0;
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 0.5s ease-out;
 }
 
-.journey-picture {
+.journey-backdrop .journey-illusion[data-drawn] {
+  opacity: 1;
+}
+
+canvas.journey-picture {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 4;
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Where a product can be turned by hand, a finger drawn sideways is for the product: a browser would take it
+   for a scroll and call the drag off. Drawn up or down it scrolls the page as ever. */
+html[data-journey-turns] body {
   touch-action: pan-y pinch-zoom;
 }
 

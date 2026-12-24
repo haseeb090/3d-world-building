@@ -1,6 +1,6 @@
 /* The device check's report (DeviceCheck.js), shown only with ?devicecheck. Every colour is the
-   theme's. A part over the page stays under the site's header and the palette picker (they stand
-   outside the shell), so the report keeps between the two. */
+   theme's. A part over the page stays under the site's header and the palette picker, so the report
+   keeps between the two. */
 .journey-devicecheck {
   position: fixed;
   z-index: 10;

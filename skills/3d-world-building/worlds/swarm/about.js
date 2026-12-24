@@ -1,35 +1,37 @@
-import { CLOUD, EVERYTHING } from "../world/world.js"
-import { rail, timeline, toward } from "./rig.js"
+import { CLOUD, EVERYTHING, SHAPE } from "../world/world.js"
+import { phoneStop, rail, timeline, toward } from "./rig.js"
 
-// A second page: the globe, blown apart into a loose cloud and gathered again, seen from the
-// side. Every page shares one cloud; this one only holds it at its last shape.
+// A second page: the earth at night, and then a photograph made of its own dust.
 const beats = [
   { key: "intro", chapter: "about" },
   { key: "more", chapter: "about" },
 ]
 const at = timeline(beats)
-const O = CLOUD.at
-// Each view looks a little left of the cloud, so it stands clear of the copy on the left.
-const LOOK = [O[0] - 2.4, O[1], O[2]]
-const NEAR = [5, 2, 11]
-const FAR = [13, 6, 22]
+const GLOBE = [-1.3, 1.2, 9.4]
+const FOREST = [-1.2, 0.2, 13.5]
 
 export const ABOUT = {
   id: "about",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/about.webp",
   beats,
-  chapters: [{ id: "about", label: "About" }],
+  chapters: [{ id: "about", label: "Earth" }],
   camera: [
-    rail(at("intro", 0), NEAR, toward(NEAR, LOOK), 42),
-    rail(at("intro", 0.8), FAR, toward(FAR, LOOK), 42),
-    rail(at("more", 0.3), FAR, toward(FAR, LOOK), 42),
-    rail(at("more", 0.9), NEAR, toward(NEAR, LOOK), 42),
+    rail(at("intro", 0), GLOBE, toward(GLOBE, [-2.1, 1.3, 0]), 42),
+    rail(at("intro", 0.7), [-1.0, 1.1, 9.1], toward(GLOBE, [-2.1, 1.3, 0]), 42),
+    rail(at("more", 0.4), FOREST, toward(FOREST, [-1.0, -0.4, 0]), 42),
+    rail(at("more", 0.95), [-0.6, 0.1, 13.1], toward(FOREST, [-1.0, -0.4, 0]), 42),
+  ],
+  // On a phone the earth's middle stands a little to the right, and the forest is seen where the
+  // light comes through it.
+  cameraPortrait: [
+    ...phoneStop([-0.5, 0, 0], 13.4, 0, 1.5, at("intro", 0), at("intro", 0.7), 46),
+    ...phoneStop([2.3, 0, 0], 12.5, 0.14, 0.4, at("more", 0.4), at("more", 0.95), 46),
   ],
   poses: {
-    swarm: [
-      [at("intro", 0.1), { shape: 4, scatter: 0, turn: 0 }],
-      [at("intro", 0.75), { scatter: 1, turn: 0.8 }],
-      [at("more", 0.35), { scatter: 1, turn: 1.4 }, "linear"],
-      [at("more", 0.85), { scatter: 0, turn: 2 }],
+    [CLOUD.id]: [
+      [at("intro", 0.6), { shape: SHAPE.globe, turn: [0.62, 0, -0.3], blur: 0.02, focus: -3 }],
+      [at("more", 0.45), { shape: SHAPE.photo, turn: [0, 0, 0], focus: 0 }],
     ],
   },
   daylight: [[0, 0]],

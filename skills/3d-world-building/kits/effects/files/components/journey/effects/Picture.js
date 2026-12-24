@@ -1,5 +1,4 @@
 import { asset } from "../asset"
-import "./effects.css"
 
 // A picture of the page's own that the scene draws where it lies (world/Pictures.js), so it can
 // ripple under the pointer, lean with the scroll and arrive with a wipe. It is a real <figure>

@@ -2,19 +2,26 @@
 // example shows: replace every word with the subject's own, from the brief.
 export const HOME_COPY = {
   hero: {
-    title: "A station, in orbit",
-    lede: "An example world with no ground at all: a station over a planet, one hard sun, and a capsule coming in to dock.",
-    action: ["A second page", "/about"],
+    title: "Once round the planet",
+    lede: "A station in low orbit, and the ground turning under it. Scroll, and it goes from day into night and out again.",
+    action: ["Look from above", "/about"],
   },
-  ring: ["Any shape three.js has", "The builder takes any of three.js's own shapes as well as its own, so a ring is one line. Everything fixed is still merged into one, and drawn at once."],
-  panels: ["Repeats are loops", "Twelve panels, their frames and masts are a short loop. A world built in code changes by changing a number, not by modelling again."],
-  dock: ["End somewhere", "A ride should finish at a place that means the visitor's next step. This is where the call to action goes."],
+  hull: ["The way in", "A ring reaches out on six rods, and three petals bring the other ring true. Then twelve latches close."],
+  night: ["The night side", "Towns string themselves along coasts and rivers. In the lookout under the station, the lights are on."],
+  dawn: ["Sixteen sunrises a day", "The sun breaks over the rim, and its light runs down the wings through their gold film.", ["Look from above", "/about"]],
 }
 
 export const ABOUT_COPY = {
   intro: {
-    title: "A second page",
-    lede: "The same station, from beyond its back. The scene did not reload to get here: it cut to this page's ride under the loader.",
+    title: "All of it is worked out here",
+    lede: "No map was downloaded. The coasts, the rivers, the storm and every town at night are drawn once, on your own graphics card, as the page opens.",
   },
-  more: ["Three files make a page", "A journey, a route that holds the copy, and the page with its metadata.", ["Back to the approach", "/"]],
+  more: ["Built in code", "White panels, stitched blankets, gold film and forty metres of truss are plain shapes in one file. The cells are drawn by a few lines of arithmetic.", ["Back to the start", "/"]],
+}
+
+// What an address that is not there says (app/not-found.js).
+export const LOST_COPY = {
+  title: "Nothing out here",
+  lede: "There is no page at this address. The station is overhead.",
+  action: ["Back to the station", "/"],
 }

@@ -3,7 +3,6 @@
 import { useEffect } from "react"
 import { getRide } from "../store"
 import { insetAt } from "./arrive"
-import "./arrival.css"
 
 // A scene that draws in from the screen's edges as the page goes on. A journey that gives
 //

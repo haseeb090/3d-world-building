@@ -1,26 +1,26 @@
+// The words of each page, keyed like its journey's beats. Placeholder copy that says what the
+// example shows: replace every word with the subject's own, from the brief.
 export const HOME_COPY = {
   hero: {
-    sheet: true,
-    title: "Across the high viaduct",
-    lede: "A red train, five stone arches and a river fed by the snowfields. Follow the line to the little station on the far bank.",
-    action: ["Walk down to the river", "/about"],
+    title: "Over the high viaduct",
+    lede: "A red train comes out of the rock and crosses seven stone arches, high above a mountain river. Scroll, and it runs.",
+    action: ["Down to the river", "/about"],
   },
-  viaduct: ["Five spans of stone", "From the valley floor you can see through every arch. A pale wedge of stone marks the crown of each one."],
-  carriage: [
-    "The mountain train",
-    "The cab leads in vermilion. Behind it, two coaches carry a ribbon of cream past the spruce and the high snowfields.",
-  ],
-  platform: ["The mountain halt", "A timber shelter stands at the end of the crossing. Two benches face the tracks beneath its red roof."],
+  viaduct: ["One line through the valley", "From up here the train is a red thread. The river has the floor of the gorge, so the line keeps to its rim, among the larches."],
+  carriage: ["Four cars on a curve", "The locomotive leads and three coaches follow, each turning on its own two bogies, so the train bends as the stone does."],
+  platform: ["The halt in the larches", "Geraniums at the windows, milk for the next train, and a clock that nobody hurries for."],
 }
 export const ABOUT_COPY = {
   intro: {
-    sheet: true,
-    title: "From the riverbank",
-    lede: "The water bends around the foot of the viaduct. Look up through the stonework and the red coaches appear against the snow.",
+    title: "Down at the river",
+    lede: "The same seven arches from the gravel under them. Every pier stands on the rock of the gorge and widens to its foot.",
   },
-  more: [
-    "A line across the valley",
-    "From the far bank the whole train fits in one view. Beyond the last arch, the rails settle back into the hillside.",
-    ["Return to the crossing", "/"],
-  ],
+  more: ["Round the bend", "The arches stand on a curve, so that the line can leave the tunnel on one side and follow the slope on the other.", ["Back to the crossing", "/"]],
+}
+
+// What an address that is not there says (app/not-found.js).
+export const LOST_COPY = {
+  title: "No train stops here",
+  lede: "There is no page at this address. The line runs over the viaduct.",
+  action: ["Back to the line", "/"],
 }

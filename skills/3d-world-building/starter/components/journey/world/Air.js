@@ -29,7 +29,7 @@ import { GLOW } from "./style"
 //   opacity how much they show, 0..1
 //   maxPx   the largest a point may be drawn, in CSS pixels, before it fades: one that drifts
 //           up to the lens would otherwise be a soft blot across the view (dots 20, rings 28;
-//           streaks and flakes are not held, they are meant to pass close)
+//           streaks and flakes pass close, and are drawn no larger than 48 but do not fade)
 //   swirl   turns a second: with `at`, the set is a whirl round the upright line through `at`
 //           and not a drift (leaves caught in a corner, sparks over a forge, bubbles from a
 //           vent). The box is its size: as wide and deep as its top, as tall as it stands.
@@ -62,6 +62,7 @@ const VERTEX = /* glsl */ `
   uniform float uSize;
   uniform float uScale;
   uniform float uMaxPx;
+  uniform float uMost;
   uniform vec3 uCentre;
   uniform vec3 uBox;
   uniform vec2 uSwirl;
@@ -105,7 +106,7 @@ const VERTEX = /* glsl */ `
     vFade *= 1.0 - smoothstep(uMaxPx * 0.6, uMaxPx, px);
     vPhase = phase * 7.0 + uTime * (1.1 + aSeed.y * 1.4);
     gl_Position = projectionMatrix * view;
-    gl_PointSize = min(px, 48.0);
+    gl_PointSize = min(px, uMost);
   }
 `
 
@@ -181,6 +182,7 @@ export default function Air({ set, look, lite, index = 0 }) {
         uSize: { value: kind.size },
         uScale: { value: 600 },
         uMaxPx: { value: kind.maxPx ?? MAX_PX[kind.shape] ?? 20 },
+        uMost: { value: 48 },
         uCentre: { value: new THREE.Vector3() },
         uBox: { value: new THREE.Vector3(...kind.box) },
         uSwirl: { value: new THREE.Vector2(kind.at ? kind.swirl || 0 : 0, kind.funnel ?? 0.7) },
@@ -219,6 +221,7 @@ export default function Air({ set, look, lite, index = 0 }) {
     if (kind.band) uniforms.uCentre.value.y = (kind.band[0] + kind.band[1]) / 2
     uniforms.uScale.value = (state.size.height * state.viewport.dpr) / (2 * Math.tan((camera.fov * Math.PI) / 360))
     uniforms.uMaxPx.value = (kind.maxPx ?? MAX_PX[kind.shape] ?? 20) * state.viewport.dpr
+    uniforms.uMost.value = Math.max(48, kind.maxPx ?? 0) * state.viewport.dpr
     const from = look.current
     uniforms.uLit.value = THREE.MathUtils.clamp(from.light * 0.42 + from.ambient * 0.45, 0.12, 1.3)
     uniforms.uOpacity.value = (kind.opacity ?? 1) * (kind.night ? THREE.MathUtils.smoothstep(GLOW.value, 0.35, 0.9) : 1)

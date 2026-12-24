@@ -8,19 +8,18 @@ import { HOME } from "../journeys/home"
 import { showVariant } from "../product/accent"
 import { besideVariant, choiceOf } from "../product/choice"
 import { layFlat } from "../product/wrap"
-import "../product/product.css"
-import { createLook, resolveLook } from "../shared/look"
 import { atRest, springStep } from "../spring"
-import { getRide, holdAsset, hushClick, stirScene, stirShadows } from "../store"
-import { coldPatch, creasePatch, labelPatch, lensHole, makeFinish, patch } from "./finish"
+import { getRide, holdAsset, hushClick, stirScene, stirShadows, turnShadows } from "../store"
+import { coldPatch, creasePatch, inRoom, labelPatch, lensHole, makeFinish, patch, pressedPatch, reliefMap } from "./finish"
 import { labelGeometry, makeForm } from "./forms"
 import { boxFlaps, fitLabel, frontTurn, glassOf, unionFit, wallOf } from "./shapes"
 import { checkProducts } from "./goods"
 import { applyPose, poseTrack } from "./pose"
-import { BOXES, sharedStudio } from "./studio"
+import { createGlass, inWorld } from "./style"
+import { whole } from "./surfaces"
 
 // The product kit's scene part: the world's PRODUCTS, each a real thing on the stage, built from
-// a form (forms.js) and the owner's flat artwork, lit by a studio of its own (studio.js):
+// a form (forms.js) and the owner's flat artwork, in the world's own light and its PANELS (studio.js):
 //
 //   export const PRODUCTS = [{
 //     id: "can",                     the name a journey's `poses` uses
@@ -83,8 +82,8 @@ import { BOXES, sharedStudio } from "./studio"
 //                     home to the nearest whole turn, as a drag does
 //
 // Reduced motion: the scene shows each beat's midpoint, so the pose there; a drag turns it with
-// no coasting, and a change of picture is a cut. Lite: no anisotropy and fewer drops; the
-// shadow under it is a little darker, standing in for the shadows lite does not draw.
+// no coasting, and a change of picture is a cut. Lite: glass that does not bend, and fewer drops.
+// With no graphics card the shadow under it is a little darker, standing in for those not drawn.
 
 // What each product is doing now, for the cut-outs (Sprites.js) and anyone else in the scene.
 export const LIVE = new Map()
@@ -181,13 +180,15 @@ function hit(items, x, y, camera) {
 }
 
 // Everything one product is drawn with, made once.
-function build(product, { envMap, envTurn, lite }) {
+function build(product, { lite, shadows, room }) {
   const { shape, parts } = makeForm(product.form, product)
   const scale = product.height / shape.size[1]
   const root = new THREE.Group()
   const inner = new THREE.Group()
   inner.scale.setScalar(scale)
   root.add(inner)
+  // Glass as thick as a bottle's, in the form's own millimetres; its colour deepens over the world's metres.
+  const refract = ({ color, clear, rough }) => createGlass({ color, rough, thick: 4, deep: scale * (clear ? 90 : 14), lite, vertexColors: false })
   const finishes = typeof product.finish === "string" || product.finish?.kind ? { body: product.finish } : product.finish || {}
   const uniforms = {
     uPeel: { value: 0 },
@@ -222,8 +223,14 @@ function build(product, { envMap, envTurn, lite }) {
     const label = part.role === "label" || part.role === "screen"
     const maps = {}
     if (label && product.maps) for (const name of Object.keys(MAP_SLOTS)) if (product.maps[name]) maps[name] = name === "normal" ? flat(128, 128, 255) : flat(255, 255, 255)
-    const material = makeFinish(spec, { envMap, envTurn, lite, maps })
+    // (A printed face reads up to fourteen pictures as it is, and stands up: the floor's mirror is not for it.)
+    const material = makeFinish(spec, { light: label ? (made) => inWorld(made, { mirror: false }) : inWorld, refract, maps })
     if (material.isMeshPhysicalMaterial && !material.transparent) material.side = THREE.DoubleSide
+    if (part.relief) {
+      material.normalMap = reliefMap(part.relief, lite ? 256 : 512)
+      patch(material, "pressed", pressedPatch)
+    }
+    if (room && !label) inRoom(material)
     if (product.cold && shape.kind === "turned" && ["body", "label"].includes(part.role)) patch(material, part.wrap ? "cold-peel" : "cold", coldPatch(uniforms, { peel: Boolean(part.wrap) }))
     if (label) {
       material.map = BLANK
@@ -241,8 +248,8 @@ function build(product, { envMap, envTurn, lite }) {
         patch(material, "picture", labelPatch(uniforms, { peel: false }))
       }
     }
-    const mesh = new THREE.Mesh(part.geometry, material)
-    mesh.castShadow = product.shadow !== false && !label && !material.transparent
+    const mesh = new THREE.Mesh(whole(part.geometry), material)
+    mesh.castShadow = product.shadow !== false && !label && !material.transparent && !material.transmission
     mesh.receiveShadow = true
     mesh.renderOrder = label ? 1 : 0
     // part -> its way apart -> its hinge -> the mesh, so each can be moved without the others.
@@ -280,7 +287,7 @@ function build(product, { envMap, envTurn, lite }) {
   }
   // The soft shadow under its foot, on whatever it stands on.
   if (product.shadow !== false) {
-    const dark = typeof product.shadow === "number" ? product.shadow : lite ? 0.6 : 0.42
+    const dark = typeof product.shadow === "number" ? product.shadow : shadows ? 0.62 : 0.8
     const material = new THREE.MeshBasicMaterial({ map: shadowTexture(), color: "#000000", transparent: true, depthWrite: false, opacity: dark, toneMapped: false })
     const footprint = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), material)
     const wide = shape.size[0] * scale * 1.9
@@ -288,10 +295,10 @@ function build(product, { envMap, envTurn, lite }) {
     footprint.scale.set(wide, 1, deep)
     footprint.renderOrder = -1
     item.shadow = { mesh: footprint, dark, floor: product.at[1] + 0.002, wide, deep }
-    // The lighter picture works out no shadows: a longer, fainter one laid away from the
-    // studio's key light stands in for the shadow the thing would cast.
-    if (lite) {
-      const away = new THREE.Vector3(-BOXES[0].at[0], 0, -BOXES[0].at[2]).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), envTurn)
+    // Where no shadows are worked out a longer, fainter one laid away from the studio's key light
+    // stands in for the one the thing would cast.
+    if (!shadows) {
+      const away = new THREE.Vector3(0.8, 0, -0.6)
       const cast = new THREE.Mesh(footprint.geometry, new THREE.MeshBasicMaterial({ map: shadowTexture(), color: "#000000", transparent: true, depthWrite: false, opacity: dark * 0.55, toneMapped: false }))
       cast.renderOrder = -2
       cast.rotation.y = Math.atan2(away.x, away.z)
@@ -303,7 +310,7 @@ function build(product, { envMap, envTurn, lite }) {
 
 export default function Products({ world, lite }) {
   const list = world.PRODUCTS
-  const { gl, camera, scene } = useThree()
+  const { gl, camera } = useThree()
   const made = useMemo(() => {
     if (!list?.length) return null
     const wrong = checkProducts(list)
@@ -311,17 +318,14 @@ export default function Products({ world, lite }) {
       console.warn(`PRODUCTS left out: ${wrong.join("; ")}`)
       return null
     }
-    const look = resolveLook(createLook(), "journey", 1)
-    const envMap = sharedStudio(gl, { key: look.key, sky: look.skyHorizon, bounce: look.bounce })
-    const envTurn = world.STUDIO?.turn || 0
-    const items = list.map((product) => build(product, { envMap, envTurn, lite }))
+    const items = list.map((product) => build(product, { lite, shadows: gl.shadowMap.enabled, room: world.SET?.some((piece) => piece.tones) }))
     const group = new THREE.Group()
     for (const item of items) {
       group.add(item.root)
       if (item.shadow) group.add(item.shadow.mesh)
       if (item.shadow?.cast) group.add(item.shadow.cast.mesh)
     }
-    return { items, group, envMap, click: getRide().click }
+    return { items, group, click: getRide().click }
     // A world's products are fixed: made once, like everything else in the scene.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -459,6 +463,7 @@ export default function Products({ world, lite }) {
       window.removeEventListener("pointercancel", up)
       window.removeEventListener("keydown", key)
       grab(null)
+      made.turns = document.documentElement.toggleAttribute("data-journey-turns", false)
     }
   }, [made, camera])
 
@@ -479,6 +484,15 @@ export default function Products({ world, lite }) {
     const journey = ride.journey || HOME
     if (journey.film) return
     const dt = Math.min(delta, 0.1)
+    // A page begins with each product as its own poses have it: with nothing only the last page's spoke of
+    // (a `spin`), and not part of the way round a turn by the clock, or by the visitor's hand.
+    if (made.journey !== journey) {
+      for (const item of made.items) {
+        item.pose = {}
+        Object.assign(item.spin, { offset: 0, speed: 0 })
+      }
+    }
+    made.journey = journey
     // A click not yet seen, where it fell in the window, and the product it fell on.
     const fresh = ride.click !== made.click
     made.click = ride.click
@@ -491,6 +505,7 @@ export default function Products({ world, lite }) {
     const peeked = tap && !ride.pointerLive && hit(lensed, tap[0], tap[1], camera)
     if (peeked) peeked.peek = { until: state.clock.elapsedTime + PEEK, at: [ride.click[0], ride.click[1]] }
     state.gl.getDrawingBufferSize(BUFFER)
+    let turns = false
     for (const item of made.items) {
       let track = item.tracks.get(journey)
       if (!track) {
@@ -498,6 +513,7 @@ export default function Products({ world, lite }) {
         item.tracks.set(journey, track)
       }
       const pose = track(ride.t, item.pose)
+      turns ||= Boolean(item.product.drag) && pose.drag > 0.5
       applyPose(item.root, pose)
       spin(item, pose, dt, ride.still)
       // The label's `front` faces the camera at turn 0: the picture on show's own arc.
@@ -578,6 +594,8 @@ export default function Products({ world, lite }) {
       now.height = item.product.height * (typeof pose.scale === "number" ? pose.scale : 1)
       LIVE.set(item.product.id, now)
     }
+    // While one may be turned by hand, a finger's sideways stroke is left to it (product.css).
+    if (turns !== made.turns) page.toggleAttribute("data-journey-turns", (made.turns = turns))
   }, -4)
 
   return made ? <primitive object={made.group} /> : null
@@ -655,17 +673,17 @@ function spin(item, pose, dt, still) {
   const state = item.spin
   if (still) state.speed = 0
   if (!still && pose.rock > 0 && Math.abs(state.speed) <= 0.01) {
-    // To and fro by the scene's clock (`rock`, radians each way), slowly: light runs across foil
+    // To and fro by the page's clock (`rock`, radians each way), slowly: light runs across foil
     // and varnish as it goes. It eases into the swing, so there is no jump where a pose asks.
     const aim = pose.rock * Math.sin(performance.now() / 1000 * 0.7)
     state.offset += (aim - state.offset) * (1 - Math.exp(-dt * 2))
-    stirShadows()
+    turnShadows()
   } else if (!still && pose.spin > 0 && Math.abs(state.speed) <= 0.01) {
     // A slow turn of its own, by the scene's clock, while the pose asks for one (`spin`). It
     // lingers on the view the pose gives, at half its pace there and twice it past the back,
     // so the face is what a visitor mostly sees.
     state.offset += pose.spin * 1.25 * (1 - 0.6 * Math.cos(state.offset)) * dt
-    stirShadows()
+    turnShadows()
   } else if (Math.abs(state.speed) > 0.01) {
     state.offset += state.speed * dt
     state.speed *= Math.exp(-dt * 2.4)
@@ -723,7 +741,7 @@ function layLabel(item) {
   if (was && Math.abs(was.arc - fit.arc) < 1e-3 && Math.abs(was.band[0] - fit.band[0]) < 0.05 && Math.abs(was.band[1] - fit.band[1]) < 0.05) return
   // The form's own geometry is shared between products; this one gets a label of its own.
   if (entry.laid) entry.mesh.geometry.dispose()
-  entry.mesh.geometry = labelGeometry(item.shape, fit)
+  entry.mesh.geometry = whole(labelGeometry(item.shape, fit))
   entry.mesh.geometry.computeBoundingSphere()
   entry.laid = true
   item.fit = fit

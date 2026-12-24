@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react"
 import { asset } from "../asset"
 import { ramp } from "../journeys/rig"
 import { lookNumber } from "../light"
+import { placeNote } from "../placeNote"
 import { getRide, setReady, setUi, stepRide } from "../store"
 import { cover, cropAt, filmStep, fitTop, frameAt, frameCount, frameUrl, keepFor, letGo, nearest, nextFetch, onScreen, stopFrames } from "./frames"
-import "./film.css"
 
 // A film played by the scroll: a journey whose `film` is set (frames.js says what it holds) is
 // drawn here, frame by frame, on a 2D canvas behind the page. No WebGL is asked for, and a site
@@ -23,13 +23,9 @@ import "./film.css"
 // frames of a move is a double image.
 //
 // A weak machine (lite) and one with no WebGL take the half-size set where there is one, and
-// decode at half size where there is not. Reduced motion fetches and shows the frames at the
-// stops alone, and cuts between them.
-
-const smooth = (from, to, x) => {
-  const k = Math.min(1, Math.max(0, (x - from) / (to - from)))
-  return k * k * (3 - 2 * k)
-}
+// decode at half size where there is not. The frame such a film rests on is looked at, though: that
+// one is fetched whole, and laid over the canvas until the film moves on (not with data saving on).
+// Reduced motion fetches and shows the frames at the stops alone, and cuts between them.
 
 // A frame as a bitmap `width` pixels wide (its own width where none is given). A drawing (SVG)
 // has no size of its own to keep, so it is drawn at the size it is shown at.
@@ -138,60 +134,11 @@ function frameStore(set, count, stops, wake) {
   }
 }
 
-// Notes pinned to a point of the frame ([u, v], 0 to 1), written out as the scene writes its own
-// (world/Scene.js): each in its own time once the visitor reaches it, clear of the copy column,
-// turned to whichever side has room. A film moves under them only between stops, so a film's
-// notes belong to its holds.
-function placeNotes(journey, ride, box, crop, width, height, delta, pens, sizes) {
-  const portrait = width < height
-  for (const label of journey.labels || []) {
-    const element = ride.labels.get(label.id)
-    if (!element) continue
-    const t = ride.t
-    const due = t >= label.from
-    const before = pens.get(label.id) || 0
-    const fade = 1 - smooth(label.to - 0.12, label.to, t)
-    const [left, y] = onScreen(label.anchor, box, crop)
-    const column = label.loose ? 0 : ride.clear[1]
-    const clear = column ? smooth(column - 10, column + 36, left) : 1
-    const visible = !(label.wide && portrait) && (due || before > 0) && fade * clear > 0.01 && left > -0.025 * width && left < 1.025 * width && y > 0 && y < height
-    if (!visible) {
-      if (element.style.opacity !== "0") element.style.opacity = "0"
-      if (!due && before > 0) pens.set(label.id, 0)
-      continue
-    }
-    const written = ride.still ? (due ? 1 : 0) : Math.min(1, Math.max(0, before + (due ? delta / (label.kind === "lead" ? 1.15 : 0.8) : -delta / 0.3)))
-    let size = sizes.get(label.id)
-    if (size === undefined) {
-      const words = element.lastElementChild
-      const offset = (name) => parseFloat(element.style.getPropertyValue(name)) || 0
-      size = [Math.max(words?.offsetWidth || 260, words?.firstElementChild?.scrollWidth || 0) + offset("--tx"), (words?.offsetHeight || 56) + offset("--ty") + 4]
-      sizes.set(label.id, size)
-    }
-    let side = label.side
-    const room = size[0] + 28
-    const toRight = width - left
-    const toLeft = left - column
-    if (side === "right" && toRight < room && toLeft > toRight) side = "left"
-    else if (side === "left" && toLeft < room && toRight > toLeft) side = "right"
-    const slide = portrait ? 420 : side === "below" ? 160 : 0
-    const placed = side === "left" ? Math.min(Math.max(left, room), left + slide) : Math.max(Math.min(left, width - room), left - slide)
-    const top = side === "below" ? y : Math.max(y, ride.clear[0] + size[1] + 10)
-    element.style.transform = `translate3d(${placed.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
-    const astray = portrait ? 1 - smooth(24, 64, Math.abs(placed - left)) : 1
-    element.style.opacity = (fade * clear * astray).toFixed(2)
-    if (element.dataset.side !== side) element.dataset.side = side
-    if (written !== before) {
-      pens.set(label.id, written)
-      element.style.setProperty("--draw", written.toFixed(3))
-    }
-  }
-}
-
 export default function FilmStage({ mode, journey }) {
   const film = journey?.film
   const host = useRef(null)
   const canvasRef = useRef(null)
+  const wholeRef = useRef(null)
   // A tall window takes the film's portrait set, where it has one.
   const [tall, setTall] = useState(false)
   useEffect(() => {
@@ -207,6 +154,7 @@ export default function FilmStage({ mode, journey }) {
     if (!film) return
     const stage = host.current
     const canvas = canvasRef.current
+    const whole = wholeRef.current
     const context = canvas.getContext("2d")
     stage.removeAttribute("data-ready")
     setReady(false)
@@ -235,7 +183,27 @@ export default function FilmStage({ mode, journey }) {
     let before = performance.now()
     let frame = 0
     let ready = false
+    let gone = false
     let way = 1
+    let stoodOn = -1 // the frame at the last tick, and how long the film has stood on it
+    let stood = 0
+    let rests = -1 // the frame that is laid over the canvas whole (-1: none)
+
+    const restOn = async (n) => {
+      rests = n
+      whole.removeAttribute("data-up")
+      if (n < 0 || navigator.connection?.saveData) return
+      whole.src = asset(frameUrl(from.frames, n))
+      try {
+        await whole.decode()
+        if (rests === n) whole.setAttribute("data-up", "")
+      } catch {} // (it moved on, or there is no such file: the small one stays)
+    }
+    const show = () => {
+      if (gone) return
+      stage.setAttribute("data-ready", "")
+      setReady(true)
+    }
 
     const tick = (now) => {
       frame = requestAnimationFrame(tick)
@@ -252,7 +220,7 @@ export default function FilmStage({ mode, journey }) {
       const n = Math.round(shown)
       // The canvas at the window's size, in device pixels (one on a weak machine).
       const dpr = Math.min(window.devicePixelRatio || 1, small ? 1 : 2)
-      if (width !== across || width < height !== tallNow || canvas.width !== Math.round(width * dpr)) {
+      if (width !== across || width < height !== tallNow || canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
         across = width
         tallNow = width < height
         canvas.width = Math.round(width * dpr)
@@ -275,12 +243,27 @@ export default function FilmStage({ mode, journey }) {
           stage.dataset.journeyFrame = pick
           if (!ready) {
             ready = true
-            stage.setAttribute("data-ready", "")
-            setReady(true)
+            // (The page opens on the poster, which is whole: from there to a whole one.)
+            if (whole && pick === n) restOn(n).then(show)
+            else show()
           }
         }
       }
-      placeNotes(journey, ride, box, cropOf(drawn), width, height, delta, pens, sizes)
+      if (whole && ready) {
+        stood = n === stoodOn ? stood + delta : 0
+        stoodOn = n
+        if (rests >= 0 && rests !== n) restOn(-1)
+        if (stood > 0.3 && rests !== n) restOn(n)
+      }
+      // Notes pinned to a point of the frame ([u, v], 0 to 1). A film moves under them only between
+      // stops, so a film's notes belong to its holds.
+      for (const label of journey.labels || []) {
+        const element = ride.labels.get(label.id)
+        if (!element) continue
+        const [left, y] = onScreen(label.anchor, box, cropOf(drawn))
+        const seen = left > -0.025 * width && left < 1.025 * width && y > 0 && y < height ? 1 : 0
+        placeNote(label, element, { point: [left, y], seen }, { ride, t: ride.t, width, height, delta, pens, sizes })
+      }
       // The copy takes its tone from the journey's light, as over the scene.
       setUi(lookNumber("journey", ramp(journey.daylight, ride.t), "ui"))
     }
@@ -288,15 +271,22 @@ export default function FilmStage({ mode, journey }) {
     return () => {
       cancelAnimationFrame(frame)
       store.dispose()
+      gone = true
+      rests = -1
+      whole?.removeAttribute("data-up")
       context.clearRect(0, 0, canvas.width, canvas.height)
       setReady(false)
     }
   }, [film, journey, portrait, small])
 
   if (!film) return null
+  // (Laid out as the canvas and the poster are.)
+  const [x, y] = (portrait && film.portrait.focus) || film.focus || [0.5, 0.5]
+  const laid = portrait && film.portrait.fit === "top" ? { objectFit: "contain", objectPosition: "50% 0%" } : { objectPosition: `${x * 100}% ${y * 100}%` }
   return (
     <div ref={host} className="journey-film" aria-hidden="true">
       <canvas ref={canvasRef} />
+      {small && <img ref={wholeRef} alt="" style={laid} />}
     </div>
   )
 }

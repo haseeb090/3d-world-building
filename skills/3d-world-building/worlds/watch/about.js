@@ -27,6 +27,8 @@ const TRAINS = toward(wide, [POINTS.escape[0] - 0.24, POINTS.escape[1], POINTS.e
 
 export const ABOUT = {
   id: "about",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/about.webp",
   beats,
   chapters: [{ id: "about", label: "About" }],
   camera: [

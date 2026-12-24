@@ -1,0 +1,86 @@
+{
+ "width": 1536,
+ "height": 1024,
+ "layers": [
+  {
+   "name": "fall",
+   "image": "fall.webp",
+   "depth": "fall-depth.png",
+   "box": [
+    0.29297,
+    0.0,
+    0.76888,
+    0.59277
+   ],
+   "near": 33.9966,
+   "far": 34.0,
+   "flow": "fall-flow.png"
+  },
+  {
+   "name": "river",
+   "image": "river.webp",
+   "depth": "river-depth.png",
+   "box": [
+    0.07422,
+    0.46094,
+    1.0,
+    1.0
+   ],
+   "near": 2.2728,
+   "far": 26.0,
+   "flow": "river-flow.png"
+  },
+  {
+   "name": "left",
+   "image": "left.webp",
+   "depth": "left-depth.png",
+   "box": [
+    0.0,
+    0.0,
+    0.56576,
+    0.64258
+   ],
+   "near": 3.7758,
+   "far": 24.4302
+  },
+  {
+   "name": "right",
+   "image": "right.webp",
+   "depth": "right-depth.png",
+   "box": [
+    0.50651,
+    0.0,
+    1.0,
+    0.64551
+   ],
+   "near": 6.1906,
+   "far": 22.3882
+  },
+  {
+   "name": "wall",
+   "image": "wall.webp",
+   "depth": "wall-depth.png",
+   "box": [
+    0.0,
+    0.0,
+    0.35482,
+    1.0
+   ],
+   "near": 1.6163,
+   "far": 4.5336
+  },
+  {
+   "name": "moss",
+   "image": "moss.webp",
+   "depth": "moss-depth.png",
+   "box": [
+    0.07161,
+    0.77246,
+    0.5293,
+    1.0
+   ],
+   "near": 1.2507,
+   "far": 1.7046
+  }
+ ]
+}

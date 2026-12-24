@@ -17,8 +17,8 @@ const WORLD = { ...world }
 // draws only when the picture would change.
 //
 // Where it stands: in the box the page keeps for it (`stand`) when the journey frames it there;
-// otherwise beside the copy on a wide window, and over the copy's sheet on a phone. Several
-// products stand in a row, in the order of their `at` across the world.
+// otherwise beside the copy on a wide window, and on a phone in the room over the words that are
+// up. Several products stand in a row, in the order of their `at` across the world.
 export default function IllusionStage({ journey }) {
   const canvas = useRef(null)
   useEffect(() => {
@@ -28,17 +28,16 @@ export default function IllusionStage({ journey }) {
     if (!products.length || !element) return
     const context = element.getContext("2d")
     const images = new Map()
-    let alive = true
+    const settled = new Set() // the labels that have come, or never will
     let dirty = true
     const urls = new Set(products.flatMap((product) => [...(product.variants?.length ? product.variants.map((variant) => variant.label) : [product.label]), ...(product.layers || [])].filter((label) => typeof label === "string")))
     for (const url of urls) {
       const image = new Image()
       image.src = asset(url)
-      image.decode().then(() => {
-        if (!alive) return
-        images.set(url, image)
+      image.decode().then(() => images.set(url, image), () => console.warn(`product picture ${url} was left out`)).then(() => {
+        settled.add(url)
         dirty = true
-      }, () => console.warn(`product picture ${url} was left out`))
+      })
     }
     const items = products.map((product) => ({
       product,
@@ -52,6 +51,7 @@ export default function IllusionStage({ journey }) {
     let last = performance.now()
     let frame = 0
     let drawn = ""
+    let foot = 0 // where a phone's room for it ends
     const tick = (now) => {
       frame = requestAnimationFrame(tick)
       const width = window.innerWidth
@@ -88,17 +88,20 @@ export default function IllusionStage({ journey }) {
         }
         if (item.product.accent) showVariant(item.next && item.fade > 0.5 ? item.next : item.shown)
       }
-      const key = `${ride.t.toFixed(4)}|${width}x${height}|${ride.stand}`
+      // The room it has: beside the copy, or above a phone's words, or the page's own box.
+      const top = Math.max(ride.clear[0], 60) + 16
+      if (portrait) {
+        const free = Math.min(height * 0.62, ...ride.taken.map((line) => line[1]).filter((y) => y > top + 80)) - 24
+        foot = foot && !ride.still && Math.abs(free - foot) > 0.5 ? foot + (free - foot) * Math.min(1, dt * 6) : free
+      }
+      const key = `${ride.t.toFixed(4)}|${width}x${height}|${ride.stand}|${foot.toFixed(1)}`
       if (!dirty && !fading && key === drawn) return
       dirty = false
       drawn = key
       context.setTransform(dpr, 0, 0, dpr, 0, 0)
       context.clearRect(0, 0, width, height)
-      // The room it has: beside the copy, or above a phone's sheet, or the page's own box.
-      const top = Math.max(ride.clear[0], 60) + 16
-      // On a phone the first beat's copy stands higher than the rest: the thing is smaller there.
-      const opening = 1 - Math.min(1, Math.max(0, ride.t - 0.5) * 2)
-      let area = portrait ? [16, top, width - 16, height * (0.54 - 0.21 * opening)] : [Math.max(ride.clear[1], width * 0.4) + 24, top, width - 64, height - 40]
+      // (Words that reach further across than that share the window with it.)
+      let area = portrait ? [16, top, width - 16, foot] : [Math.min(Math.max(ride.clear[1], width * 0.4), width * 0.56) + 24, top, width - 64, height - 40]
       const framed = !portrait && ride.stand && journey.stand ? journey.stand.amount(ride.t) : 0
       if (framed > 0) area = area.map((value, index) => value + (ride.stand[index] - value) * framed)
       const [left, upper, right, lower] = area
@@ -128,15 +131,14 @@ export default function IllusionStage({ journey }) {
         const tall = unit * size
         // The net lies to the right of the box's own place (the front stays where it was).
         const cx = left + room * (index + 0.5) - (tall * sheet) / 2 - (tall * net * (shape.label[0] - W)) / H / 2 + (tall * net * D) / H
-        const foot = lower - (lower - upper) * 0.08
-        drawProduct(context, item.product, { cx, foot, height: tall }, item.pose, art, { cold: item.product.cold })
+        drawProduct(context, item.product, { cx, foot: lower - (lower - upper) * 0.08, height: tall }, item.pose, art, { cold: item.product.cold })
       })
+      // It fades in (product.css) once what is on show has its label on.
+      const label = ({ product, shown: id }) => pictureOf(product, id)
+      if (shown.every((item) => !urls.has(label(item)) || settled.has(label(item)))) element.dataset.drawn = ""
     }
     frame = requestAnimationFrame(tick)
-    return () => {
-      alive = false
-      cancelAnimationFrame(frame)
-    }
+    return () => cancelAnimationFrame(frame)
   }, [journey])
   return <canvas ref={canvas} className="journey-illusion" aria-hidden="true" />
 }

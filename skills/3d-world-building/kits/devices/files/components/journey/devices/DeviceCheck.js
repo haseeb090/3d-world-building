@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react"
 import { getReady, getRide, watchReady } from "../store"
 import { reportLine, reportRows } from "./report"
-import "./devicecheck.css"
 
 // The check a real phone runs on itself. Nothing happens unless the address has ?devicecheck.
 // Then the page waits for its scene, rides itself from top to bottom, and shows what it found on

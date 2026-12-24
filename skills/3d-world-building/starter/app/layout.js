@@ -3,6 +3,7 @@ import SiteFooter from "@/components/site/SiteFooter"
 import SiteHeader from "@/components/site/SiteHeader"
 import { STORE, THEMES, themeStyles } from "@/components/journey/theme"
 import { site } from "@/data/site"
+import { fonts } from "./fonts"
 import "./globals.css"
 
 export const metadata = {
@@ -20,7 +21,7 @@ const asked = `try{var t=new URLSearchParams(location.search).get("theme")||sess
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={fonts || undefined} suppressHydrationWarning>
       <head>
         {/* The theme's colours and fonts, as the variables every stylesheet reads. */}
         <style dangerouslySetInnerHTML={{ __html: themeStyles() }} />

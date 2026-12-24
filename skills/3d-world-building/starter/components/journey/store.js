@@ -14,9 +14,13 @@ const ride = {
   click: null, // the last click not yet dealt with, in the same -1..1 frame as the pointer
   palette: "journey",
   clear: [0, 0], // px the page's own furniture takes: under the header bar, and the copy column
+  taken: [], // px [x0, y0, x1, y1]: the lines of the words that are up, and the rail: no note is written over them
   stand: null, // px box [left, top, right, bottom] the page keeps free for a thing of the scene's
+  copy: null, // where words stand on the picture and how deep it is shaded there (world/filter.js)
+  filter: false, // the scene is drawn as a picture, and lays that shade itself
   lite: false,
   still: false, // reduced motion: one fixed composition per reading beat
+  flat: false, // no scene can be drawn: a still picture stands behind the words
   ui: 0, // 0 = the scene is dark behind the copy, 1 = it is light
   stirred: 0, // when the page last gave the scene something to do (ms, as performance.now)
   light: false, // this machine has shown it cannot carry the full picture: the world draws less (fitMachine)
@@ -30,8 +34,13 @@ const stir = () => {
 }
 
 // Something outside the store gave the scene work to do (a drag on a thing, a picture hovered):
-// it is drawn at its full pace for a while, as after a scroll.
-export const stirScene = () => stir()
+// it is drawn at its full pace for a while, as after a scroll. Under reduced motion it is `owed` one
+// picture, and gets it at once.
+let owed = false
+export const stirScene = () => {
+  owed = true
+  stir()
+}
 
 // A thing of the scene's moved by itself, not with the ride (a product spun by a drag, a part
 // that settles after a click): the shadows are worked out again for that picture
@@ -40,7 +49,12 @@ export const stirScene = () => stir()
 let shadowStirs = 0
 export const stirShadows = () => {
   shadowStirs += 1
-  stir()
+  stirScene()
+}
+// The same for what turns by the scene's own clock, for as long as anyone looks (a product's slow `spin`):
+// its shadows go with it, and a page left alone still comes to rest (drawGap).
+export const turnShadows = () => {
+  shadowStirs += 1
 }
 export const shadowsStirred = () => shadowStirs
 
@@ -65,6 +79,7 @@ export function setJourney(journey) {
   ride.speed = 0
   ride.click = null
   ride.stand = null
+  ride.copy = null
   stir()
   watchers.forEach((watcher) => watcher())
 }
@@ -139,16 +154,31 @@ export function setClear(top, left) {
   stir()
 }
 
+export function setTaken(boxes) {
+  ride.taken = boxes
+  stir()
+}
+
 // The page keeps a box free, beside its copy, for something that stands in the scene; the scene
 // frames that thing into it (a journey's `stand`). Null when the page keeps no such box.
 export function setStand(box) {
   ride.stand = box
 }
 
-export function setFlags({ lite, still }) {
+// The words that are up, and what the picture does behind them: { beat, x, y, wide, high (px, the
+// middle of them and how far round it the shade reaches), edge (1 where the shade runs on to the foot of
+// the window, -1 to its head), depth, head, reach, tint, now }.
+export function setCopy(copy) {
+  ride.copy = copy
+  stirScene()
+}
+
+export function setFlags({ lite, still, flat, filter }) {
+  if (filter !== undefined) ride.filter = filter
   if (lite !== undefined) ride.lite = lite
   if (still !== undefined) ride.still = still
-  stir()
+  if (flat !== undefined) ride.flat = flat
+  stirScene()
 }
 
 export function setUi(value) {
@@ -177,6 +207,7 @@ const CREEP = 12 // a move may always begin and end at this
 const REACH = 0.75 // beats
 function followScroll(delta, portrait) {
   const dt = Math.min(delta, 0.1)
+  if (!(dt > 0)) return // two frames with the same time on them: nothing has moved
   const omega = 2 / SETTLE
   const x = omega * dt
   const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x)
@@ -201,13 +232,24 @@ function followScroll(delta, portrait) {
       ride.speed = (way * cap) / dt
     }
   }
+  // Put to rest outright once the move is too small to see (as drawGap tells it), or the last digit
+  // would go on changing, and with it whatever is worked out again when the ride has moved.
+  if (Math.abs(ride.t - ride.target) < 1e-5 && Math.abs(ride.speed) < 1e-4) {
+    ride.t = ride.target
+    ride.speed = 0
+  }
 }
 
-// The page's progress remains continuous. Only the scene cuts to a reading beat's midpoint.
-const stillTarget = () => Math.floor(ride.target) + 0.5
+// The page's progress remains continuous. Only the scene cuts: to the middle of the beat being read, and
+// for the opening to the view the page opens on, which its words were set against.
+const stillTarget = () => {
+  const beat = Math.floor(ride.target)
+  return beat && beat + 0.5
+}
 let lastDrawWasStill = false
 export function stepRide(delta, portrait) {
   lastDrawWasStill = ride.still
+  owed = false
   if (ride.still) {
     ride.t = stillTarget()
     ride.speed = 0
@@ -240,7 +282,7 @@ const HELD = 500 // ms between pictures while it holds: nothing moves, a late pi
 // the page in a way the scene is not told of. Reduced motion holds wherever nothing is asked.
 export function drawGap(now, { busy, focused, seen }) {
   if (busy || ride.still !== lastDrawWasStill) return 0
-  if (ride.still) return ride.t === stillTarget() ? HELD : 0
+  if (ride.still) return ride.t === stillTarget() && !owed ? HELD : 0
   if (Math.abs(ride.t - ride.target) > 1e-5 || Math.abs(ride.speed) > 1e-4 || now - ride.stirred < TAIL) return CALM
   const quiet = now - Math.max(seen, ride.stirred)
   if (!focused && quiet > LEFT) return HELD

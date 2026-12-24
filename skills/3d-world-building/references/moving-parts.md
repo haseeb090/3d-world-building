@@ -6,7 +6,7 @@ goes back together. The ride moves the parts as it moves the camera, so the visi
 thing open. It also puts words in the world: an engraving, a tag, a sign, in the page's own fonts.
 
 ```bash
-node <skill>/scripts/add-kit.cjs <site> moving      # or: new-site.cjs ... --kits moving
+node <skill>/scripts/add-kit.cjs <site> moving      # or: new-site.cjs ... --kit moving
 ```
 
 `worlds/watch` is the worked example: a pocket watch on a bench whose lid opens on its hinge,

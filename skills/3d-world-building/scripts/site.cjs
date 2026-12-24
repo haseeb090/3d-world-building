@@ -54,6 +54,42 @@ function pages() {
 }
 const luid = { weak: process.env.JOURNEY_LUID_WEAK || config.weak || "", strong: process.env.JOURNEY_LUID_STRONG || config.strong || "" }
 
+// For page.addInitScript: window.__pictures counts the pictures a page has shown, and window.__drawn
+// says when each came. The world is drawn into a picture of its own, which goes to the canvas when it
+// is finished: so the first thing drawn on the canvas itself counts, once for each run of the scene.
+// A film (the film kit) puts its frames on a 2D canvas, and only when the frame changes.
+function pictures() {
+  window.__pictures = 0
+  window.__drawn = []
+  let counted = false
+  const count = () => {
+    if (counted) return
+    counted = true
+    queueMicrotask(() => { counted = false })
+    window.__pictures++
+    window.__drawn.push(performance.now())
+  }
+  const proto = WebGL2RenderingContext.prototype
+  let target = null
+  const bind = proto.bindFramebuffer
+  proto.bindFramebuffer = function (where, buffer) {
+    if (where !== 0x8ca8) target = buffer
+    return bind.call(this, where, buffer)
+  }
+  for (const name of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
+    const draw = proto[name]
+    proto[name] = function (...rest) {
+      if (!target && this.canvas?.closest?.(".journey-stage")) count()
+      return draw.apply(this, rest)
+    }
+  }
+  const put = CanvasRenderingContext2D.prototype.drawImage
+  CanvasRenderingContext2D.prototype.drawImage = function (...rest) {
+    if (this.canvas?.closest?.(".journey-film")) count()
+    return put.apply(this, rest)
+  }
+}
+
 module.exports = {
   // Every page of the site. Some scripts call the home page "home" and some "": say which.
   routes(home = "") {
@@ -76,6 +112,7 @@ module.exports = {
   adapter: (which = "weak") => (luid[which] ? ["--use-adapter-luid=" + luid[which]] : []),
   live: process.env.JOURNEY_LIVE || config.live || "",
   stage: path.join(root, config.stage || "components/journey/Stage.js"),
+  pictures,
   // Where a script leaves what it makes: a folder of the project's to git-ignore.
   out(name) {
     const folder = path.join(root, ".journey-check")

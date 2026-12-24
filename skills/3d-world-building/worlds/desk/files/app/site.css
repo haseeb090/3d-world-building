@@ -1,0 +1,212 @@
+/* Walnut: the head of a page, set large in an italic at the lower right, and plain text under it. */
+.wordmark {
+  font-size: 1.55rem;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.wordmark__mark {
+  translate: 0 -0.13rem;
+}
+
+.desktop-nav {
+  font-family: var(--body);
+  font-size: 1.12rem;
+  font-style: italic;
+}
+
+.journey-main {
+  --journey-shade: 72%;
+}
+
+.journey-main .journey-panel--hero h1,
+.journey-main .journey-panel--title h1 {
+  font-size: clamp(3.3rem, 6.9vw, 7.6rem);
+  font-style: italic;
+  font-variation-settings: "opsz" 72;
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 0.88;
+}
+
+.journey-main .journey-panel--title h1 {
+  font-size: clamp(3.2rem, 6.2vw, 6.8rem);
+}
+
+.journey-main .journey-panel--sheet {
+  max-width: clamp(22rem, 28vw, 28rem);
+  color: var(--journey-bare);
+}
+
+/* (Behind these words runs the blotter's gold line.) */
+.journey-main:has([data-journey-beat="glass"][data-words="up"]) {
+  --journey-shade: 86%;
+}
+
+.journey-main .journey-panel--sheet h2 {
+  font-size: clamp(2.9rem, 5.2vw, 5.7rem);
+  font-style: italic;
+  font-variation-settings: "opsz" 72;
+  font-weight: 300;
+  letter-spacing: -0.032em;
+  line-height: 0.9;
+}
+
+.journey-main .journey-panel--sheet p,
+.journey-main .journey-lede {
+  max-width: 25.5rem;
+  font-size: clamp(1.12rem, 1.28vw, 1.32rem);
+  line-height: 1.46;
+  text-wrap: balance;
+}
+
+.journey-main .journey-cue,
+.journey-main .journey-note__text b {
+  font-size: 1.12rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* The way on is a line of the text, ruled under. */
+.primary-button,
+.journey-main .journey-panel--sheet .text-link {
+  padding: 0 0 0.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--j-accent);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--j-tint);
+  font-family: var(--body);
+  font-size: 1.3rem;
+  font-style: italic;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.journey-main .journey-panel--bare .primary-button:hover,
+.journey-main .journey-panel--sheet .text-link:hover {
+  border-color: var(--j-paper);
+  background: none;
+  color: var(--j-paper);
+}
+
+/* On a wide window every page's words stand at the foot of it, on the right, as they do on a phone: so
+   there too a beat begins low in the window, and they keep their place for as long as the view rests. */
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-main {
+    --journey-start: 0.9;
+    --copy-middle: 0.6; /* their shade leans away from the paper beside them */
+    --words-foot: clamp(2.8rem, 9vh, 5.4rem);
+  }
+
+  .journey-main .journey-beat {
+    justify-content: flex-end;
+    padding-right: calc(var(--gutter) + 5vw);
+    padding-bottom: var(--words-foot);
+  }
+
+  /* (At a page's very end the last words go up before the footer, no further than they must.) */
+  .journey-main .journey-beat:where(:last-of-type:not(:first-of-type)) {
+    padding-bottom: 1rem;
+  }
+
+  .journey-main .journey-panel {
+    top: auto;
+    bottom: var(--words-foot);
+  }
+
+  .journey-main .journey-panel--hero,
+  .journey-main .journey-panel--title {
+    bottom: 0;
+    max-width: clamp(24rem, 30.5vw, 30.5rem);
+  }
+
+  .journey-main .journey-cue {
+    bottom: 1rem;
+    left: var(--gutter);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    translate: 0;
+  }
+}
+
+/* A squarer window (a tablet held sideways, half a large screen): the desk keeps its width there, and the
+   first words begin past the notebook's page. */
+@media (min-width: 768px) and (orientation: landscape) and (max-aspect-ratio: 8/5) {
+  .journey-main .journey-panel--hero {
+    max-width: min(30.5rem, 36.2vw - var(--gutter));
+  }
+}
+
+/* Where no scene can be drawn the beats stand one under another. */
+.journey-root[data-renderer="html"] .journey-main .journey-beat {
+  padding-top: 5rem;
+}
+
+/* A phone held sideways: smaller and narrower, so that the thing they speak of stands beside them. */
+@media (max-height: 600px) and (min-width: 768px), (max-height: 480px) and (orientation: landscape) {
+  .journey-main {
+    --words-foot: 2.4rem;
+  }
+
+  .journey-main .journey-beat {
+    padding-right: calc(var(--gutter) + 2.5rem);
+  }
+
+  .journey-main .journey-panel--hero h1,
+  .journey-main .journey-panel--title h1 {
+    font-size: clamp(2.3rem, 12.5vh, 4.2rem);
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    font-size: clamp(2.1rem, 11vh, 3.8rem);
+  }
+
+  .journey-main .journey-panel--hero,
+  .journey-main .journey-panel--title,
+  .journey-main .journey-panel--sheet {
+    max-width: 18.5rem;
+    padding: 0;
+  }
+
+  .journey-main .journey-panel--sheet p,
+  .journey-main .journey-lede {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .journey-main .journey-cue {
+    display: none;
+  }
+}
+
+/* (On a phone held sideways the chapters are a line at the foot: the words may stand right at the side.) */
+@media (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-beat {
+    padding-right: var(--gutter);
+  }
+}
+
+/* An upright tablet has room for larger words. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .journey-main .journey-panel--hero h1 {
+    font-size: 9.6vw;
+  }
+
+  .journey-main .journey-panel--title h1 {
+    font-size: 8.4vw;
+  }
+
+  .journey-main .journey-panel--sheet h2 {
+    font-size: 7.6vw;
+  }
+
+  .journey-main .journey-lede,
+  .journey-main .journey-panel--sheet p {
+    max-width: 31rem;
+    font-size: 1.38rem;
+  }
+}

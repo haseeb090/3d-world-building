@@ -2,19 +2,26 @@
 // example shows: replace every word with the subject's own, from the brief.
 export const HOME_COPY = {
   hero: {
-    title: "A harbour, from the hill to the light",
-    lede: "An example world where land meets water: a quay, jetties, boats at their moorings, a breakwater out to a lighthouse, drawn in flat illustrated light.",
-    action: ["A second page", "/about"],
+    title: "The tide comes in as you read",
+    lede: "It is low water on a clear morning. Scroll, and the sea climbs the wall and lifts the boats with it.",
+    action: ["See it from the hill", "/about"],
   },
-  quay: ["Where land meets water", "The ground is one function from the hills to the sea bed, and one sheet of water lies over it. The quay wall is built where they meet, because a cliff a metre wide is finer than the ground's mesh can draw."],
-  boats: ["One boat, many moorings", "A thing there are many of is built once and set down wherever it is wanted, each turned and tinted its own way, for the cost of one."],
-  light: ["End somewhere", "A ride should finish at a place that means the visitor's next step. This is where the call to action goes."],
+  quay: ["The stair goes under first", "Weed and iron rings mark how far the sea comes up. Read on, and it takes them back step by step."],
+  boats: ["Everything afloat goes up with it", "Each hull rides at the height the water has reached. The ropes that were tight at low water now hang slack."],
+  light: ["High water, and the lamp is lit", "The sun has gone round while you were reading. From here on the light turns by itself, for as long as you like to stay.", ["See it from the hill", "/about"]],
 }
 
 export const ABOUT_COPY = {
   intro: {
-    title: "A second page",
-    lede: "The same harbour, seen from beyond the light. The scene did not reload to get here: it cut to this page's ride under the loader.",
+    title: "The same water, going out",
+    lede: "One harbour, two pages. Nothing is loaded again: this one looks down on it, and starts at the top of the tide.",
   },
-  more: ["Three files make a page", "A journey, a route that holds the copy, and the page with its metadata.", ["Back to the bay", "/"]],
+  more: ["Down on the shingle", "Here the page lets the sea out again, until the varnished boat lies on the stones it was floating over.", ["Back to the quay", "/"]],
+}
+
+// What an address that is not there says (app/not-found.js).
+export const LOST_COPY = {
+  title: "An empty berth",
+  lede: "There is no page at this address. The boats are along the quay.",
+  action: ["Back to the quay", "/"],
 }

@@ -2,17 +2,18 @@
 
 import Link from "next/link"
 import Picture from "../effects/Picture"
-import Reveal from "../effects/Reveal"
 import JourneyPage from "../JourneyPage"
 import { ABOUT } from "../journeys/about"
-import { ABOUT_COPY, PICTURES } from "./copy"
-import "./gallery.css"
+import Works from "../world/Works"
+import { ABOUT_COPY, PICTURE } from "./copy"
+
+const JOURNEY = { ...ABOUT, Scene: Works, sceneMoves: "ride" }
 
 function panel(key) {
   const copy = ABOUT_COPY[key]
   if (!Array.isArray(copy)) {
     return (
-      <div className={`journey-panel journey-panel--${copy.sheet ? "sheet" : "bare"} journey-panel--title`} data-journey-panel={key}>
+      <div className="journey-panel journey-panel--bare journey-panel--title" data-journey-panel={key}>
         <h1>{copy.title}</h1>
         <p className="journey-lede">{copy.lede}</p>
       </div>
@@ -20,17 +21,17 @@ function panel(key) {
   }
   const [title, words, link] = copy
   return (
-    <div className="journey-panel journey-shown journey-shown--wide" data-journey-panel={key}>
-      <Reveal className="journey-panel--sheet">
+    <div className="journey-panel journey-panel--sheet journey-panel--wide" data-journey-panel={key}>
+      <Picture {...PICTURE} />
+      <div>
         <h2>{title}</h2>
         <p>{words}</p>
-        {link && <p><Link href={link[1]} className="text-link">{link[0]}</Link></p>}
-      </Reveal>
-      {PICTURES[key] && <Picture {...PICTURES[key]} className="journey-shown__picture" />}
+        <p><Link href={link[1]} className="text-link">{link[0]}</Link></p>
+      </div>
     </div>
   )
 }
 
 export default function AboutRoute() {
-  return <JourneyPage journey={ABOUT} panel={panel} />
+  return <JourneyPage journey={JOURNEY} panel={panel} />
 }

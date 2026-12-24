@@ -1,5 +1,114 @@
 # Changelog
 
+## 2.0.0
+
+Pictures that look photographed. Everything a site is drawn with was made again: what things are made
+of, how light reaches them, and how the picture is taken. Fifteen new examples show it, and every
+earlier example has been rebuilt on it.
+
+- **What things are made of** (`references/materials-and-light.md`). Any part takes `is`: wood, brick,
+  brushed brass, marble, velvet, wet asphalt, forty-one in all, each with its own grain, bumps and shine.
+  They are drawn once on the visitor's graphics card as the page loads. Nothing is downloaded.
+- **Shapes that look made.** `edge` rounds the edges a real thing never has sharp. `b.skin` makes a hull,
+  a petal, a sleeve from rows of points. `write` engraves words into a dial, or saws them from a
+  block, in capitals and small letters. Trees, grass, ferns, reeds and flowers grow from numbers and sway in
+  the wind.
+- **Light that has come off something.** A red awning colours the paving under it, a white wall lights
+  the ceiling, a lit sign falls on the wet street. Lamps are stopped by what stands in their way. What is
+  polished gives back the room it is in. It is worked out on the graphics card from the world itself,
+  a little a picture, and only when the light has changed.
+- **`PANELS`, `MIRROR`, `GLASS`, clouds.** Softboxes stood round a product, as a photographer would.
+  One level surface that gives back what stands over it: black glass, wet tarmac, a lake. Glass that
+  bends what is behind it. Heaped clouds with a lit side.
+- **The picture is taken, not just drawn.** It is worked out brighter than a screen can show, then
+  exposed, graded and finished: light spills round what is bright, small corners deepen, the sun shows
+  in the air. Each world sets its own (`SETTING.picture`). Any journey can pull focus (`lens`), which
+  was the `effects` kit's before.
+- **A phone gets it too.** The lighter picture is now drawn the same way, with the sun's shadows and the
+  bloom, at a phone's own share of the work. Only a browser with no graphics card has the plain picture.
+- **A page of its own for each site.** `app/fonts.js` loads a site's typefaces and `app/site.css` sets
+  how its words stand on the scene. The starter's cards behind the words are gone: type goes straight
+  on the picture, which is shaded behind it only as far as it must be. Titles break into even lines and no
+  paragraph ends on a word by itself. A notice of your own can stand over the header (`--bar-top`).
+- **A button and a mark out of the scene**: a ticket at the cinema, a slate at the florist's, a trail sign in
+  the valley; a wren for the tea, half a lemon for the can, an iris for the lens. The mark is in the header, on
+  the screen while a scene loads and in the browser's tab. A theme may give the button its own colours
+  (`button`) and name more for the page (`page`).
+- **Words and picture take turns.** The words of each beat come up as the camera comes to rest there and are
+  gone before it leaves, so while it moves the picture is all there is. The times are read off the camera's
+  own stops; `words` in a journey sets others. Behind them the picture itself is darkened a little, as a
+  graduated filter on a lens does it, no further than they reach, and it clears as they go. On a phone the
+  words now stand at the foot exactly while the camera rests: page and camera had been a third of a beat
+  apart.
+- **Notes keep out of the way.** A note pinned to something in the scene is written only where no line of
+  the page and no chapter's name lies. It turns to its other side when that is taken, and waits when neither
+  is free. The line under it is drawn as long as its words, in whatever type the site has. A screen reader is
+  told a beat's notes after its words.
+- **Every window has a page of its own.** Upright tablets and tall windows have the phone's page with
+  larger type. A phone held sideways has the wide page, set small. A window squarer than a laptop's, a tablet
+  on its side, gets a wider lens, so what a stop was composed with still stands in it. All thirty-seven
+  examples were looked at at 390 by 664 (a phone with its browser's bars showing), 390 by 844, 750 by 342,
+  820 by 1180, 1040 by 820, 1180 by 820 and up, to 2560 by 1080.
+- **A page ends well.** The footer comes in under the last words, and on a phone they stand still while it
+  does. Its shade lies on the scene, behind them. Its links, and the header's, have more to touch than they
+  show.
+- **The camera comes to rest.** It slows into each stop and stands still there, however the wheel was
+  turned.
+- **The ride does not stop to build.** Every shader the scene will use is built in the background before
+  its first picture, those a design draws with beside it too (`world/once.js`), and two pictures are
+  rehearsed unseen. The shades behind the words are painted once behind the loader.
+- **Woods that stay quick.** Trees, grass and leaves are drawn with fewer blades the farther off they
+  stand, and shadows are drawn again only when something that casts one has moved.
+- **Reduced motion** cuts from beat to beat with its words standing still, and nothing moves between.
+- **Colours hold in strong light.** Orange goes to white through gold and yellow stays yellow, where
+  they used to turn salmon and peach.
+- **Hours of the day** (`HOURS`, `hours()` in `theme.js`): morning, noon, afternoon, dusk, night and
+  overcast, each tuned by eye, in place of `daybreak()`, which tinted the sky with the brand's colours. A
+  site made from an example has the one look it was lit for. A plain new site keeps five placeholder themes
+  of the fourteen, and the picker to compare them.
+- **Without 3D** a page is a page still. Its opening view stands at full strength where the scene would, and
+  the words of each beat take turns over it, or under it on a phone. Boxes, phones and laptops are drawn with
+  their edges and sides, and the can stands in a photograph of its own set that changes with the flavour. The
+  words can be read from the first paint, before any script has run, and none of them asks for what only a
+  scene can do (`with-scene`).
+- **A wrong address has a page of the site's own**, in place of the framework's white sheet: the picture the
+  second page opens on, a few words in the site's voice and a way back (`LOST_COPY` in `routes/copy.js`). It
+  never starts the scene. `StillPage.js` makes any other page of the kind, a notice or a thank-you.
+- **Fifteen new examples.** Products: `aperture`, `forge`, `scent`. Shops: `cycle`, `records`, `bouquet`.
+  Fashion: `silk`, `facet`, `atelier`. Design: `pavilion`, `fold`, `letterpress`. Software: `vault`,
+  `silicon`, `panes`.
+- **All twenty-two earlier examples rebuilt**, each with its own type, layout, light and set.
+- **The gallery** is one full window of the sites themselves, then all of them by what they are for.
+  The playground's stage is the engine's own.
+- **The `product` kit's cans have a real end**: groove, tear line, rivet and tab. Bare metal, ice and glass
+  give back the painted set they stand in, in the colour of the flavour on show. A set takes pictures
+  with relief for what is too fine to build, cut fruit and leaves.
+- **Mended.** The `product` and `particles` kits can stand in one site: both had a `world/shapes.js`, and the
+  second took the first's place. A world with no sun no longer works out its shadows. A page picture stays
+  with its words. `bake-ride.cjs` counts its frames on one line. On a site under a sub-path, a change of page
+  with the `effects` kit's cover went to an address that was not there. A film was drawn too tall while a
+  phone's bars slid away, and on a phone the frame it rests on is now a sharp one. A link to a chapter lands
+  where its words are up, clicked on the page or opened from elsewhere, and a phone turned on its side keeps
+  its place on the page and the words that were up. A product that turned by the clock on one page went on
+  turning on the next, which had not asked for it. A finger drawn sideways turns a product on a phone: the
+  browser took the stroke for a scroll and called it off. A machine that has gone over to a softer picture keeps it
+  from page to page. Where the browser takes the graphics card away for a moment, the scene starts again.
+- **The scripts say when they are misread.** `new-site.cjs` and `add-kit.cjs` refuse an option that nothing
+  takes, before anything is written, and take `--name=value` too. A label and a form may be given on two
+  occasions. `add-kit.cjs --force` puts a kit's own files back. A new site describes itself to search engines
+  in its example's words, not the starter's.
+- **The checks know the new engine.** `perf.cjs`, `finalcheck.cjs` and the pacing scripts count the pictures it
+  lays on the page. `devices.cjs` tries a film's pages too, and says when a page is wider than its window.
+  `accesscheck.cjs` takes the graphics card away for a moment and looks that the scene comes back.
+- **Style sheets come in through one door.** A kit names its sheets in `kit.json` (`css`) and no component
+  asks for one, so a built site has them in the order it was developed with. A test names two pages that
+  disagree.
+- **The `effects` kit's lens is the engine's now**, so any site can pull focus with `lens` in a journey and
+  carries no kit for it.
+- **For sites made with 1.x.** Nothing changes until you choose to. To move one over, start a new site
+  from the example nearest it, carry across `world.js`, the journeys, the copy and the theme, and look at
+  the light again: ambient light that used to fill a room evenly now comes from somewhere.
+
 ## 1.1.0
 
 Photographs in depth, clouds that take shapes, and kits a site writes for itself.

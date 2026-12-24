@@ -314,10 +314,9 @@ JOURNEY_CPU=1 node <skill>/scripts/shoot.cjs --route home --points "arrivals:0.5
 Take them with `--reduced`. At full count with no graphics card each picture takes a second or
 more, and the ride moves at most a tenth of a second for each picture, so a moving ride crawls:
 the courtyard's garden stop was still at the lane gate after 20 s. Under reduced motion the
-ride cuts to the stop, and the kit holds the picture until the scan is sorted for it: the
-courtyard's two stops (about 130,000 splats) and the bookshop's arrivals stop (about 216,000)
-came out the same at 3 s as at 8 s, so `--wait 4000` is enough up to that size. Above it, take
-one stop at two waits and compare. It is for pictures only: never link to it, and never leave it on a page a visitor opens.
+ride cuts to the stop, and the kit holds the picture until the scan is sorted for it: stops of 130,000 and 216,000 splats came out the same at 3 s as at
+8 s, so `--wait 4000` is enough up to that size. Above it (the courtyard's garden is 1.6 million),
+take one stop at two waits and compare. It is for pictures only: never link to it, and never leave it on a page a visitor opens.
 
 ## Rails inside a scan
 
@@ -354,10 +353,9 @@ one stop at two waits and compare. It is for pictures only: never link to it, an
 - **One big file.** A whole floor at full count is a long wait on a phone and a heavy sort; crop
   and thin it, or split it into rooms and list each (each is its own entry in PLACES).
 - **People in it.** A face caught in a scan is caught for good; see Privacy.
-- **A scan under the lens.** The effects kit's `lens` draws the scene into a picture of its own,
-  and the hold that keeps a scan's last view up while the next one sorts has not been proved
-  with it. Leave `lens` off a place page, or look at every stop with reduced motion before
-  shipping it.
+- **A scan under the lens.** The hold that keeps a scan's last view up while the next one sorts
+  has not been proved with a journey's `lens`. Leave `lens` off a place page, or look at every
+  stop with reduced motion before shipping it.
 
 ## Sources
 

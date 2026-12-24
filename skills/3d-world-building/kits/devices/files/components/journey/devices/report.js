@@ -43,7 +43,7 @@ const seconds = (ms) => (ms / 1000).toFixed(1) + " s"
 
 const PICTURES = {
   full: "full: shadows and smoothed edges",
-  lite: "lite: no shadows, no smoothing, a smaller canvas",
+  lite: "lite: coarser shadows, glass that does not bend, a smaller canvas",
   html: "plain HTML: no scene, the copy over the page's own background",
 }
 

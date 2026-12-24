@@ -74,16 +74,20 @@ To prove a change draws the same thing, both captures must follow the same stric
 4. Wait until the camera **and the light** have stopped, not for a fixed time. On a stop the
    camera stands still while the daylight is still easing.
 5. Knock the lens and the shadow's reach off their resting values and let them settle again.
-   Both only update past a threshold, so where they rest depends on the path taken to get there.
+   Both only update past a threshold, and so does the sun the shadows are drawn from: where they
+   rest depends on the path taken to get there. (The scene takes the sun afresh whenever its
+   shadow's reach is not the one it last set, which is what the script's knock does.)
 
 Two captures made any looser way are not comparable: after the scene went from every frame to
 sixty a second, every edge moved by a hair against older loose captures, purely from how many
 frames were drawn on the way to each stop.
 
-What a clean result looks like: most beats identical or within 4 parts in 255 on under a
-thousand pixels. Changing the order solid things are drawn in can move a handful of knife-edge
-pixels where a soft shadow lies almost in the plane of water; that is driver state. A page with
-motion of its own will differ, and a photograph differs between the dev and production servers.
+What a clean result looks like: two runs of the same code on the valley, at 1280x720, differed
+on 0.002% to 0.26% of each picture's pixels, nearly all by one part in 255, and by up to 33 on a
+few at the edge of a shadow or a leaf. The shadows' soft edges and the bounced light are
+gathered over several pictures, so they are not the same to the last bit. A change that shows
+stands out from that: a whole region differs, not single dots along edges. A page with motion of
+its own will differ, and a photograph differs between the dev and production servers.
 
 Keep one strict baseline of the whole site and compare every later change against it.
 

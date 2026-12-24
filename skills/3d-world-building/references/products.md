@@ -5,18 +5,28 @@ visitor look at it: it turns, changes flavour or colour, opens, comes apart, lie
 its print. The `product` kit draws it. A drinks can, a bottle, a jar, a tube, a pouch, a card,
 a box, a phone, a tablet or a laptop is built in code from its real measurements and the
 owner's own flat artwork, so the lettering on screen is the lettering on the shelf. The examples
-are `worlds/can` (`--kind product --form can`: a cold can of sparkling water on a painted sweep,
-water light on the backdrop, the other two flavours standing behind it, its tab lifted and the
-fizz up, three flavours to pick), `worlds/carton` (`--form box`: a printed carton of tea on a photographer's paper sweep, a
-cup poured beside it; its top opens on real flaps, an inner bag comes up, the visitor picks
-between three blends, and a second page lays the sheet out flat and looks close at the foil) and
-`worlds/device` (`--form phone`: an app on a phone in a night studio, its screens on a turn,
-apart into layers, with a laptop and a tablet).
+drawn with it:
+
+- `worlds/can` (`--kind product --form can`): a cold can of lemon water in a set of one yellow, the
+  sun coming through water over it and cut fruit round its foot. The other two flavours come up
+  beside it, each with its own fruit, and the whole set takes the colour of the one picked.
+- `worlds/carton` (`--form box`): a carton of whole-leaf tea on wet slate with the light behind it.
+  Its top opens on foil flaps, hot water falls on dry leaves in a glass beside it and their colour
+  comes out in threads, the visitor picks between three blends, and a second page lays the sheet out
+  flat.
+- `worlds/device` (`--form phone`): a tide app on a phone that stands on basalt at the sea's edge.
+  One night goes by and the sea climbs to its foot and drops again; then the phone comes apart, turns
+  between its three screens, and stands with a laptop and a tablet.
+
+**A thing the kit has no form for is built in the world itself**, by hand in `world.js` or in parts of
+its own: `worlds/watch` and `worlds/aperture` come apart by the `moving` kit, `worlds/forge` changes
+shape as it is made, `worlds/scent` and `worlds/facet` follow the light through glass and stone,
+`worlds/cycle` is ordered in parts, `worlds/fold` folds itself. Start from the one that moves the way
+the owner's thing should.
 
 **The bar is a product shoot.** A visitor should take the opening view for a photograph of the
 real thing until it moves. A plain box with a picture on each face, standing on a block, does not
-pass. "The look of a real shoot" below lists what gets it there, and `worlds/carton` is the
-example to read.
+pass. "The look of a real shoot" below lists what gets it there.
 
 ## When a product site is right
 
@@ -107,7 +117,8 @@ a finish), and it rises a little as the lid opens. The board's own colour is `fi
 `world/finish.js`: `aluminium`, `brushed`, `gloss` (printed and varnished; `metal` for ink on
 metal), `matte`, `paper`, `card`, `plastic`, `softTouch`, `glass` (clear, amber, green, blue,
 frosted: what it holds shows through the face, the rim thicker and reflecting, light on clear
-glass and deeper in the tint on coloured; no refraction pass), `liquid`, `dark`, `screen`. A
+glass and deeper in the tint on coloured; in the full picture it bends what is behind it), `liquid`,
+`dark`, `screen` (lit from within, behind glass). A
 product's `finish` names one for all its parts or one a part (`{ body, label, lid, cap }`).
 Foil, embossing and spot varnish come from `scripts/finish.cjs` as maps on the label's own canvas
 (`maps: { roughness, metalness, normal }`): `--foil` a mask or the colour that marks it,
@@ -118,10 +129,22 @@ shows as a ghost on the others. Small type wants a narrow slope (`--edge 6`). A 
 with a colour of its own, seen through the glass (`liquid: "#e9c46a"` on the product; a pale
 drink in a bottle and a golden preserve in a jar unless it says): never leave it a dark fill. Its
 cap or lid is gold lacquered metal unless `finish.cap` says. `cold: true` beads a drink with drops worked out in
-the shader, one running down the front. The studio light (`world/studio.js`) is made in code
-and lights only the products, so the world round them is lit as before. A drink standing in a
-cup or a bowl on the set is `{ kind: "liquid", still: true }`: it keeps its own colour instead
-of mirroring the studio, which turns tea pink.
+the shader, one running down the front. A drink standing in a cup or a bowl on the set is
+`{ kind: "liquid", still: true }`: darker, and smoother on top.
+
+**The studio's lights are the world's** (`PANELS`, `materials-and-light.md`). Stand them round the
+product at its own size with one line, and the product, the set and every prop give back the same
+ones:
+
+```js
+import { softboxes } from "./studio.js"
+export const PANELS = softboxes(BOTTLE.at, BOTTLE.height, { colour: "#fff6ea", key: 1, turn: 0 })
+```
+
+A tall strip up and to the left draws the long band down a can; a thinner one behind on the right
+draws its far edge; a wide one overhead and a dim one by the camera do the rest. `key`, `edge`, `top`
+and `fill` are how strong each is, `turn` swings them all round for a product seen from another
+side. A world that leaves `PANELS` out has nothing for metal and glass to give back, and they look it.
 
 ## The moves
 
@@ -141,7 +164,8 @@ A journey moves a product by its id: `poses: { can: [[t, pose], ...] }`.
 - `open`: a can's tab, a bottle's cap, a jar's lid, a box's lid, a laptop's screen. A can opens
   as a can does: the tab's ring lifts and is pressed flat again, and the mouth under its nose is
   open by then, dark as the inside of a can (a sprite set with `move: "rise"` above the mouth is
-  the fizz). A part of a form of your own opens by its `open` in `forms.js`: a pivot, an axis and
+  the fizz). Its end is made as a real one is, with the groove round the panel, the scored line of the
+  tear and the riveted tab, so a camera may come right up to it. A part of a form of your own opens by its `open` in `forms.js`: a pivot, an axis and
   an angle, `from` (how far into the pose it starts), `lift` (mm it rises by) and `back: true`
   (there and back again, as the tab goes).
 - `apart`: every part goes its own way (lid up, cap up, a box's faces out). A can's lid and tab
@@ -181,7 +205,7 @@ A journey moves a product by its id: `poses: { can: [[t, pose], ...] }`.
 - `under: "/product/inside.png"` on the product, with `lens: 0.2` (its radius as a part of the
   product's height, 0.6 at most): a second picture laid on the label's own shape, seen through
   a round lens where the mouse is held on the product, or for a couple of seconds where a
-  finger taps it. The phone example shows what is behind its screen. It is for a product whose
+  finger taps it. It is for a product whose
   label is one picture, and the second is drawn to the first one's size so the two line up.
   Layers over a screen (`layers`) are not drawn inside the lens. Use it for what is really
   under the surface (the works of a device, the ingredients behind a claim, the dieline under
@@ -213,75 +237,102 @@ A journey moves a product by its id: `poses: { can: [[t, pose], ...] }`.
   colour. On a fixed set, leave `SET` out and build it in `BUILT`.
   A piece may be a prop made of something (`finish: { kind: "gloss" }` for a glazed cup,
   `"liquid"` for what is in it, `"paper"` for petals): it reflects the studio as the product
-  does, in its first tone's colour. `mottle: [0.07, 0.4]` clouds a piece's tone in soft patches
-  (how much, patches a metre): a painted backdrop instead of a flat fill.
+  does, in its first tone's colour. One with no tones and no finish keeps the colours the builder
+  gave it. `mottle: [0.07, 0.4]` clouds a piece's tone in soft patches (how much, patches a metre):
+  a painted backdrop instead of a flat fill.
+- What comes and goes on the set: `variant: "citrus"` on a piece puts it there only while that
+  picture is on show. It drops in where it stands as the flavour changes (`after` seconds late, so
+  that a handful do not land as one) and sinks away with it. `track: "props"` has a page say when a
+  piece is there (`poses: { props: [[t, { amount: 0 }], ...] }`), to clear the set for a page about
+  the thing alone.
+- What is too fine to build is a picture on a piece: `map`, and `relief` for its ups and downs
+  (light is high, `raise` how high), with `cut: true` to drop what is clear in it and `twice: true` for
+  a leaf seen from both sides. The can's lemons are two pictures each, a slice and its relief, on a disc
+  with a real rind. Build such a piece with `createBuilder({ mapped: true })`: without it there is
+  nowhere for the picture to go and the piece does not show. `glass: { thick, bend }` makes one of
+  ice, or a tumbler.
+- In a set of one colour the light that comes off its walls is that colour, so its shadows are
+  deeper in it and not greyer. `STUDIO.bounce` (0.2) is how much of it there is. What is polished
+  gives the set back too: bare aluminium, ice and glass show its walls round them and its floor
+  under them, in the tone of the flavour on show, with the softboxes over that. The printed label is
+  left out of it, so the owner's colours stay their own.
 - The studio's own light on the set (`world.STUDIO`): `gobo` throws a soft shadow across the
   backdrop, as a photographer does with a branch held before the lamp (a grey picture that
   repeats, `toward` the way the light travels, a `strength` near 0.3, a slight `sway` by the
   clock, and `above`: the height it starts at, so the floor round the product stays clean;
-  `gobo: false` on a piece keeps it off). The picture need not be a shadow: the can's is the
-  bright threads water throws, at half the strength, over floor and wall alike (`above: -3`). `contact: [{ at, radius, strength }]` (four at most)
+  `gobo: false` on a piece keeps it off). A strength below 0 throws light and not shade: the can's
+  is the bright net the sun draws through water, over floor and wall alike (`above: -3`). `contact: [{ at, radius, strength }]` (four at most)
   darkens the set a little under and close round each thing that stands on it. Without these a
   thing floats on its floor; with them it sits.
 
 To end on the thing beside the next step, keep a box free on the page (`data-journey-stand`)
 and give the journey a `stand`; with `data-journey-turn` and a tab stop on that box, the arrow
-keys turn it too.
+keys turn it too. Say how to turn it in a `<span className="with-scene">`: a page where no scene can be
+drawn leaves those words out (and shows what is in a `without-scene` in their place).
 
 ## The look of a real shoot
 
-What made the carton read as a photograph, in the order it paid off. Each is a few lines in the
-world or the journey.
+In the order it paid off in the examples.
 
 1. **The thing is built as it is made.** Board with a thickness, flaps on creases, a lid with a
-   rolled edge, a cap with its knurling. The forms do this; do not flatten them.
-2. **Print finishes.** Foil, a raised name and a spot varnish (`finish.cjs`), then a `rock` or a
+   rolled edge, a cap with its knurling. The forms do this; do not flatten them. Then add the one or
+   two things that only this pack has: the carton's round window with real leaves behind it and its
+   raised gold name (`worlds/carton/files/…/world/board.js` lays both over the kit's box), the phone's
+   machined frame with its seams and lenses (`worlds/device/files/…/world/handset.js`).
+2. **One light does the work.** Put the strongest light behind or beside the thing, not in front of
+   it: tea and juice glow, edges draw themselves, wet stone shines. The can stands in full sun with
+   water between; the carton has one pool of light on the cloth behind; the phone has the last light
+   on the horizon. Then `contact` under everything that stands, and a `gobo` if the backdrop is plain.
+3. **A place that belongs to it.** Wet slate and moss for tea, basalt and a rising sea for a tide app,
+   one lemon yellow for a can of lemon water. A grey sweep with a riser says nothing. Give the place
+   one thing that is hard to believe was built (water that stands in the stone, a real reflection).
+4. **Print finishes.** Foil, a raised name and a spot varnish (`finish.cjs`), then a `rock` or a
    slow `spin` so the light moves over them. A matt pack with no finish maps looks like a
    picture of a pack.
-3. **A set in the pack's own colours** (`SET`, tones from the theme's `variants`), `mottle` on
-   the backdrop, and a riser a shade off the floor. No block under it.
-4. **Something that says what it is for**, at its real size beside it: a poured cup by a tea
-   carton, a hand towel by a soap. One prop, made well, with the scatter the real thing leaves
-   (loose leaves, a few petals, drops). Not a row of ornaments. Or **the rest of the range**,
-   standing behind the one on show: the same product again with `beside: ["can", 0]` and
-   `beside: ["can", 1]`, each showing a picture the lead is not, whatever the visitor picks (the
-   can example). A group shot is depth made of the thing itself.
-5. **Shaped light.** One key lamp close in, the `gobo` across the backdrop, `contact` under
-   everything that stands.
-6. **Depth.** Something near, the thing, something mid and something far: the scatter on the
-   floor, soft cut-outs hanging at two depths behind, the backdrop. With the effects kit, a
-   `lens` that focuses on the thing (0.5 to 0.8 of blur at a close view, 0 while a flat sheet is
-   read).
-7. **Everything stirs a little.** The far layers drift, the shadow sways, steam rises, the pack
-   rocks, and the view shifts with the pointer (`parallax: 0.24` on the journey, in
-   `journeys/README.md`). Small and slow: what moves is the air, never the camera on its own.
-8. **A choice the visitor makes** (`pick` and `<Variants>`), with the whole stage following it.
+5. **Something that says what it is for**, at its real size beside it: a glass of the tea, cut fruit,
+   a hand towel by a soap. One prop, made well, with the scatter the real thing leaves (dry leaves,
+   drops). Not a row of ornaments. Or **the rest of the range**, standing beside the one on show: the
+   same product again with `beside: ["can", 0]` and `beside: ["can", 1]`, each showing a picture the
+   lead is not, whatever the visitor picks (the can example).
+6. **Depth.** Something near, the thing, something mid and something far. And the journey's `lens`
+   focused on the thing (0.4 to 1.8 of blur at a close view, 0 while a flat sheet is read).
+7. **One moment that only this product has.** The pour, the tide coming in, the lid coming up. The page
+   is built round it, and it goes on for a while after the camera has come to rest.
+8. **Everything stirs a little.** Steam rises, water moves, the pack rocks, and the view shifts with
+   the pointer (`parallax: 0.16` on the journey, in `journeys/README.md`). Small and slow: what moves is
+   the air, never the camera on its own.
+9. **A choice the visitor makes** (`pick` and `<Variants>`), with the whole stage following it: the
+   light behind, what is in the glass, the page's accent.
 
 Look at it at full quality before judging it: `?render=full` on the address holds the full
 picture and the drawing resolution, even on a slow machine.
 
 ## A pour
 
-"It opens and pours into a glass" is a likely drinks brief. The kit has no glass or pour part;
-the page draws its own, as a page `Scene` (the journey's `Scene`, attached once in the route,
-`{ ...HOME, Scene: Pour }`), beside the can the kit already moves:
+"It opens and pours into a glass" is a likely drinks brief. The kit has no glass or pour part: the
+page draws its own, as a page `Scene` (the journey's `Scene`), beside the product the kit already
+moves. Read one of these first; each is a few hundred lines that can be taken whole:
 
-- The glass: a `LatheGeometry` tumbler from a handful of points (the outside up from the foot,
-  the lip, the inside down to a thick base) in `makeFinish("glass", { envMap })`, set down by a
-  scale that follows the ride. The drink: the inside of the glass as a lathe one unit tall, in a
-  `liquid` finish, scaled up by the ride from the start of the pour to its end. The stream: an
-  open cylinder from the can's mouth to the top of the drink, shown only while it runs. Bubbles:
-  one `InstancedMesh` of small spheres rising through the drink by the `useFrame` clock and born
-  again at the bottom; they stand still where the clock is held.
-- Every material made at the start and hidden until wanted, so nothing compiles mid-pour.
-- The can tips by its pose: `turn: [0, y, z]` (z the tip) and `at` moving its foot over the
+- `worlds/carton/files/components/journey/tea/`: a tumbler whose glass and tea are followed ray by ray
+  (`optics.js`), leaves that unroll by the pour's own seconds (`leaves.js`), and their colour as a small
+  fluid simulation on the graphics card (`veils.js`).
+- `worlds/cafe/files/components/journey/bar/pour.js`: two streams of coffee that twist as they fall and
+  fill a small glass, the crema closing over it, from two numbers (how full, how hard it runs).
+
+What both hold to, and a simpler one should:
+
+- **The drink is lit from behind.** A dark drink in front of a dark set is a black cup.
+- **The pour runs by its own clock once the page has reached it**, so it finishes while the visitor
+  reads; scrolling back undoes it. Under reduced motion it stands poured.
+- Every material is made at the start and hidden until wanted, so nothing compiles mid-pour.
+- A can or a bottle tips by its pose: `turn: [0, y, z]` (z the tip) and `at` moving its foot over the
   glass, back to a number turn and its place afterwards. `applyPose` turns in YXZ order, so the
   tip's direction depends on the y-turn: keep the y-turn a whole number of turns at the pour
   (`4 * TURN`, say), and the tip goes the same way each time.
-- Poses ride the same paced clock as the camera (`journeys/README.md`): with `stops: true` a beat
-  with little camera movement goes by as fast as the page gets there, so give the pour a camera
-  move as well.
-- With no WebGL the 2D picture shows the can, upright and turned, but no glass: say the pour in
+- The plain version: a `LatheGeometry` tumbler in `makeFinish("glass", { envMap })`, the drink the
+  inside of the glass as a lathe one unit tall in a `liquid` finish, scaled up by the ride, an open
+  cylinder for the stream, and one `InstancedMesh` of bubbles.
+- With no WebGL the 2D picture shows the product, upright and turned, but no glass: say the pour in
   the copy too.
 
 ## What to ask the owner for
@@ -319,10 +370,14 @@ variant, peel, apart, open) and the accent changes with the flavour. `ProductPic
 (`product/Picture.js`) is the same drawing as an element in the copy: a row of flavours that
 each turn under the pointer.
 
-Props of the set, steam and the studio's shadow are not in the 2D picture. Give each journey a
-`poster` (`journeys/README.md`), taken at full quality from the built site
-(`scripts/shoot.cjs --route home --poster public/posters/home.jpg --query render=full`): it
-stands dimly behind the copy, and the 2D product is drawn over it.
+The beats' words take turns beside the drawing, one beat's at a time, while it turns with the scroll.
+Props of the set, steam and the studio's shadow are not in the 2D picture, and a journey whose
+product is drawn takes no `poster`: a still of the scene would stand a second product beside it.
+Give the page a ground of its own instead (`.journey-root[data-flat] .journey-backdrop` in `site.css`): a
+colour or a soft gradient, or a still of the set taken with the product out of it, one for each flavour (the
+`can` example: the page's root says which is on show, `:root[data-variant="mint"]`). The drawing fades in
+over it once its label has come. It stands beside the copy, so a first screen with words on both sides of the
+product keeps them to the left there; on a phone it has the room over the words that are up.
 
 ## Traps
 
@@ -358,8 +413,8 @@ stands dimly behind the copy, and the 2D product is drawn over it.
   example's range standing behind the lead (`beside`) and its second page's row of every variant
   (`ProductPicture`). Take the two behind out and show one at a time, or ask.
 - **No cut-outs from the owner**: drawn stand-ins in the label's own manner are fine, said to the
-  owner as stand-ins until their own photographs come. The examples' own atlases (the can's
-  `fruit.webp`, `fruit-soft.webp` and `fizz.webp`, the carton's `botanicals.webp`,
-  `botanicals-soft.webp` and `steam.webp`) must never ship as the owner's: `SPRITES` keeps
-  pointing at them, so replace each file and its `atlas` together.
+  owner as stand-ins until their own photographs come. The can's own atlas (`fizz.webp`) and the
+  pictures of cut fruit on its set must never ship as the owner's: `SPRITES` and `SET` keep pointing
+  at them, so replace each file and its `atlas` together. The same goes for the carton's three printed
+  sheets and the phone's screens.
 - **No numbers painted on the thing** unless the real pack has them.

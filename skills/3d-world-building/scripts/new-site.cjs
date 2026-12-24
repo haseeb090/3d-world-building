@@ -4,6 +4,7 @@
 //
 //   node <skill>/scripts/new-site.cjs <folder> [--world name] [--theme name] [--kit name[,name]]
 //   node <skill>/scripts/new-site.cjs <folder> --kind product --form can --label art.png
+//   (an option is written --name value or --name=value; one that nothing takes is refused)
 //   cd <folder> && npm install && npm run dev
 //
 // --world   which example to start from (default: valley): one of worlds/index.json, which says
@@ -13,7 +14,9 @@
 // --form    of that form where the kind has forms (a product's: can, bottle, box, phone...).
 //           A form with no example of its own is made by the kind's first example.
 // --theme   which theme in components/journey/theme.js ships (default: the example's own).
-//           A real site's theme is designed from its brief; these are placeholders.
+//           A real site's theme is designed from its brief; these are placeholders. An example asked
+//           for by name or kind has its own look alone; with no example named, or with --theme, the
+//           placeholders are there too, and the page has a picker to compare them.
 // --kit     kits to add beyond the example's own (scripts/kits.cjs; add-kit.cjs adds one later).
 // --form and any other --option are handed to the example's and the kits' own setup:
 // --label art.png puts the owner's label on a product.
@@ -27,12 +30,7 @@ const skill = path.join(__dirname, "..")
 const KNOWN = ["world", "theme", "kit", "kind", "form"]
 const args = process.argv.slice(2)
 const target = args[0] && !args[0].startsWith("--") && path.resolve(args[0])
-// Every --option and its value; an option with no value is true.
-const options = {}
-for (let index = 1; index < args.length; index++) {
-  if (!args[index].startsWith("--")) continue
-  options[args[index].slice(2)] = args[index + 1] && !args[index + 1].startsWith("--") ? args[++index] : true
-}
+const { options } = kits.read(args)
 
 // The examples: worlds/index.json, and any folder that says what it is in a world.json of its
 // own (how an example is tried before it is listed).
@@ -64,6 +62,14 @@ if (fs.existsSync(target) && fs.readdirSync(target).length) {
   process.exit(1)
 }
 
+// The kits come before the example, so that an example may replace a kit's file with its own.
+const wanted = [...(worlds[world].kits || []), ...(typeof options.kit === "string" ? options.kit.split(",").map((name) => name.trim()).filter(Boolean) : [])]
+const wrong = kits.unknown(options, wanted, KNOWN)
+if (wrong) {
+  console.error(wrong)
+  process.exit(1)
+}
+
 // The example world's files, and where each goes.
 const WORLD = {
   "world.js": "components/journey/world/world.js",
@@ -84,8 +90,6 @@ kits.walk(path.join(skill, "starter"), (file) => {
   count++
 })
 
-// The kits come before the example, so that an example may replace a kit's file with its own.
-const wanted = [...(worlds[world].kits || []), ...(typeof options.kit === "string" ? options.kit.split(",").map((name) => name.trim()).filter(Boolean) : [])]
 const passed = Object.fromEntries(Object.entries(options).filter(([name]) => !KNOWN.includes(name) || name === "form"))
 let added = { added: [], files: 0, needs: {} }
 try {
@@ -112,12 +116,19 @@ if (fs.existsSync(path.join(from, "files"))) {
   })
 }
 
-// Each example has a name in the header and tab until the owner supplies their own.
+// Each example has a name in the header and tab, and a line for search engines, until the owner
+// supplies their own.
 const siteFile = path.join(target, "data/site.js")
 const exampleName = worlds[world].name || world.charAt(0).toUpperCase() + world.slice(1)
-fs.writeFileSync(siteFile, fs.readFileSync(siteFile, "utf8").replace('name: "Journey Site"', 'name: ' + JSON.stringify(exampleName)))
+fs.writeFileSync(
+  siteFile,
+  fs
+    .readFileSync(siteFile, "utf8")
+    .replace('name: "Journey Site"', () => "name: " + JSON.stringify(exampleName))
+    .replace(/description: "A starter[^"]*"/, (line) => (worlds[world].says ? "description: " + JSON.stringify(worlds[world].says) : line))
+)
 
-// The theme the site ships with. An example may bring its placeholder theme with it
+// The theme the site ships with. An example brings the look it was lit for
 // (worlds/<name>/theme.js: the entry as it would stand in THEMES), written in before the default
 // is chosen.
 const themeFile = path.join(target, "components/journey/theme.js")
@@ -126,7 +137,14 @@ const own = path.join(from, "theme.js")
 if (fs.existsSync(own)) {
   const mark = "\n}\n\n// The theme the site ships with."
   if (!source.includes(mark)) throw new Error("components/journey/theme.js: the end of THEMES was not found")
-  source = source.replace(mark, () => "\n" + fs.readFileSync(own, "utf8").replace(/\r\n/g, "\n").replace(/\s+$/, "") + mark)
+  const entry = fs.readFileSync(own, "utf8").replace(/\r\n/g, "\n").replace(/\s+$/, "")
+  // It takes the place of a placeholder of the same name, or of them all.
+  const name = entry.match(/^  (\w+): \{/m)[1]
+  const alone = (options.world || options.kind || options.form) && !options.theme
+  const start = source.indexOf("export const THEMES = {") + 23
+  const end = source.indexOf(mark)
+  const others = alone ? "" : source.slice(start, end + 1).replace(new RegExp(`^  ${name}: \\{\\n[\\s\\S]*?^  \\},\\n`, "m"), "").trimEnd()
+  source = source.slice(0, start) + others + "\n" + entry + source.slice(end)
 }
 const theme = typeof options.theme === "string" ? options.theme : worlds[world].theme
 if (!new RegExp(`^  ${theme}: \\{`, "m").test(source)) {
@@ -152,7 +170,7 @@ next:
 
 then:
 ${[
-  ["data/site.js", "the site's name and address"],
+  ["data/site.js", "the site's name, the line that describes it, and its address"],
   ["components/journey/theme.js", "the look: colours, light, fonts, shading. Design it from the brief."],
   // What the site is made of, by kind: a film has no world file to edit, a scan is a file.
   ...({
@@ -163,5 +181,5 @@ ${[
     product: [["components/journey/world/world.js", "the product (PRODUCTS) and its stage. Check the owner's label with scripts/label-check.cjs."]],
   }[kind] || [["components/journey/world/world.js", "the world. Replace the example with the subject's own."]]),
   ["components/journey/journeys/", "a journey a page (README.md there is the API)"],
-  ["components/journey/routes/copy.js", "the words of each page"],
+  ["components/journey/routes/copy.js", "the words of each page, and of the one for a wrong address"],
 ].map(([file, what]) => "  " + file.padEnd(36) + what).join("\n")}`)

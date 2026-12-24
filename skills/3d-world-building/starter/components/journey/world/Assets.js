@@ -5,8 +5,10 @@ import { useEffect, useRef } from "react"
 import * as THREE from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 import { asset } from "../asset"
 import { holdAsset } from "../store"
+import { compileAhead } from "./Picture"
 import { place } from "./place"
 
 // What the world loads from files, because code cannot make it: the owner's own model of a
@@ -54,8 +56,7 @@ export default function Assets({ list }) {
         })
         made.push(object)
         // Compiled before it is added: a material first met mid-ride holds the page.
-        Promise.resolve(gl.compileAsync?.(object, camera, scene))
-          .catch(() => {})
+        compileAhead(gl, object, camera, scene)
           .then(() => {
             if (live) holder.add(object)
             release()
@@ -98,7 +99,7 @@ function loadModel(url) {
     loading.catch(() => models.delete(url))
     models.set(url, loading)
   }
-  return models.get(url).then((scene) => scene.clone(true))
+  return models.get(url).then(clone)
 }
 
 async function loadPicture({ image, width = 1, glow = false, px = 1024 }) {

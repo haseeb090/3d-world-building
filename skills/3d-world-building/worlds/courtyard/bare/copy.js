@@ -2,7 +2,7 @@
 // write the site's own from the brief.
 export const HOME_COPY = {
   hero: {
-    // On a card: a scanned room is busy everywhere, and bare words would lie across it.
+    // Set as the later stops are, smaller and in one column: a scanned room is busy everywhere.
     sheet: true,
     title: "The room, as scanned",
     lede: "This is the owner's scan, set down by place-check. Replace these words with the brief's own, and the four stops in journeys/home.js with the room's own.",

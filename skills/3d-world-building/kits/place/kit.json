@@ -1,5 +1,6 @@
 {
   "is": "a captured place: a gaussian-splat scan of a real room or garden in the world, drawn with Spark and ridden on the same rails",
   "scene": ["world/Places"],
-  "needs": { "@sparkjsdev/spark": "^2.4.0" }
+  "needs": { "@sparkjsdev/spark": "^2.4.0" },
+  "options": ["scan", "room", "scale", "crop", "cut", "up", "turn"]
 }

@@ -4,6 +4,12 @@ const point = new THREE.Vector3()
 const FILL = 0.94 // how much of its box the thing takes
 const LENS = [Math.tan((24 * Math.PI) / 360), Math.tan((70 * Math.PI) / 360)] // the lens stays between 24 and 70 degrees
 
+// A journey is composed for a window like a laptop's. A squarer one (a tablet held sideways) is given
+// a wider lens, so that what stands from side to side in the view still does, with more above and
+// below it. How much wider: 1 is not at all.
+const COMPOSED = 1.7
+export const widen = (width, height) => (width > height ? Math.max(1, (COMPOSED * height) / width) : 1)
+
 // Turn the camera, without rolling it, so that a point of the world lands at (nx, ny) of the view,
 // each from -1 to 1. `tanHalf` is the tangent of half the vertical field of view.
 function aim(camera, x, y, z, nx, ny, tanHalf) {

@@ -1,44 +1,34 @@
-import { EVERYTHING, PROSCENIUM } from "../world/world.js"
-import { rail, timeline } from "./rig.js"
+import { stop, timeline } from "./rig.js"
 
+// A second page: the projection room over the doors, first the machine and then the hall seen
+// from beside it, down the beam. It is the smallest complete journey: copy it, with its route and
+// its page, to add one (README.md here has everything a journey can say).
 const beats = [
-  { key: "intro", chapter: "balcony" },
-  { key: "more", chapter: "curtain" },
+  { key: "intro", chapter: "about" },
+  { key: "more", chapter: "about" },
 ]
 const at = timeline(beats)
-function view(key, start, finish, focus, fov, first = 0.18) {
-  const direction = focus.map((coordinate, i) => coordinate - start[i])
-  return [rail(at(key, first), start, direction, fov), rail(at(key, 0.86), finish, direction, fov)]
-}
 
 export const ABOUT = {
   id: "about",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/about.webp",
   beats,
-  chapters: [
-    { id: "balcony", label: "Balcony" },
-    { id: "curtain", label: "Curtain" },
-  ],
+  chapters: [{ id: "about", label: "Projection room" }],
+  sides: { intro: "center", more: "center" },
   camera: [
-    ...view("intro", [2.45, 10.5, 8.1], [2.4, 10.45, 7.55], [-4.8, 3.95, -14.6], 56, 0),
-    ...view("more", [4.85, 7.6, -3.5], [4.6, 7.65, -4.2], [1.0, 8.55, -17.5], 54),
+    ...stop([2.0, 6.85, -4.0], [1.97, 6.85, -4.08], [0.5, 6.28, -7.6], 42, at("intro", 0), at("intro", 0.72)),
+    ...stop([1.12, 6.42, -6.6], [1.11, 6.42, -6.66], [0.77, 4.85, -26.6], 34, at("more", 0.34), at("more", 0.95)),
   ],
+  // A tall window: from further back and from behind the machine, so that it stands beside the whole picture and the cat.
   cameraPortrait: [
-    ...view("intro", [3.3, 11.25, 8.2], [3.26, 11.2, 7.65], [0, 3.08, -14.0], 64, 0),
-    ...view("more", [1.5, 7.35, -0.9], [1.4, 7.35, -1.5], [4.5, 7.3, -17.2], 65),
+    ...stop([1.2, 6.95, -2.2], [1.19, 6.95, -2.28], [0.6, 6.2, -8.0], 56, at("intro", 0), at("intro", 0.72)),
+    ...stop([1.61, 6.4, -7.0], [1.6, 6.4, -7.06], [1.09, 3.36, -16.98], 59, at("more", 0.34), at("more", 0.95)),
   ],
-  daylight: [[0, 0.17]],
-  world: () => EVERYTHING,
-  labels: [
-    {
-      id: "aisle",
-      title: "the floor steps down",
-      anchor: [2.2, 1.38, -2.0],
-      from: at("intro", 0.22),
-      to: at("intro", 0.92),
-      side: "right",
-      kind: "lead",
-    },
-    { id: "fan", title: "a fan above the curtain", anchor: PROSCENIUM.at, from: at("more", 0.22), to: at("more", 0.96), side: "right", kind: "lead" },
-  ],
+  daylight: [[0, 1]],
+  world: () => 4,
+  show: { coves: [[0, 1]], curtain: [[0, 1]], film: [[0, 1]], moon: [[0, 0.735]] },
+  labels: [],
 }
+
 export const JOURNEYS = [ABOUT]

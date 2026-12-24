@@ -19,6 +19,8 @@
 //   open     { pivot, axis, angle, lift, folded }: how it moves as the thing opens (`open` 0 to
 //            1): turned `folded + angle * open` radians about `axis` through `pivot`, and
 //            raised by `lift * open` (mm). A laptop's lid is built standing and `folded` shut.
+//   relief   { size, at(x, z) }: ups and downs too fine to build, over a square `size` mm across
+//            seen from above: `at` gives [height, light] (a can's lid; finish.js reliefMap)
 //   wrap     { radius, band, arc, fit }: a label round a turned form (all or `arc` of the way
 //            round, as shapes.js fitLabel lays it), which can be peeled flat
 //   face, parent, hinge   a box's faces: each hinged on its parent's edge (see box below)
@@ -101,6 +103,17 @@ function sheet(columns, rows, at, { reverse = false } = {}) {
   return geometry
 }
 
+// A turned outline pressed into flutes, as the skirt of a crown cap is: `deep` mm at its foot, gone `high` mm up.
+function fluted(profile, count, deep, high) {
+  const rows = profile.length - 1
+  return sheet(count * 8, rows, (u, v) => {
+    const [r, y] = profile[Math.round(v * rows)]
+    const fold = 2 * Math.abs(Math.cos((count * u * TURN) / 2)) ** 0.8 - 1
+    const out = r + deep * fold * (1 - THREE.MathUtils.smoothstep(y, profile[1][1], profile[1][1] + high))
+    return [out * Math.sin(Math.PI + u * TURN), y, out * Math.cos(Math.PI + u * TURN)]
+  })
+}
+
 const merge = (list) => {
   const flat = list.map((geometry) => (geometry.index ? geometry.toNonIndexed() : geometry))
   for (const geometry of flat) for (const name of Object.keys(geometry.attributes)) if (!["position", "normal", "uv"].includes(name)) geometry.deleteAttribute(name)
@@ -122,6 +135,103 @@ export function labelGeometry(shape, { band: [low, high], arc = 1 }) {
   return geometry
 }
 
+// ---------------------------------------------------------------- a can's end
+// The lid of a drinks can as it is pressed and put together: a flat panel in a deep ring, sunk a
+// little round the mouth and the tab; the mouth scored, to give way; the tab, sheet rolled over at
+// its edges and riveted at the middle, its ring toward the back; and behind the mouth, the drink.
+const topOf = (profile) => profile[profile.length - 1][1]
+const MOUTH = { at: 11.8, wide: 10.4, deep: 7.8 } // mm: its middle in front of the rivet, and its half sizes
+const FINGER = { at: -9.9, wide: 4.9, deep: 3.7 } // the hole in the ring
+const TAB = { nose: [1.6, 6.2], ring: [-8.6, 7.6] } // two circles, where their middles are and how wide: it is what holds them both
+const PRESSED = 46 // mm across, the square its ups and downs are worked out for
+const oval = ({ at, wide, deep }, grow = 0, steps = 56) => Array.from({ length: steps }, (_, step) => {
+  const [c, s] = [Math.cos((step / steps) * TURN), Math.sin((step / steps) * TURN)]
+  return [(wide + grow) * Math.sign(c) * Math.abs(c) ** 0.86, at + (deep + grow) * Math.sign(s) * Math.abs(s) ** 0.86]
+})
+function tabOutline(inset, steps = 72) {
+  const points = []
+  let last = null
+  for (let step = 0; step <= steps; step++) {
+    const way = [Math.sin((step / steps) * TURN), Math.cos((step / steps) * TURN)]
+    const [at, r] = way[1] * TAB.nose[0] + TAB.nose[1] > way[1] * TAB.ring[0] + TAB.ring[1] ? TAB.nose : TAB.ring
+    const point = [way[0] * (r - inset), at + way[1] * (r - inset)]
+    // Along its straight sides.
+    if (last && last.at !== at) for (const k of [0.2, 0.4, 0.6, 0.8]) points.push([0, 1].map((axis) => last.point[axis] + (point[axis] - last.point[axis]) * k))
+    if (step < steps) points.push(point)
+    last = { at, point }
+  }
+  return points
+}
+// How far a point is from an outline, in mm, less than nothing inside it: near enough for a press.
+const fromOval = ({ at, wide, deep }, x, z) => ((Math.abs(x / wide) ** 2.32 + Math.abs((z - at) / deep) ** 2.32) ** 0.431 - 1) * Math.min(wide, deep)
+function fromTab(x, z) {
+  const [[near, r0], [far, r1]] = [TAB.ring, TAB.nose]
+  const lean = (r0 - r1) / (far - near)
+  const side = Math.sqrt(1 - lean * lean)
+  const [px, py] = [Math.abs(x), z - near]
+  const along = -px * lean + py * side
+  if (along < 0) return Math.hypot(px, py) - r0
+  if (along > side * (far - near)) return Math.hypot(px, z - far) - r1
+  return px * side + py * lean - r0
+}
+// The panel's ups and downs (mm) at a place on it, and how much light reaches it there: Products.js
+// has them drawn into a picture once (finish.js `reliefMap`), so they cost no geometry.
+function pressed(x, z) {
+  const { smoothstep } = THREE.MathUtils
+  const [mouth, tab, finger] = [fromOval(MOUTH, x, z), fromTab(x, z), fromOval(FINGER, x, z)]
+  const near = Math.max(3 - Math.abs(mouth - tab + 0.2), 0) / 3
+  const sunk = Math.min(mouth - 1.6, tab - 1.8) - near * near * 0.75
+  const score = Math.exp(-((mouth / 0.22) ** 2))
+  const height = 0.45 * smoothstep(sunk, -0.8, 0.6) - 0.16 * score
+    // The ridge that stiffens the part that gives way, and the hollow that lets a finger under the ring.
+    + 0.3 * Math.exp(-(((mouth + 2.3) / 0.65) ** 2)) * smoothstep(z, MOUTH.at - 3, MOUTH.at + 3)
+    - 0.55 * (1 - smoothstep(finger, -2.6, 1.6))
+  const under = Math.max(tab, -finger)
+  return [height, (1 - 0.6 * (1 - smoothstep(under, -1.4, 1.3))) * (1 - 0.5 * score)]
+}
+// A sheet lying flat at a height, its outline and its holes in [x, z].
+const lying = (outline, holes = []) => {
+  const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, -z)))
+  shape.holes = holes.map((hole) => new THREE.Path(hole.map(([x, z]) => new THREE.Vector2(x, -z))))
+  return shape
+}
+const laid = (shape, y) => new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, y, 0)
+function fromAbove(geometry) {
+  const points = geometry.attributes.position
+  for (let index = 0; index < points.count; index++) geometry.attributes.uv.setXY(index, 0.5 + points.getX(index) / PRESSED, 0.5 - points.getZ(index) / PRESSED)
+  return geometry
+}
+const rolled = (outline, y, thick, along) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline.map(([x, z]) => new THREE.Vector3(x, y, z)), true), along, thick, 8, true)
+
+function canEnd(shape, lifted) {
+  const top = topOf(shape.lid)
+  const ring = shape.lid.filter(([r]) => r > 0)
+  const edge = ring[ring.length - 1][0]
+  const round = Array.from({ length: 96 }, (_, step) => [edge * Math.sin(Math.PI + (step / 96) * TURN), edge * Math.cos(Math.PI + (step / 96) * TURN)])
+  const mouth = oval(MOUTH)
+  const relief = { size: PRESSED, at: pressed }
+  const panel = merge([lathe(ring, 96), laid(lying(round, [mouth]), top)])
+  // The tab: a web of sheet with a roll round its edge and one round the hole for a finger, the
+  // rivet standing in a tongue cut free of it on three sides.
+  const y = top - 0.2
+  const slot = [4.15, 3.5].flatMap((r, back) => Array.from({ length: 19 }, (_, step) => {
+    const angle = Math.PI + (back ? -1 : 1) * (step / 18 - 0.5) * 4
+    return [r * Math.sin(angle), r * Math.cos(angle)]
+  }))
+  const web = new THREE.ExtrudeGeometry(lying(tabOutline(0.8), [oval(FINGER, 0.5), slot]), { depth: 0.3, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2).translate(0, y + 0.7, 0)
+  const rivet = lathe([[2.5, 0], [2.5, 0.3], [2.25, 0.72], [1.65, 0.9], [1.1, 0.78], [0.55, 0.6], [0, 0.56]].map(([r, up]) => [r, y + 1 + up]), 28)
+  // Behind the mouth, the drink: dark in there, and smooth enough to give back the lamps.
+  const level = top - 6.5
+  return [
+    { name: "lid", geometry: fromAbove(panel), role: "lid", finish: "aluminium", relief, ...lifted },
+    // What gives way: pushed in at the tab's nose, it folds down out of sight.
+    { name: "tear", geometry: fromAbove(laid(lying(mouth), top)), role: "lid", finish: "aluminium", relief, ...lifted, open: { pivot: [0, top, MOUTH.at - MOUTH.deep + 0.6], axis: [1, 0, 0], angle: 1.95, from: 0.1 } },
+    // Opening lifts the ring, which presses the nose down, and lays it flat again.
+    { name: "tab", geometry: merge([rolled(tabOutline(0.8), y + 0.8, 0.8, 96), rolled(oval(FINGER, 0.5), y + 0.8, 0.55, 48), web, rivet]), role: "tab", finish: "aluminium", ...lifted, open: { pivot: [0, top, 0], axis: [1, 0, 0], angle: 0.6, back: true } },
+    { name: "mouth", geometry: lathe([[widestAt(shape.profile, level) - 0.5, level], [0, level]], 48), role: "mouth", finish: "dark", away: [0, 0, 0] },
+  ]
+}
+
 function turned(shape, options) {
   const fit = fitLabel(shape, { wrap: options.wrap })
   const radius = wallOf(shape, fit.band) + 0.15
@@ -133,32 +243,7 @@ function turned(shape, options) {
   if (shape.liquid) parts.unshift({ name: "liquid", geometry: lathe(shape.liquid, 48), role: "liquid", finish: "liquid", away: [0, 0, 0] })
   if (shape.lid) {
     // Apart, the lid rises well clear and tips toward the eye, so its top and tab are seen.
-    const lifted = { away: [0, height * 0.62, height * 0.08], tip: { pivot: [0, shape.lid[shape.lid.length - 1][1], 0], axis: [1, 0, 0], angle: 0.85 } }
-    parts.push({ name: "lid", geometry: lathe(shape.lid, 96), role: "lid", finish: "aluminium", ...lifted })
-    // The pull tab: riveted at the middle of the lid, its ring toward the back. Opening lifts the
-    // ring and presses it flat again, the mouth open by then.
-    const top = shape.lid[shape.lid.length - 1][1] + 0.05
-    const tab = rounded(11, 20, 5.2, 0, 4)
-    const hole = rounded(7, 7.5, 3.4, 0, 9.2)
-    tab.holes.push(hole)
-    const geometry = new THREE.ExtrudeGeometry(tab, { depth: 0.5, bevelEnabled: false, curveSegments: 6 }).rotateX(-Math.PI / 2).translate(0, top, 0)
-    const rivet = new THREE.CylinderGeometry(1.6, 1.8, 0.7, 12).translate(0, top + 0.35, 0)
-    parts.push({ name: "tab", geometry: merge([geometry, rivet]), role: "tab", finish: "aluminium", ...lifted, open: { pivot: [0, top, 0], axis: [1, 0, 0], angle: 0.75, back: true } })
-    // The mouth: the oval the tab's nose pushes in, in front of it. Shut, it lies a hair under
-    // the lid and is not seen; half way open it comes through, dark as the inside of a can.
-    const panel = shape.lid.filter(([r]) => r <= 24).reverse()
-    const lidAt = (r) => {
-      const next = Math.max(1, panel.findIndex(([edge]) => edge >= r))
-      const [[r0, y0], [r1, y1]] = [panel[next - 1], panel[next]]
-      return y0 + ((y1 - y0) * (r - r0)) / (r1 - r0)
-    }
-    const rim = []
-    for (let step = 0; step < 28; step++) rim.push([9 * Math.cos((step / 28) * TURN), 13.5 + 8 * Math.sin((step / 28) * TURN)])
-    const mouth = new THREE.BufferGeometry()
-    mouth.setAttribute("position", new THREE.Float32BufferAttribute([[0, 13.5], ...rim].flatMap(([x, z]) => [x, lidAt(Math.hypot(x, z)) - 0.3, z]), 3))
-    mouth.setIndex(rim.flatMap((_, step) => [0, ((step + 1) % 28) + 1, step + 1]))
-    mouth.computeVertexNormals()
-    parts.push({ name: "mouth", geometry: mouth, role: "mouth", finish: "dark", ...lifted, open: { pivot: [0, 0, 0], axis: [1, 0, 0], angle: 0, lift: [0, 1, 0], from: 0.15 } })
+    parts.push(...canEnd(shape, { away: [0, height * 0.62, height * 0.08], tip: { pivot: [0, topOf(shape.lid), 0], axis: [1, 0, 0], angle: 0.85 } }))
   }
   if (shape.cap) {
     const top = shape.cap[shape.cap.length - 1][1]
@@ -166,7 +251,7 @@ function turned(shape, options) {
     // unless the product's finish says (`cap`).
     const crown = shape.liquid && shape.size[1] > 150
     parts.push({
-      name: "cap", geometry: lathe(shape.cap, 48), role: "cap", finish: { kind: "aluminium", color: "#c9a24c" }, away: [0, height * 0.3, 0],
+      name: "cap", geometry: crown ? fluted(shape.cap, 21, 0.7, 5) : lathe(shape.cap), role: "cap", finish: { kind: "aluminium", color: "#c9a24c" }, away: [0, height * 0.3, 0],
       open: crown ? { pivot: [0, top, 6], axis: [1, 0, 0], angle: -0.55, lift: [0, 16, 0] } : { pivot: [0, top, 0], axis: [0, 1, 0], angle: -1.6, lift: [0, 13, 0] },
     })
   }
@@ -180,15 +265,21 @@ function tube(shape) {
     // Round at the shoulder, pressed flat toward the crimp: half-width and half-depth.
     const s = THREE.MathUtils.smoothstep(y, cap + 6, crimp[0]) ** 1.15
     const a = R * (1 + (Math.PI / 2 - 1) * s) * grow
-    const b = R * (1 - 0.96 * s) * grow
+    // What fills it presses unevenly on its soft wall: that is what breaks the light down a real tube.
+    const soft = 0.4 * s * Math.sin(y * 0.1 + 2.1 * Math.sin(theta)) * Math.sin(Math.PI * Math.min(1, (crimp[0] - y) / 60))
+    const b = (R * (1 - 0.965 * s) + soft) * grow
     return [a * Math.sin(theta), y, b * Math.cos(theta)]
   }
   const surface = (y0, y1, grow) => sheet(96, 40, (u, v) => across(y0 + (y1 - y0) * v, Math.PI + u * TURN, grow))
-  const shoulder = lathe([[R, cap], [R, cap + 0.01]], 48)
-  const capGeometry = merge([lathe([[0, 0.6], [R - 1.2, 0], [R, 1.4], [R, cap - 1], [R - 1.5, cap]], 48), new THREE.CylinderGeometry(R - 1.5, R - 1.5, 0.2, 48).translate(0, cap, 0)])
-  const seal = new THREE.BoxGeometry(R * Math.PI, crimp[1] - crimp[0], 1.4).translate(0, (crimp[0] + crimp[1]) / 2, 0)
+  // A flip-top cap: the line it parts at, and its two edges eased.
+  const capGeometry = lathe([[0, 0], [15.4, 0], [16.6, 0.3], [17.3, 1], [R, 2], [R, 12.2], [17.1, 12.5], [17.1, 12.9], [R, 13.2], [R, 18.8], [17.2, 19.5], [16.4, cap], [0, cap]], 72)
+  // The crimp: both walls welded together between ribbed jaws.
+  const wide = R * (Math.PI / 2)
+  const seal = merge([1, -1].map((side) => sheet(264, 1, (u, v) => [side * wide * (2 * u - 1), crimp[0] + (crimp[1] - crimp[0]) * v, side * (0.62 + 0.17 * Math.cos(u * 44 * TURN))])).concat(
+    new THREE.BoxGeometry(2 * wide, crimp[1] - crimp[0] - 0.05, 0.9).translate(0, (crimp[0] + crimp[1]) / 2, 0)
+  ))
   return [
-    { name: "body", geometry: merge([surface(cap, crimp[0], 1), shoulder]), role: "body", finish: { kind: "plastic", color: "#f3f4f1" }, away: [0, 26, 0] },
+    { name: "body", geometry: surface(cap, crimp[0], 1), role: "body", finish: { kind: "plastic", color: "#f3f4f1" }, away: [0, 26, 0] },
     { name: "label", geometry: surface(band[0], band[1], 1.004), role: "label", finish: { kind: "gloss" }, away: [0, 26, 0] },
     { name: "seal", geometry: seal, role: "seal", finish: { kind: "plastic", color: "#f3f4f1" }, away: [0, 26, 0] },
     { name: "cap", geometry: capGeometry, role: "cap", finish: { kind: "plastic", color: "#2c3034" }, away: [0, -8, 0] },
@@ -196,28 +287,61 @@ function tube(shape) {
 }
 
 // ---------------------------------------------------------------- a stand-up pouch
+// Two sheets of film welded down their sides and across the top, standing on the gusset folded in
+// between them: flat at every seam, full low down, a zip under the seal, a notch at each side to
+// tear it by, and the soft folds that filling it leaves.
 function pouch(shape) {
-  const [W, H] = shape.size
+  const [W, H, D] = shape.size
   const { gusset, seal } = shape
-  // How far the face stands out from the middle, at a point across (x) and up (y).
-  const depth = (x, y) => {
-    const across = 1 - (2 * x / W) ** 2
-    const fill = (1 - THREE.MathUtils.smoothstep(y, 0, H - seal)) ** 0.75
-    return (gusset / 2) * fill * Math.max(0, across) ** (0.5 + 0.4 * (y / H))
+  const { smoothstep, clamp } = THREE.MathUtils
+  const [weld, notch, zip] = [7, H - seal * 0.72, H - seal * 1.25]
+  // Half the width at a height: its top corners rounded, the notches cut.
+  const half = (y) => W / 2 - (y > H - 5 ? 5 - Math.sqrt(Math.max(0, 25 - (y - H + 5) ** 2)) : 0) - 2.4 * Math.max(0, 1 - Math.abs(y - notch) / 1.7)
+  // How far a face stands out from the middle, at a point across and up. `side` 1 the front, -1 the back.
+  const depth = (x, y, side) => {
+    const out = Math.min(1, Math.abs(x) / (W / 2 - weld)) // 0 the middle, 1 the side seam
+    const full = (0.86 + 0.14 * Math.sin(Math.PI * clamp(y / (H * 0.41), 0, 1))) * (1 - smoothstep(y, H * 0.18, zip - 6)) ** 0.85
+    let z = (D / 2) * full * (1 - out * out) ** (0.5 + 0.3 * clamp(y / H, 0, 1))
+    // Folds drawn in from the side seams, others up from the corners of the gusset, and a few
+    // down from the zip, where it hangs slack.
+    const way = x * side
+    const seam = smoothstep(out, 0.4, 0.85) * (1 - smoothstep(out, 0.92, 1)) * full
+    z += seam * (0.8 * Math.sin(y * 0.2 + 1.4 * Math.sin(y * 0.047 + side) + way * 0.05) + 0.45 * Math.sin(y * 0.37 + way * 0.11 + 2 * side))
+    const corner = Math.abs(y - (W / 2 - Math.abs(x)) * (way > 0 ? 0.86 : 1.02) - 3)
+    z -= 1.1 * Math.exp(-((corner / 4) ** 2)) * smoothstep(out, 0.2, 0.55) * (1 - smoothstep(out, 0.85, 1))
+    z += 0.5 * Math.sin(way * 0.13 + side) * Math.sin(way * 0.047 + 0.7) * smoothstep(y, H * 0.45, H * 0.72) * (1 - smoothstep(y, zip - 14, zip - 5)) * (1 - out)
+    // The curve the gusset is welded along, the zip's two ribs, and the ribbed bar of the top seal.
+    z -= 0.7 * (1 - smoothstep(y - 4 - gusset * 0.42 * out ** 2.4, -1.2, 1.2)) * smoothstep(z, 0.8, 3)
+    if (out < 1) z += 0.55 * (Math.exp(-(((y - zip) / 0.8) ** 2)) + Math.exp(-(((y - zip - 4) / 0.8) ** 2)))
+    if (y > H - seal * 0.5) z += 0.13 * Math.sin((y - H) * 2.6)
+    return Math.max(0, z) + 0.3
   }
-  const face = (side) => sheet(28, 44, (u, v) => {
-    const x = -W / 2 + u * W
-    const y = v * H
-    return [x, y, side * depth(x, y)]
-  }, { reverse: side < 0 })
-  const front = face(1)
-  const back = face(-1)
-  planarUv(front, [-W / 2, W / 2], [0, H], [0, 0.5])
-  planarUv(back, [-W / 2, W / 2], [0, H], [0.5, 1], [0, 1], true)
-  // The base: the gusset opened into an oval.
-  const base = new THREE.CircleGeometry(1, 40).rotateX(Math.PI / 2).scale(W / 2, 1, gusset / 2)
+  // Closer rows at the zip, the notch and the seal, and closer columns at the seams.
+  const rows = []
+  for (let y = 0; y < H; y += y > zip - 4 ? 0.8 : 4) rows.push(y)
+  rows.push(H)
+  const columns = 112
+  const film = sheet(columns, rows.length - 1, (u, v) => {
+    const y = rows[Math.round(v * (rows.length - 1))]
+    const side = u <= 0.5 ? 1 : -1
+    const x = side * half(y) * Math.sin(((side > 0 ? u * 4 - 1 : u * 4 - 3) * Math.PI) / 2)
+    return [x, y, side * depth(x, y, side)]
+  })
+  // The picture: the front on its left half, the back on its right, each flat on its face.
+  const at = film.attributes.position
+  const uv = film.attributes.uv
+  for (let index = 0; index < at.count; index++) {
+    const back = index % (columns + 1) > columns / 2
+    uv.setXY(index, back ? 0.75 - at.getX(index) / (2 * W) : 0.25 + at.getX(index) / (2 * W), at.getY(index) / H)
+  }
+  // The gusset, opened into an oval and drawn up a little under it.
+  const base = sheet(40, 8, (u, v) => {
+    const x = (W / 2 - weld) * Math.sin((u - 0.5) * Math.PI)
+    const z = (2 * v - 1) * depth(x, 0, v > 0.5 ? 1 : -1)
+    return [x, 0.6 + 9 * (1 - (2 * v - 1) ** 2) * (1 - (x / (W / 2 - weld)) ** 2), -z]
+  }, { reverse: true })
   return [
-    { name: "label", geometry: merge([front, back]), role: "label", finish: { kind: "matte" }, away: [0, 0, 0], facing: [0, 0, 1] },
+    { name: "label", geometry: film, role: "label", finish: { kind: "matte" }, away: [0, 0, 0], facing: [0, 0, 1] },
     { name: "body", geometry: base, role: "body", finish: { kind: "plastic", color: "#e9ebe6" }, away: [0, 0, 0] },
   ]
 }
@@ -225,10 +349,12 @@ function pouch(shape) {
 // ---------------------------------------------------------------- a card on its long edge
 function card(shape) {
   const [W, H, D] = shape.size
-  const outline = rounded(W, H, shape.corner, 0, H / 2)
-  const body = new THREE.ExtrudeGeometry(outline, { depth: D, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, -D / 2)
-  const front = planarUv(new THREE.ShapeGeometry(outline, 6).translate(0, 0, D / 2 + 0.02), [-W / 2, W / 2], [0, H], [0, 0.5])
-  const back = planarUv(new THREE.ShapeGeometry(outline, 6).rotateY(Math.PI).translate(0, 0, -D / 2 - 0.02), [-W / 2, W / 2], [0, H], [0.5, 1], [0, 1], true)
+  // Its edge eased a tenth of a millimetre or so all round, which is what catches the light on it.
+  const ease = 0.14
+  const outline = rounded(W - 2 * ease, H - 2 * ease, shape.corner - ease, 0, H / 2)
+  const body = new THREE.ExtrudeGeometry(outline, { depth: D - 2 * ease, bevelEnabled: true, bevelThickness: ease, bevelSize: ease, bevelSegments: 2, curveSegments: 12 }).translate(0, 0, ease - D / 2)
+  const front = planarUv(new THREE.ShapeGeometry(outline, 12).translate(0, 0, D / 2 + 0.02), [-W / 2, W / 2], [0, H], [0, 0.5])
+  const back = planarUv(new THREE.ShapeGeometry(outline, 12).rotateY(Math.PI).translate(0, 0, -D / 2 - 0.02), [-W / 2, W / 2], [0, H], [0.5, 1], [0, 1], true)
   return [
     { name: "body", geometry: body, role: "body", finish: "card", away: [0, 0, 0] },
     { name: "label", geometry: merge([front, back]), role: "label", finish: { kind: "matte" }, away: [0, 0, 0], facing: [0, 0, 1] },

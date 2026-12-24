@@ -2,19 +2,26 @@
 // example shows: replace every word with the subject's own, from the brief.
 export const HOME_COPY = {
   hero: {
-    title: "A network, made visible",
-    lede: "An example world with no ground at all: nodes that give light of their own, links along curves between them, and one message about to leave a device at the edge.",
-    action: ["A second page", "/about"],
+    title: "One message, carried by light",
+    lede: "An example world with no ground at all: a forest of glass fibre, and one message about to cross it.",
+    action: ["Closer to the hub", "/about"],
   },
-  edge: ["Set down by the hundred", "Every device is one small lamp, built once and set down a few hundred times. The message leaves one of them, and its route is built in pieces, each given its moment as the page scrolls."],
-  hubs: ["Hubs built in code", "A cage of a hundred and twenty struts round a spindle lit from within, rings of ports, a lamp in each core: a few loops, merged with every link into one geometry."],
-  answer: ["End somewhere", "A ride should finish at a place that means the visitor's next step. Here the message is answered: this is where the call to action goes."],
+  edge: ["It runs just ahead of you", "The light keeps to the scroll. Every strand it goes by takes a little of it, and keeps the glow for a while."],
+  hubs: ["A hub takes it in", "Copper, brass, ceramic and cut glass, all built in code. When the message arrives the heart lights, and every strand that leaves it."],
+  answer: ["It arrives everywhere", "One light went in and hundreds of lamps have it now. This is the place for the visitor's next step."],
 }
 
 export const ABOUT_COPY = {
   intro: {
-    title: "A second page",
-    lede: "The same network, from beyond the node where the message was answered, looking back along its route. The scene did not reload to get here: it cut to this page's ride under the loader.",
+    title: "Inside the hub",
+    lede: "A second page in the same forest, close to the lantern at the middle of it: a heart of ceramic and light, in a drum of cut glass.",
   },
-  more: ["Three files make a page", "A journey, a route that holds the copy, and the page with its metadata.", ["Back to the edge", "/"]],
+  more: ["Every strand comes in here", "Ninety-one of them, up through a ceramic plate. The trees are grown from a short plan as the page loads: a line, a number of strands, and a place to part.", ["Back to the message", "/"]],
+}
+
+// What an address that is not there says (app/not-found.js).
+export const LOST_COPY = {
+  title: "No answer",
+  lede: "The message went out, and there is no page at this address.",
+  action: ["Back to the forest", "/"],
 }

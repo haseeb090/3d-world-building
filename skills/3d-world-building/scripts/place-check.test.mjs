@@ -106,7 +106,7 @@ test("the PLACES line agrees with the kit's scans.js, and squares and centres th
     return t.skip("three.js not found from here: run from a site")
   }
   // scans.js as the kit ships it, with its import of three pointed at the one found.
-  const source = fs.readFileSync(path.join(here, "..", "kits", "place", "files", "components", "journey", "world", "scans.js"), "utf8")
+  const source = fs.readFileSync(path.join(here, "../kits/place/files/components/journey/world/scans.js"), "utf8")
   const copy = path.join(tmp, "scans.mjs")
   fs.writeFileSync(copy, source.replace(/from "three"/, `from ${JSON.stringify(threeUrl)}`))
   const { scanMatrix } = await import(pathToFileURL(copy))

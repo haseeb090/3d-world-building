@@ -3,7 +3,7 @@
 // canvas, a CSS animation). Counted from the browser's own trace.
 //   node present.cjs --base http://localhost:3000 [--luid <adapter luid>] [--size 1600x900] [--beat key]
 // --beat  the beat to rest at after the first screen (default: the page's second beat)
-const { chromium } = require("./site.cjs")
+const { chromium, pictures } = require("./site.cjs")
 const args = {}
 for (let index = 2; index < process.argv.length; index++) {
   const word = process.argv[index]
@@ -20,15 +20,7 @@ const [width, height] = (args.size || "1600x900").split("x").map(Number)
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
   const errors = []
   page.on("pageerror", (error) => errors.push("PAGE " + error.message.slice(0, 200)))
-  await page.addInitScript(() => {
-    window.__pictures = 0
-    const proto = WebGL2RenderingContext.prototype
-    let target = null
-    const bind = proto.bindFramebuffer
-    proto.bindFramebuffer = function (where, buffer) { if (where !== 0x8ca8) target = buffer; return bind.call(this, where, buffer) }
-    const clear = proto.clear
-    proto.clear = function (mask) { if (!target && this.canvas?.closest?.(".journey-stage")) window.__pictures++; return clear.call(this, mask) }
-  })
+  await page.addInitScript(pictures)
   // Frames put on the display over `ms`, and the scene's pictures drawn in the same time.
   const count = async (ms) => {
     const before = await page.evaluate(() => [window.__pictures, performance.now()])

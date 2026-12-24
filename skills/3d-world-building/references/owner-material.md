@@ -65,6 +65,7 @@ the others as `main`, `deep`, `soft`, `tint` and the paints a world builds with.
 brand colour to pass contrast. The theme does that only where it must and only on the parts that
 must be read: the primary button's fill (`--j-button`, with `--j-on-button` on it) and links on
 dark panels (`--j-accent-light`). `npm test` checks those, and keeps the accent itself as given.
+Where the guide has a button of its own, hand its colours over as they are: `button: [fill, text]`.
 Where the guide pairs colours ("clay on oat, oat on slate"), use only those pairs, and say which
 on-page pairs were checked. Build a palette or two round the brand anyway: the light of the
 journey, the sky and the night are still free to design.
@@ -141,9 +142,11 @@ accept it. Pick one near the brand's face and say what each platform shows: a bo
 devices, Windows, then Georgia); Android has none of these and shows its own serif. Put it in
 the handoff as a question: which face, and may it be licensed.
 
-The starter's header is a see-through bar over the world (`.site-header` in `globals.css`,
-`.nav-shell` in `journey.css`), dark or light with the scene. Where the guide allows the logo
-only on certain grounds, give the header one of them, solid.
+The starter's header is a see-through bar over the world (`.site-header` and `.nav-shell` in
+`globals.css`), dark or light with the scene. Where the guide allows the logo only on certain
+grounds, give the header one of them, solid. A notice across the top of the window (a sale, a
+language choice) goes over it: set `--bar-top` on `body` to the notice's height, and the header,
+with whatever a design keeps in its line, begins under it.
 
 **Voice.** Words the guide bans, and claims it forbids, go into a test with the other things
 that must not appear (`SKILL.md`).

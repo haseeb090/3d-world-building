@@ -1,43 +1,39 @@
-import { ANSWER, CORE, EVERYTHING } from "../world/world.js"
-import { rail, timeline, toward } from "./rig.js"
+import { FERRULES, HUB, inHub } from "../world/grove.js"
+import { k, stop, timeline } from "./rig.js"
 
-// A second page: another ride through the same world. It is the smallest complete journey:
-// copy it, with its route and its page, to add one (see README.md here for everything a
-// journey can say).
+// A second page in the same forest, close to the hub: in to the heart through the glass of its drum,
+// and then up under the plate that every strand comes in by.
 const beats = [
   { key: "intro", chapter: "about" },
   { key: "more", chapter: "about" },
 ]
 const at = timeline(beats)
-
-// From beyond the node where the message was answered, looking back along its route toward the
-// edge it came from. Facing back the way the home page came, left and right swap: the camera
-// keeps to the route's far side, so the route is still on the right of the view.
-const far = [84, 30, -224]
-const near = [92, 28, -124]
-const WHOLE = toward(far, [52, 8, -130])
-const BACK = toward(near, [62, 18, -66])
+// The first of the outermost thirty: the one furthest to the right, as the last view has them.
+const [x, z] = FERRULES.at(-30)
 
 export const ABOUT = {
   id: "about",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/about.webp",
   beats,
   chapters: [{ id: "about", label: "About" }],
   camera: [
-    rail(at("intro", 0), far, WHOLE, 46),
-    rail(at("intro", 0.8), [far[0] - 6, far[1] - 3, far[2] + 10], WHOLE, 46),
-    rail(at("more", 0.3), near, BACK, 50),
-    rail(at("more", 0.9), [near[0] - 2, near[1], near[2] + 5], BACK, 50),
+    ...stop([-0.35, 2.8, -8.1], [-0.33, 2.79, -8.14], [1.2, 2.45, -10.6], 36, at("intro", 0), at("intro", 0.3)),
+    k(at("intro", 0.76), [0.55, 1.95, -9], [1.55, 2.45, -10.6], 36),
+    ...stop([0, 1.55, -8], [0.05, 1.55, -8.1], [1.2, 1.95, -10.6], 34, at("more", 0.34), at("more", 0.92)),
   ],
-  daylight: [[0, 0]],
-  // Looking back, the key light is brought round to the visitor's side, as on any page that
-  // looks back.
-  sunSpin: () => Math.PI,
-  // Every other page says how much of the world stands, as a moment of the home journey: here
-  // the message has already been answered.
-  world: () => EVERYTHING,
+  cameraPortrait: [
+    ...stop([0.2, 2.6, -5.9], [0.21, 2.59, -5.95], [1.7, 1.8, -10.6], 40, at("intro", 0), at("intro", 0.3)),
+    k(at("intro", 0.76), [1.02, 2, -8.1], [1.74, 2.35, -10.6], 38),
+    ...stop([0.75, 1.2, -7.1], [0.77, 1.2, -7.2], [1.72, 1.3, -10.6], 42, at("more", 0.34), at("more", 0.92)),
+  ],
+  // The message has arrived, and lies in the boughs (see home.js).
+  message: [[0, 1.4]],
+  pool: [[0, [20, 6, -46]]],
+  daylight: [[0, 1]],
+  lens: { focus: [[at("intro", 0.3), [1.6, 2.5, -10.1]], [at("intro", 0.76), [1.68, 2.4, -10.3]], [at("more", 0.34), [1.65, 2, -10.1]]], blur: [[0, 0.9]] },
   labels: [
-    { id: "route", title: "the same route", detail: "from the far end", anchor: [ANSWER.at[0], ANSWER.at[1] + ANSWER.radius + 0.6, ANSWER.at[2]], from: at("intro", 0), to: at("intro", 0.95), side: "right", kind: "lead" },
-    { id: "core", title: "the core", detail: "from its other side", anchor: [CORE.at[0], CORE.at[1] + CORE.radius, CORE.at[2]], from: at("more", 0.2), to: at("more", 0.98), side: "right", kind: "lead" },
+    { id: "ferrule", title: "one to a strand", anchor: inHub(x, HUB.under - 0.03, z), from: at("more", 0.42), to: at("more", 1), side: "below", kind: "lead" },
   ],
 }
 

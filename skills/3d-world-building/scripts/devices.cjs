@@ -1,10 +1,10 @@
 // The site in other engines and at phone sizes: the checks the other scripts run in desktop
 // Chrome, run in Chrome, Firefox and WebKit, at a desktop size and, with --phones, at two phone
-// sizes with touch. For each page: it comes up with its scene ready, or has fallen back to plain
-// HTML as designed; no page or console error; the scene is not blank (the canvas changes the
-// picture, and what it shows varies); the page
-// scrolls; the ride follows the scroll (with reduced motion, the scene cuts to the next beat);
-// and with reduced motion the scene holds still. One table. It never times anything.
+// sizes and one held sideways, with touch. For each page: it comes up with its scene ready, or
+// has fallen back to plain HTML as designed; no page or console error; the page is no wider than
+// its window; the scene is not blank (the canvas changes the picture, and what it shows varies);
+// the page scrolls; the ride follows the scroll (with reduced motion, the scene cuts to the next
+// beat); and with reduced motion the scene holds still. One table. It never times anything.
 //
 //   node <skill>/scripts/devices.cjs [base] [--engines chromium,firefox,webkit] [--phones]
 //
@@ -46,8 +46,10 @@ const SIZES = [
   { name: "desktop", viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, touch: false },
   ...(option("phones")
     ? [
-        { name: "phone 390", viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, touch: true },
+        // (An iPhone of 390 by 844 with its browser's bars showing.)
+        { name: "phone 390", viewport: { width: 390, height: 664 }, deviceScaleFactor: 3, touch: true },
         { name: "phone 360", viewport: { width: 360, height: 800 }, deviceScaleFactor: 2, touch: true },
+        { name: "sideways", viewport: { width: 750, height: 342 }, deviceScaleFactor: 3, touch: true },
       ]
     : []),
 ]
@@ -112,16 +114,27 @@ async function check(page, engine, route, size, refuse) {
   const row = { route: "/" + route, size: size.name, status: 0, picture: "?", scene: "?", pixels: "-", scroll: "-", follows: "-", holds: "-", errors }
   const response = await page.goto(base + "/" + route, { waitUntil: "load", timeout: 180000 })
   row.status = response ? response.status() : 0
-  // The scene ready, or the shell settled on plain HTML (its loader off) once it has asked for WebGL.
+  // The scene ready (or the film, on a page of the film kit, which asks for no WebGL), or the shell
+  // settled on plain HTML (its loader off) once it has asked for WebGL.
   const settled = await page
-    .waitForFunction(() => document.querySelector(".journey-stage[data-ready]") || ("journeyAsked" in document.documentElement.dataset && document.querySelector('.journey-root[data-renderer="html"] .journey-loader[data-phase="off"]')), null, { timeout: 120000, polling: 250 })
+    .waitForFunction(() => document.querySelector(".journey-stage[data-ready], .journey-film[data-ready]") || ("journeyAsked" in document.documentElement.dataset && document.querySelector('.journey-root[data-renderer="html"] .journey-loader[data-phase="off"]')), null, { timeout: 120000, polling: 250 })
     .then(() => true, () => false)
   row.picture = await page.evaluate(() => document.querySelector(".journey-root")?.dataset.renderer || "none")
-  const up = await page.locator(".journey-stage[data-ready]").count()
-  row.scene = up ? "ready" : !settled ? "NOT READY" : row.picture === "html" ? "plain HTML" + (refuse ? " (WebGL refused)" : "") : "NOT READY"
+  const film = await page.locator(".journey-film[data-ready]").count()
+  const up = film || (await page.locator(".journey-stage[data-ready]").count())
+  row.scene = film ? "film ready" : up ? "ready" : !settled ? "NOT READY" : row.picture === "html" ? "plain HTML" + (refuse ? " (WebGL refused)" : "") : "NOT READY"
   await page.waitForTimeout(1500)
   const name = `devices-${engine}-${size.name.replace(/ /g, "")}-${route.replace(/[^a-z0-9]+/gi, "-") || "home"}.png`
   await page.screenshot({ path: site.out(name) })
+  // A phone lays the whole page out as wide as the widest box on it: whatever stands at the right
+  // of the header is then off the screen.
+  const wide = await page.evaluate((width) => {
+    const across = Math.max(document.documentElement.scrollWidth, window.innerWidth)
+    if (across <= width + 1) return ""
+    const box = [...document.querySelectorAll("body *")].find((element) => element.getBoundingClientRect().right >= across - 1 && getComputedStyle(element).position !== "fixed")
+    return `the page is ${across} px wide in a window of ${width}` + (box ? `, because of ${box.tagName.toLowerCase()}${[...box.classList].map((name) => "." + name).join("")}` : "")
+  }, size.viewport.width)
+  if (wide) errors.push(wide)
   const sharp = site.sharp
   const pixels = async () => sharp(await page.screenshot()).resize(160, 100, { fit: "fill" }).removeAlpha().raw().toBuffer()
   const differ = (one, other) => one.reduce((sum, value, index) => sum + Math.abs(value - other[index]), 0) / one.length
@@ -149,7 +162,7 @@ async function check(page, engine, route, size, refuse) {
   // Not blank: the canvas changes the picture (a transparent one would leave the page's own
   // background, which varies too), and what it shows varies (a cleared one is one colour).
   const shot = await page.screenshot()
-  const hide = await page.addStyleTag({ content: ".journey-stage { visibility: hidden !important }" })
+  const hide = await page.addStyleTag({ content: ".journey-stage, .journey-film { visibility: hidden !important }" })
   const bare = await sharp(await page.screenshot()).resize(160, 100, { fit: "fill" }).removeAlpha().raw().toBuffer()
   await hide.evaluate((element) => element.remove())
   const stats = await sharp(shot).stats()
@@ -168,7 +181,8 @@ async function check(page, engine, route, size, refuse) {
     beat.evaluate((element, fraction) => {
       const rect = element.getBoundingClientRect()
       const line = rect.top + window.scrollY + fraction * rect.height
-      window.scrollTo({ top: line <= 1.5 * window.innerHeight ? line / 1.5 : line - window.innerHeight / 2, behavior: "instant" })
+      const start = parseFloat(getComputedStyle(document.querySelector(".journey-main")).getPropertyValue("--journey-start")) || 0.5
+      window.scrollTo({ top: line <= (1 + start) * innerHeight ? line / (1 + start) : line - start * innerHeight, behavior: "instant" })
     }, part)
   // A picture once two in a row agree: a cut drawn in software takes a moment.
   const steady = async () => {

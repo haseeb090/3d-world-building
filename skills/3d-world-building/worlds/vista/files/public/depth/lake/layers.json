@@ -1,27 +1,64 @@
 {
-  "width": 1536,
-  "height": 1024,
-  "cuts": [
-    39,
-    117,
-    197
-  ],
-  "layers": [
-    {
-      "image": "0.webp",
-      "depth": "0-depth.png"
-    },
-    {
-      "image": "1.webp",
-      "depth": "1-depth.png"
-    },
-    {
-      "image": "2.webp",
-      "depth": "2-depth.png"
-    },
-    {
-      "image": "3.webp",
-      "depth": "3-depth.png"
-    }
-  ]
+ "width": 1536,
+ "height": 1024,
+ "layers": [
+  {
+   "name": "peaks",
+   "image": "peaks.webp",
+   "depth": "peaks-depth.png",
+   "box": [
+    0.0,
+    -0.29297,
+    1.0,
+    0.45898
+   ],
+   "near": 61.3145,
+   "far": 320.0
+  },
+  {
+   "name": "water",
+   "image": "water.webp",
+   "depth": "water-depth.png",
+   "box": [
+    0.0,
+    0.37305,
+    1.0,
+    1.0
+   ],
+   "near": 2.6543,
+   "far": 150.0
+  },
+  {
+   "name": "rocks",
+   "image": "rocks.webp",
+   "depth": "rocks-depth.png",
+   "box": [
+    0.0,
+    0.50391,
+    1.0,
+    1.0
+   ],
+   "near": 2.0,
+   "far": 4.2933
+  },
+  {
+   "name": "larch",
+   "image": "larch.webp",
+   "depth": "larch-depth.png",
+   "box": [
+    0.53516,
+    -0.32227,
+    1.0,
+    1.0
+   ],
+   "near": 2.7909,
+   "far": 3.2099,
+   "past": [
+    0,
+    0,
+    0,
+    0.1
+   ]
+  }
+ ]
 }

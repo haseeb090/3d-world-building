@@ -5,12 +5,14 @@
 import assert from "node:assert/strict"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import test from "node:test"
+import * as THREE from "three"
 
 import { drawProduct, wrapColumn, outline, widestAt } from "./product/wrap.js"
 import { THEMES, button, contrast } from "./theme.js"
 import { formVertices, labelGeometry, makeForm } from "./world/forms.js"
 import { checkPoses, checkProducts, checkSprites, spriteCells } from "./world/goods.js"
 import { COVER, FORM_NAMES, SHAPES, STRETCH, boxFlaps, boxShape, fitLabel, fitUv, frontTurn, glassOf, roundOf, shapeOf, unionFit } from "./world/shapes.js"
+import { softboxes } from "./world/studio.js"
 import * as world from "./world/world.js"
 
 const journeys = []
@@ -296,6 +298,30 @@ test("the studio's cast shadow is a picture the site has, and the set shades no 
   for (const piece of world.SET || []) assert.ok(!piece.mottle || [piece.mottle].flat()[0] <= 0.2, "a backdrop is clouded a little, not blotched")
 })
 
+test("what stands on the set is whole, and comes and goes with something the site has", () => {
+  const shown = new Set((world.PRODUCTS || []).flatMap((product) => (product.variants || []).map((variant) => variant.id)))
+  for (const [index, piece] of (world.SET || []).entries()) {
+    assert.ok(piece.geometry.attributes.position.array.every(Number.isFinite), `piece ${index} of the set: no point is lost`)
+    if (piece.variant) assert.ok(shown.has(piece.variant), `piece ${index} of the set comes with "${piece.variant}", which no product has: ${[...shown].join(", ")}`)
+    if (piece.track) assert.ok(journeys.some((journey) => journey.poses?.[piece.track]), `piece ${index} of the set is there while "${piece.track}" says so, and no page has that track`)
+    for (const file of [piece.map, piece.relief].filter(Boolean)) {
+      assert.ok(existsSync(new URL(`../../public${file}`, import.meta.url)), `piece ${index} of the set: public${file} is not there`)
+      assert.ok(piece.geometry.attributes.uv, `piece ${index} of the set wears a picture: build it with createBuilder({ mapped: true })`)
+    }
+  }
+})
+
+test("a studio's softboxes stand round the thing, whatever its size, and look at it", () => {
+  for (const [at, height] of [[[0, 0, 0], 2.4], [[3, 1, -2], 0.3]]) {
+    const middle = [at[0], at[1] + height / 2, at[2]]
+    for (const [index, { at: from, to, size, power }] of softboxes(at, height).entries()) {
+      assert.deepEqual(to.map((n) => +n.toFixed(6)), middle.map((n) => +n.toFixed(6)), `box ${index} looks at its middle`)
+      const far = Math.hypot(...from.map((value, axis) => value - middle[axis]))
+      assert.ok(far > height * 1.5 && far < height * 6 && size.every((side) => side > 0) && power > 0 && power <= 6, `box ${index} stands clear of it, as far off as it is tall`)
+    }
+  }
+})
+
 test("a range by a lead shows the pictures the lead is not showing, and the checks know it", async () => {
   const { besideVariant } = await import("./product/choice.js")
   const variants = [{ id: "a" }, { id: "b" }, { id: "c" }]
@@ -307,17 +333,24 @@ test("a range by a lead shows the pictures the lead is not showing, and the chec
   assert.equal(checkProducts([{ ...lead, id: "other", beside: ["lead", 0] }, lead]).length, 1, "the lead comes first")
 })
 
-test("a can's mouth lies under the lid until it is opened, in front of the tab", () => {
-  const parts = makeForm("can").parts
-  const [mouth, tab] = ["mouth", "tab"].map((name) => parts.find((part) => part.name === name))
-  const points = mouth.geometry.attributes.position
-  const lid = SHAPES.can.lid
-  let front = Infinity
-  for (let index = 0; index < points.count; index++) {
-    // Every point under the lid's highest by less than the mouth is lifted, so it comes through.
-    assert.ok(points.getY(index) < lid[lid.length - 1][1] && points.getY(index) + mouth.open.lift[1] > lid[lid.length - 1][1] - 0.6, "the mouth is not just under the lid")
-    front = Math.min(front, points.getZ(index))
+test("a can's mouth is a hole in its lid, shut by what the tab pushes in, with the drink behind it", () => {
+  const { lid, tear, tab, mouth } = Object.fromEntries(makeForm("can").parts.map((part) => [part.name, part]))
+  const top = SHAPES.can.lid[SHAPES.can.lid.length - 1][1]
+  const under = (part, x, z) => new THREE.Raycaster(new THREE.Vector3(x, 200, z), new THREE.Vector3(0, -1, 0)).intersectObject(new THREE.Mesh(part.geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))).length
+  for (const [x, z] of [[0.1, 11.8], [8, 11.8], [-8, 13], [0.1, 18.5]]) {
+    assert.equal(under(lid, x, z), 0, "the lid is whole over its mouth")
+    assert.ok(under(tear, x, z), "the mouth is not shut")
   }
+  assert.ok(under(lid, 0.1, -15) && under(lid, 18, 0.1), "the lid has a hole where it should have none")
+  // Its hinge is under the tab's nose, and it folds down into the can.
   tab.geometry.computeBoundingBox()
-  assert.ok(front > 0 && front > tab.geometry.boundingBox.max.z - 1, "the mouth is under the tab, not in front of it")
+  assert.ok(tear.open.pivot[2] < tab.geometry.boundingBox.max.z && tab.geometry.boundingBox.min.y > top - 0.5, "the tab does not reach over the mouth")
+  assert.ok(new THREE.Vector3(0, 0, 14).applyAxisAngle(new THREE.Vector3(...tear.open.axis), tear.open.angle).y < -10, "what gives way does not fold down")
+  mouth.geometry.computeBoundingBox()
+  assert.ok(mouth.geometry.boundingBox.max.y < top - 4, "the drink stands too near the lid")
+  // Its ups and downs, and the light on it, are numbers a picture can hold.
+  for (let step = 0; step < 400; step++) {
+    const [height, light] = lid.relief.at(((step % 20) - 10) * 2.3, (Math.floor(step / 20) - 10) * 2.3)
+    assert.ok(Math.abs(height) < 1.5 && light > 0.1 && light <= 1, "the lid's ups and downs")
+  }
 })

@@ -51,9 +51,11 @@ async function record(out, port) {
         await page.waitForTimeout(2600)
         states[`${width} ${route} ${name}`] = (await page.evaluate(read)).map(([id, ...styles]) => [id, ...styles.map(intern)])
       }
-      if (width < 768 && route === "/") {
+      // A site whose phone header folds into a menu: the menu open too.
+      const menu = page.locator(".menu-toggle")
+      if (width < 768 && route === "/" && (await menu.count())) {
         await page.evaluate(() => window.scrollTo(0, 0))
-        await page.locator(".menu-toggle").click()
+        await menu.click()
         await page.waitForTimeout(1200)
         states[`${width} ${route} menu`] = (await page.evaluate(read)).map(([id, ...styles]) => [id, ...styles.map(intern)])
       }

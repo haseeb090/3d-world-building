@@ -6,7 +6,6 @@ import { createPortal } from "react-dom"
 import { hub } from "../effects/hub"
 import { getJourney, getReady, getRide, stirScene, watchJourney, watchReady } from "../store"
 import { takenHref } from "./clicks"
-import "../effects/effects.css"
 
 // Changes of page that are moves rather than cuts. Without this a page cuts to the next under
 // the loader's plain cover. A journey that says how it is left
@@ -35,6 +34,13 @@ export default function Passage({ mode, journey }) {
   const timer = useRef(0)
   const going = useRef(null) // { left: the journey clicked away from, cut: the stage has gone dark since }
   useEffect(() => setBody(document.body), [])
+  // Gone from the ride's pages in the middle of a change: nothing is left half done for the next visit.
+  useEffect(() => () => {
+    clearTimeout(timer.current)
+    timer.current = 0
+    going.current = null
+    hub.leave = null
+  }, [])
 
   const leave = journey?.leave
   useEffect(() => {
@@ -42,7 +48,7 @@ export default function Passage({ mode, journey }) {
     const onClick = (event) => {
       if (getRide().still || hub.leave) return
       const link = event.target.closest?.("a[href]")
-      const href = takenHref(event, link && { href: link.getAttribute("href"), target: link.getAttribute("target"), download: link.hasAttribute("download") }, window.location)
+      const href = takenHref(event, link && { href: link.getAttribute("href"), target: link.getAttribute("target"), download: link.hasAttribute("download") }, window.location, process.env.NEXT_PUBLIC_BASE_PATH || "")
       if (!href) return
       // Taken before Next's own link sees it, which then leaves it alone.
       event.preventDefault()

@@ -36,7 +36,7 @@ of the display's frames asks `drawGap` how long the scene may wait:
 | At rest, someone there | 60 a second | `CALM` |
 | Untouched for 10 s, or another window has the focus | 30 a second | `AWAY`, `ALONE` |
 | Out of focus and untouched for 3 minutes, or within one reduced-motion beat | held still (one every 500 ms) | `HELD`, `LEFT` |
-| A new beat or preference change in reduced motion | next frame, with the world clock fixed | `still` |
+| Reduced motion: a new beat, a preference changed, something chosen or dragged | next frame, with the world clock fixed | `still` |
 | The stage has something to show at once (a cut, a warm-up) | every frame | `busy` |
 | Tab hidden or window minimised | none: the browser stops the frames | |
 
@@ -78,8 +78,11 @@ picture.
 **The shadow map** is the same idea at no cost to the picture. Every picture drew the whole world
 a second time, into the sun's shadow map, though at rest nothing in it had changed. It is now
 worked out again only when something it depends on changes: where the sun stands, how far its
-shadows reach, how much of the world is built, or a page that brings things of its own, which may
-move (`world/Scene.js`). At rest that is never. The pixels are the same; the saving has not been
+shadows reach, something growing in, a part posed by the ride, or a page that brings things of
+its own, which may move (`world/Scene.js`). At rest that is never. On the move the ground it covers
+goes a thirty-second part of its width at a time, a whole number of its dots: an edge of shadow lies
+where it lay, and does not crawl. Scrolled from top to bottom in twelve seconds the valley drew 679
+pictures and worked its shadows out for 389; at a reading pace, far fewer. The saving has not been
 measured in watts yet. Prove it with a frame comparison whenever the scene's lighting changes.
 
 ## 3. Fit the machine, and let it recover
@@ -88,8 +91,10 @@ The `Driver` watches the mean time of pictures drawn at the usual pace (never th
 wait, and never those of a page change, which carry loads). When a machine cannot keep up
 (`fitMachine`):
 
-1. first the lighter picture (`ride.light`, which `Air` and the scene read): in the starter the
-   air draws half its points and the shade where things meet stops being read (it fades out
+1. first the lighter picture (`ride.light`, which `Air`, `Picture.js` and the scene read): in the
+   starter the air draws half its points, the mirror is not drawn, the finishing passes that cost
+   the most (small corners, the sun in the air, the lens) are left out, and the shade where
+   things meet stops being read (it fades out
    over a second, and back when the machine has room; the darker foot of a scattered thing and
    the sky's sheen stay, which cost nothing; what a graphics chip gets back for it has not
    been measured, and the processor gets nothing back, since it works through both sides of
@@ -109,23 +114,27 @@ Read against a fixed 25 ms, that gave a machine with nothing wrong with it the l
 then a softer one. Slow is now later than the display's own pace (`slowAt`), and a test holds
 it. This was found by reading the code, not on a phone: confirm it on one.
 
-`lite` devices (a narrow window, four cores or fewer, or a browser that draws WebGL without a
-graphics card: SwiftShader, llvmpipe, WARP) start with no shadows, no antialiasing, a lower top
-resolution and the lighter picture. The shade where things meet is read twice a pixel there and
-four times in the full picture; with no shadows drawn it holds back most of the sun's light
-too, in their place, and light seen in the air is laid over softly, because a picture with no
-shadows is brighter all over and a row of beams added to it burned out to white.
+`lite` devices (a narrow window, or four cores or fewer: every phone) start with the lighter
+picture. It is drawn as the full one is, in light brighter than a screen, with smoothed edges, bloom
+and the same exposure, and leaves out what costs a small graphics chip the most: a mirror, the small
+corners, the sun in the air, the lens, and glass that bends (it is a clear skin with the light on it).
+Its shadow map is half as wide, worked out for every third picture at the most and read four times a
+pixel in place of nine; the shade where things meet is read twice in place of four times; half the air
+is drawn, a third of the near grass, and the lighter shape of anything that has one (`lite` in its
+`SCATTER` entry); and the canvas starts at one and a half pixels to the page's one. What each part
+costs on a phone has not been measured: the governor above is what keeps a slow one moving.
 
-**A browser with no graphics card** is given less again (`plainPicture` in `renderer.js`): no
-shade worked out round things, plain fog with no air lying low, no light seen in the air. Each
-of those is paid for at every pixel, and on the processor (SwiftShader, 1280 by 720) they took
+**A browser with no graphics card** (one that draws WebGL on the processor: SwiftShader, llvmpipe,
+WARP) is given less again (`plainPicture` in `renderer.js`): the world straight to the screen, with
+no shadows, no bloom, no shade worked out round things, plain fog with no air lying low, no light
+seen in the air. The last three alone, paid for at every pixel (SwiftShader, 1280 by 720), took
 a cafe from 22 pictures a second to 18, a valley from 22 to 19 and a factory from 17 to 13.
 Without them such a machine draws as fast as it did before they existed. `?render=lite` on
-the address asks for the lighter picture as a phone has it, with all three, so that one can
+the address asks for the lighter picture as a phone has it, with all of them, so that one can
 be looked at and timed on any machine; that is the figure to watch when a world adds beams
 or sets `mist` high. What a phone's own graphics chip loses to them has not been measured:
 measure it (`devices.cjs`, `pace60.cjs`) before promising a pace on phones. The flag is settled before the canvas is made, because
-antialiasing and the shadow map cannot be changed on a canvas that already exists.
+every shader is written for it.
 
 ## 4. Do not make the browser redraw the page every frame
 
@@ -166,7 +175,9 @@ To find this kind of thing, trace with `devtools.timeline` and sum by event name
 Smaller gains, none of which changes a number the GPU is given:
 
 - Shaders are compiled in the background under the loader, and the scene is handed to the
-  compiler twenty times a second while it waits, not on every frame.
+  compiler twenty times a second while it waits, not on every frame. What a design draws for
+  itself goes with them (`world/once.js`). The first drawing with a shader that is not ready holds the
+  page until it is.
 - A builder that fills typed arrays is told how many vertices it will come to: growing its lists
   by doubling wrote the first site's world four times over (265,837 vertices).
 - Tables that are the same along every axis are worked out once (the clouds' noise block: 19.8
@@ -195,7 +206,14 @@ The world-building layer is cheap by construction, and stays cheap if these are 
 
 - **Everything built is one draw call**, however many parts (`BUILT`). Do not make a mesh a
   thing.
-- **Anything repeated is instanced** (`SCATTER`): five hundred trees cost one draw call.
+- **Anything repeated is instanced** (`SCATTER`): five hundred trees cost a few draw calls.
+- **Plants are drawn no finer than they are seen** (`world/thin.js`). Those trees are still four
+  million triangles, most of them a small part of a dot. So the further off a plant stands, the fewer
+  of its leaves are drawn and the wider each one is, by degrees, and a mirror and the shadows take
+  fewer again. It is done by itself for anything that sways and there is enough of (60,000 triangles
+  in all), from its triangles alone, so a tree of your own making gets it too. The heaviest picture of
+  the valley on the move went from 13.5 million triangles to 7.8 million, and side by side the two
+  cannot be told apart. What it buys in time on a slow chip has not been measured.
 - **Terrain costs by its cells.** Four or five metres apart is plenty outdoors; halving the
   cell quadruples the vertices.
 - **Each lamp of the world's own is paid for by every lit pixel.** A handful (the coffee shop
@@ -222,10 +240,15 @@ The world-building layer is cheap by construction, and stays cheap if these are 
   mipmaps, so a model that brings many large ones wants them at 1,024 or less, or in KTX2
   (a `KTX2Loader` with its transcoder copied into `public/`, never fetched from someone
   else's server), which cuts that four to eight times.
-- **Bloom**, if an owner asks for it: one effect pass (pmndrs `postprocessing`, with the
-  canvas's own antialiasing off) that blooms by brightness, which `glow` already gives, rather
-  than drawing chosen things a second time. Make a smaller bloom the machine fit's first step
-  down. Not built or measured here.
+- **The finishing of the picture** (`world/Picture.js`) is paid for by the pixel, whatever the
+  world holds. The world is drawn into a target of its own with four samples a pixel, then: small
+  corners at half size, the sun in the air at half size (only where `picture.shafts` asks), the
+  lens at half size (only where a journey has a `lens` with some blur), the bloom from half size
+  down, and one pass at full size to expose and grade it. The lighter picture has the four samples,
+  the bloom and the last pass. What each costs on an ordinary laptop's chip, or a phone's, has not
+  been measured yet.
+- **A mirror** (`MIRROR`) is the whole world drawn again, at half size unless `scale` says more.
+  Give one to a page whose floor is worth looking at, and keep what stands far off out of it.
 
 ## Tried and thrown out
 
@@ -246,6 +269,7 @@ Checked against this engine in a review of current practice (2026-11), and not w
 
 - **`compileAsync`.** The `Driver` already hands the scene to the compiler and asks each program
   whether it is ready, which is the same thing done by hand, and covers a page's own things.
+  (`drawOnce` does use it, for what is drawn once and is no part of the scene.)
 - **drei's `PerformanceMonitor` and `AdaptiveDpr`.** The machine fit does more: it lightens the
   picture before it softens it, and gives both back.
 - **Drawing in a worker (OffscreenCanvas).** The frame loop places the notes in the page on every

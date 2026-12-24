@@ -25,6 +25,8 @@ export default function ThemePicker() {
     } catch {}
     const url = new URL(window.location.href)
     url.searchParams.delete("theme")
+    // (With a place on the page left in it the browser would only scroll there, and load nothing.)
+    url.hash = ""
     window.location.replace(url)
   }
 

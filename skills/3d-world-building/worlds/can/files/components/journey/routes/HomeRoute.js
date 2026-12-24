@@ -5,7 +5,6 @@ import JourneyPage from "../JourneyPage"
 import { HOME } from "../journeys/home"
 import Variants from "../product/Variants"
 import { FLAVOURS, HOME_COPY } from "./copy"
-import "./can.css"
 
 // The home page: one panel of copy a beat, keyed like the journey's beats (copy.js). The
 // flavours' panel carries the buttons that choose the flavour on show (the kit's
@@ -13,11 +12,11 @@ import "./can.css"
 // last beat keeps a box beside its copy for the can (`data-journey-stand`, and `stand` in the
 // journey): the can is framed into it, and turns with a drag, or with the arrow keys once the box
 // has focus.
-function sheet(key, [title, words, link], more) {
+function sheet(key, [title, words, link, hint], more) {
   return (
     <div className="journey-panel--sheet" data-journey-panel={key}>
       <h2>{title}</h2>
-      <p>{words}</p>
+      <p>{words}{hint && <span className="with-scene"> {hint}</span>}</p>
       {more}
       {link && <p><Link href={link[1]} className="primary-button">{link[0]}</Link></p>}
     </div>
@@ -31,7 +30,6 @@ function panel(key) {
   if (!Array.isArray(copy)) {
     return (
       <div className={`journey-panel journey-panel--${copy.sheet ? "sheet" : "bare"} journey-panel--hero`} data-journey-panel={key}>
-        {copy.kicker && <p className="can-kicker">{copy.kicker}</p>}
         <h1 id="journey-title">{copy.title}</h1>
         <p className="journey-lede">{copy.lede}</p>
         {copy.action && (

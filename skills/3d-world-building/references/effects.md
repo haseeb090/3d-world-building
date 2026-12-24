@@ -1,13 +1,13 @@
 # Effects and transitions
 
-The `effects` kit (`kits/effects/`) gives a site four things the stage does not do on its own:
+The `effects` kit (`kits/effects/`) gives a site what the stage does not do on its own:
 the page's pictures drawn by the scene, so they ripple, lean with the scroll and arrive with a
-wipe, with a second picture under the first where the pointer is held; a lens that pulls focus
-between stops, with a dolly-zoom helper; a visit that opens with a move of its own (an iris
+wipe, with a second picture under the first where the pointer is held; a dolly-zoom helper for
+the camera; a visit that opens with a move of its own (an iris
 from the mark, a window that grows, the site's name with the scene through its letters, dots, a
 rift); and changes of page that are moves rather than cuts. It also has two touches of the page
 itself: a card that leans to the mouse and a block that opens through a shape. The `gallery`
-example uses the pictures, the lens, the page changes, a label that opens and one that leans;
+example uses a picture with a second one under it, and a push from page to page;
 the three product examples (`can`, `carton`, `device`) each open a different way. What the
 scene itself does when a visitor points at it or clicks (air that parts, a product that rocks)
 is the engine's and the product kit's: `world-design.md`, "What answers the hand". Add the kit
@@ -18,7 +18,8 @@ node <skill>/scripts/add-kit.cjs . effects
 ```
 
 Each effect is off until a page asks for it: a page with no `<Picture>`, a journey with no
-`lens`, no `arrive`, no `inset` and no `leave` draws exactly as without the kit. Use one effect
+`arrive`, no `inset` and no `leave` draws exactly as without the kit. (The lens and the dolly
+zoom are here because they are judged the same way; the lens itself comes with every site.) Use one effect
 where it says something about the site. Three on every page is a demo reel, not a site.
 
 ## Pictures drawn by the scene
@@ -35,13 +36,13 @@ with the scene's own canvas, exactly where it lies in the page. Drawn by the sce
 
 - ripples like water where the pointer crosses it, and where it is clicked;
 - stretches a little and bends along its middle with the speed of the scroll, and eases back;
-- arrives with a slanted wipe led by a thin band of the theme's accent, the first time it comes
-  into view on a page. A picture already on screen when the scene takes over is handed over as
-  it is, so the first screen never flashes.
+- arrives with a slanted wipe led by a thin band of the theme's accent as the words it stands
+  with come up, and goes with them. A picture already on screen when the scene takes over is
+  handed over as it is, so the first screen never flashes.
 
 **When it earns its place.** Pictures that are the point of the site (a portfolio, a gallery, a
-shop's own photographs), a few to a page, set where the page is clear. A picture that is also in
-the world, as in `gallery`, ties the page to the scene.
+shop's own photographs), a few to a page, set where the page is clear. A picture of something
+that is also in the world, as in `gallery`, ties the page to the scene.
 
 **When it is noise.** Logos, icons, portraits of people (a face that wobbles reads as a joke),
 diagrams, anything that must be read exactly. Pictures over busy parts of the scene.
@@ -67,7 +68,7 @@ another page, and for reduced motion, the page's own images simply show.
   would show the difference. Style the figure.
 - Figures are found when the journey changes. One mounted later (after a fetch) is not drawn:
   its own image simply shows. Render figures with the page.
-- The wipe plays once per picture per page. Do not hang the effect on a scroll position.
+- The wipe plays each time the picture's words come up. Do not hang the effect on a scroll position.
 
 ### A second picture under the first
 
@@ -79,7 +80,7 @@ Where the mouse is held on the picture a round lens opens on a second picture ly
 under it, follows the pointer and shuts when it leaves; a tap opens it where the finger fell
 for a couple of seconds. `lens` is its radius in CSS px (0.28 of the picture's shorter side
 unless said, never more than 0.45, so the first picture always shows round it). The `gallery`
-example has the pencil drawing under each painting.
+example has one painting by day, and under it the same one in the dark with a low lamp beside it.
 
 **When it earns its place.** Two pictures of one thing that a visitor wants to compare where
 they point: the sketch and the finished piece, before and after, the room by day and by night,
@@ -106,11 +107,12 @@ lens: {
 Focus is how far along the view the sharp plane stands, in metres, or a point in the world that
 stands in it (measured as the camera moves, so a stop can hold on a frame while the camera
 drifts). Between keys the focus eases in dioptres, as a lens's focus ring does, so a pull from
-near to far looks like a pull and not a slide. Blur 0 to 1; 1 is a little over a hundredth of the
-canvas's height at the most. `world/Lens.js` draws the world into a picture of its own and then
-to the screen through the lens: one extra pass, and none while blur is 0.
+near to far looks like a pull and not a slide. Blur runs from 0 to 3: 0.5 suits a landscape, 1 a
+thing at arm's length, 1.7 one close enough to touch; 1 is a little over a hundredth of the
+canvas's height. The starter draws it, as part of the picture it takes of every frame
+(`world/Picture.js`), so a `lens` needs no kit.
 
-`effects/dolly.js` writes the rail keys for a dolly zoom: the camera runs along its view while
+The kit's `effects/dolly.js` writes the rail keys for a dolly zoom: the camera runs along its view while
 the lens widens, so the subject keeps its size and place on screen and the room behind it
 stretches out.
 
@@ -127,10 +129,10 @@ alone: the opening move, or the arrival at the thing the site is about.
 soft and sharp look the same; blur under copy (the copy sits on a panel anyway). A dolly zoom
 more than once a site, or on a subject at the edge of the view.
 
-**Cost, in kind.** While blur is above 0: the world drawn into a picture of its own (half-float,
-with its depth and antialiasing), then one full-screen pass that gathers a few dozen samples a
-pixel. While blur is 0 nothing at all: the world is drawn straight to the screen. The dolly zoom
-costs nothing: it is camera keys.
+**Cost, in kind.** While blur is above 0, three passes more over the picture: two at half its
+size, the second of which gathers up to 84 samples a pixel, and one at full size that lays the soft
+picture over the sharp one. While blur is 0, nothing. The dolly zoom costs nothing: it is camera
+keys.
 
 **How it rests.** The lens draws only when the stage asks for a picture. It changes nothing about
 when the stage draws or when shadows are worked out.
@@ -140,9 +142,10 @@ when the stage draws or when shadows are worked out.
 either way; write the copy so it does not depend on the blur.
 
 **Traps.**
-- The lens owns the drawing: it is a frame subscriber with a priority above 0, so
-  react-three-fiber leaves the render to it. Another part that also draws by itself (with its own
-  priority above 0) would fight it. Draw extra things into `hub.overlay` instead.
+- `world/Picture.js` owns the drawing: it is a frame subscriber with a priority above 0, so
+  react-three-fiber leaves the render to it. A part that also draws the scene by itself would fight
+  it. What lies over the finished picture is drawn from `PICTURE.after`, as this kit's page
+  pictures are (`world/Overlay.js`).
 - Captures with `JOURNEY_CPU=1` run in `lite`, so they never show the lens. To look at it, ask
   for the full picture on the address: `shoot.cjs ... --query render=full --wait 9000` (each
   picture takes a while on the software renderer; a short wait catches a pose half way).
@@ -181,8 +184,8 @@ said), with a soft light under the pointer, and swings back on a spring when the
 Inside it, `data-tilt-depth="1"` (or 2, 3) stands an element 12 px nearer a step, so a price or
 a button floats off the card as it leans.
 
-**When they earn their place.** One reveal whose shape says what the block is about (the
-gallery's label about the lens opens through an iris), or a short run of cards that arrive in
+**When they earn their place.** One reveal whose shape says what the block is about (a word on
+lenses that opens through an iris), or a short run of cards that arrive in
 turn. A tilt on the one or two cards a visitor is asked to choose or press: a price, a plan, a
 ticket, a card with the next step on it.
 

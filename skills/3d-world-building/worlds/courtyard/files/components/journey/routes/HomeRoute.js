@@ -3,36 +3,28 @@
 import Link from "next/link"
 import JourneyPage from "../JourneyPage"
 import { HOME } from "../journeys/home"
+import Garden from "../world/Garden"
 import { HOME_COPY } from "./copy"
-import "./courtyard.css"
 
-// The home page: one panel of copy a beat, keyed like the journey's beats (copy.js). Real HTML,
-// so search engines and screen readers read the same page the visitor rides through.
+// The page brings what moves in the garden into the scene (world/Garden.js).
+const RIDE = { ...HOME, Scene: Garden, sceneMoves: "ride" }
+
+// Every beat sets its words along the foot of the window: the line first, then what it means.
 function panel(key) {
   const copy = HOME_COPY[key]
-  if (!Array.isArray(copy)) {
-    return (
-      <div className={`journey-panel journey-panel--${copy.sheet ? "sheet" : "bare"} journey-panel--hero`} data-journey-panel={key}>
-        <h1 id="journey-title">{copy.title}</h1>
-        <p className="journey-lede">{copy.lede}</p>
-        {copy.action && (
-          <div className="journey-actions">
-            <Link href={copy.action[1]} className="primary-button">{copy.action[0]}</Link>
-          </div>
-        )}
-      </div>
-    )
-  }
-  const [title, words, link] = copy
+  const [title, words, link] = Array.isArray(copy) ? copy : [copy.title, copy.lede]
+  const Title = Array.isArray(copy) ? "h2" : "h1"
   return (
-    <div className="journey-panel journey-panel--sheet" data-journey-panel={key}>
-      <h2>{title}</h2>
-      <p>{words}</p>
-      {link && <p><Link href={link[1]} className="text-link">{link[0]}</Link></p>}
+    <div className={`journey-panel journey-panel--${Title === "h1" ? "bare journey-panel--hero" : "sheet"}`} data-journey-panel={key}>
+      <Title id={Title === "h1" ? "journey-title" : undefined}>{title}</Title>
+      <div className="garden-words">
+        <p>{words}</p>
+        {link && <p><Link href={link[1]} className="text-link">{link[0]}</Link></p>}
+      </div>
     </div>
   )
 }
 
 export default function HomeRoute() {
-  return <JourneyPage journey={HOME} panel={panel} />
+  return <JourneyPage journey={RIDE} panel={panel} />
 }

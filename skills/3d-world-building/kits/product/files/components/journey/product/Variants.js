@@ -5,7 +5,6 @@ import { stirScene } from "../store"
 import { THEME } from "../theme"
 import { LIVE } from "../world/Products"
 import { choiceOf, choose, watchChoice } from "./choice"
-import "./product.css"
 
 // The pictures a product can show, as buttons on the page: a flavour, a blend, a colourway. Put
 // it in the panel of a beat where the journey lets the visitor choose (`pick: 1` in the product's

@@ -2,9 +2,9 @@
 
 import dynamic from "next/dynamic"
 import { useEffect, useState } from "react"
-import "./product.css"
 
-const IllusionStage = dynamic(() => import("./IllusionStage"), { ssr: false })
+// (Where its file does not come, the page's own ground is what is seen.)
+const IllusionStage = dynamic(() => import("./IllusionStage").catch(() => ({ default: () => null })), { ssr: false })
 
 // The product kit's backdrop part: where there is no WebGL (`mode` "html": no context, or the
 // renderer failed), the site's products are still seen, drawn on a 2D canvas behind the copy

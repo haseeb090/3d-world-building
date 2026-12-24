@@ -1,8 +1,7 @@
-// Three things before the pointer and arrow fixes ship: the arrow still bobs, twice and then
-// rests; a window that loses the focus is drawn thirty times a second at once and in full again
-// when scrolled; and a tab that is hidden is not drawn for at all.
+// How often the scene is drawn when nobody is at it: a window that loses the focus thirty times a second
+// at once, and in full again when it is scrolled; a tab that is hidden not at all.
 //   node focuscheck.cjs [base]
-const { chromium } = require("./site.cjs")
+const { chromium, pictures } = require("./site.cjs")
 const base = process.argv[2] || "http://localhost:3000"
 ;(async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--ignore-gpu-blocklist", "--enable-gpu", ...require("./site.cjs").angle, "--hide-scrollbars"] })
@@ -11,15 +10,7 @@ const base = process.argv[2] || "http://localhost:3000"
   const errors = []
   page.on("pageerror", (error) => errors.push("PAGE " + error.message.slice(0, 200)))
   page.on("console", (message) => { if (message.type() === "error") errors.push("CONSOLE " + message.text().slice(0, 200)) })
-  await page.addInitScript(() => {
-    window.__pictures = 0
-    const proto = WebGL2RenderingContext.prototype
-    let target = null
-    const bind = proto.bindFramebuffer
-    proto.bindFramebuffer = function (where, buffer) { if (where !== 0x8ca8) target = buffer; return bind.call(this, where, buffer) }
-    const clear = proto.clear
-    proto.clear = function (mask) { if (!target && this.canvas?.closest?.(".journey-stage")) window.__pictures++; return clear.call(this, mask) }
-  })
+  await page.addInitScript(pictures)
   await page.goto(base + "/", { waitUntil: "load", timeout: 180000 })
   await page.waitForSelector(".journey-stage[data-ready]", { timeout: 120000 })
   const rate = async (ms) => {
@@ -28,16 +19,6 @@ const base = process.argv[2] || "http://localhost:3000"
     const after = await page.evaluate(() => [window.__pictures, performance.now()])
     return Math.round(((after[0] - before[0]) * 1000) / (after[1] - before[1]))
   }
-  // The arrow: how far down it stands, every 150 ms over one round and a bit.
-  const drops = await page.evaluate(() => new Promise((resolve) => {
-    const arrow = document.querySelector(".journey-cue svg")
-    const seen = []
-    const timer = setInterval(() => {
-      seen.push(Math.round(new DOMMatrix(getComputedStyle(arrow).transform).m42))
-      if (seen.length >= 96) { clearInterval(timer); resolve(seen) }
-    }, 150)
-  }))
-  console.log("arrow, px down every 150 ms:", drops.join(" "))
   // In focus and left alone a few seconds; then the focus goes to another window.
   await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }))
   await page.waitForTimeout(4000)

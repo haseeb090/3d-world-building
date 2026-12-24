@@ -7,8 +7,10 @@
 // `click`: { button, metaKey, ctrlKey, shiftKey, altKey, defaultPrevented }
 // `link`:  { href, target, download }: the anchor's own attributes (href as written)
 // `here`:  { href, origin, pathname, search }: window.location
+// `base`:  the sub-path the site is served under ("/name", next.config.mjs), or "". The router puts it before
+//          a path itself, so it is taken off here; a link that leads out of it leads to another site.
 // Returns the path to go to, or null where the browser and Next should have the click.
-export function takenHref(click, link, here) {
+export function takenHref(click, link, here, base = "") {
   if (!link || click.defaultPrevented || click.button !== 0) return null
   if (click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return null
   if (link.download || (link.target && link.target !== "_self")) return null
@@ -21,5 +23,6 @@ export function takenHref(click, link, here) {
   }
   if (url.origin !== here.origin || url.hash || link.href.startsWith("#")) return null
   if (url.pathname === here.pathname && url.search === here.search) return null
-  return url.pathname + url.search
+  if (base && url.pathname !== base && !url.pathname.startsWith(`${base}/`)) return null
+  return (url.pathname.slice(base.length) || "/") + url.search
 }

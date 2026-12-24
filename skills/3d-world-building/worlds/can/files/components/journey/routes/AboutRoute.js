@@ -6,7 +6,6 @@ import { ABOUT } from "../journeys/about"
 import ProductPicture from "../product/Picture"
 import { PRODUCTS } from "../world/world"
 import { ABOUT_COPY, FLAVOURS } from "./copy"
-import "./can.css"
 
 // The flavours, as pictures in the copy: drawn with no WebGL, each turning under the pointer.
 const can = PRODUCTS[0]

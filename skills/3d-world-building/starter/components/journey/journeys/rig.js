@@ -43,6 +43,35 @@ export function timeline(beats) {
   }
 }
 
+// Where a rail rests: from the first key of each stop (two keys with one bearing) to the second, as
+// [from, to]. A key belongs to one stop: the way from a stop to the next is no rest, whatever it faces.
+export function rests(rail) {
+  const held = []
+  for (let index = 1; index < rail.length; index++) {
+    const key = rail[index - 1]
+    const next = rail[index]
+    if (![0, 1, 2].every((axis) => Math.abs(key.look[axis] - key.pos[axis] - (next.look[axis] - next.pos[axis])) < 1e-6)) continue
+    held.push([key.t, next.t])
+    index += 1
+  }
+  return held
+}
+
+// When each beat's words are up, [from, to] on the ride's clock: while the camera rests there, so that
+// they are gone before it leaves. Where it never rests they stay for the whole beat, and the opening's,
+// which rise with the page, go as soon as the visitor sets off. A journey may time a beat's own:
+// `words: { hero: [0, 0.6] }`, in parts of the beat.
+export function reading({ beats, words = {} }, rail = []) {
+  const held = rests(rail)
+  return beats.map(({ key }, index) => {
+    if (words[key]) return words[key].map((part) => index + part)
+    if (!index) return [0, beats.length > 1 ? 0.3 : 1]
+    const here = held.filter(([from, to]) => Math.floor((from + to) / 2) === index)
+    if (!here.length) return [index, index + 1]
+    return [here[0][0] - 0.05, index === beats.length - 1 ? beats.length : here.at(-1)[1]]
+  })
+}
+
 // A value read off a list of [t, value] stops.
 export function ramp(stops, t) {
   if (t <= stops[0][0]) return stops[0][1]

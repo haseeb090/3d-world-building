@@ -3,110 +3,244 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D World Building: {{count}} examples</title>
-<meta name="description" content="{{count}} examples from the 3D World Building agent skill: worlds to travel through, products on a stage, films played by the scroll, places captured as they stand, and a playground for your own label. Built with Next.js and three.js.">
+<title>3D World Building: {{count}} websites to travel through</title>
+<meta name="description" content="{{count}} complete websites made with the 3D World Building agent skill: products, shops, fashion, architecture and design, software, and places to go. Scroll to ride each one. Built with Next.js and three.js.">
 <link rel="canonical" href="https://haseeb090.github.io/3d-world-building/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:title" content="3D World Building: {{count}} examples">
-<meta property="og:description" content="{{count}} examples from the 3D World Building agent skill: worlds to travel through, products on a stage, films played by the scroll, places captured as they stand, and a playground for your own label. Built with Next.js and three.js.">
+<meta property="og:title" content="3D World Building: {{count}} websites to travel through">
+<meta property="og:description" content="{{count}} complete websites made with the 3D World Building agent skill: products, shops, fashion, architecture and design, software, and places to go. Scroll to ride each one.">
 <meta property="og:url" content="https://haseeb090.github.io/3d-world-building/">
 <meta property="og:image" content="https://haseeb090.github.io/3d-world-building/images/social-preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#000000">
 <style>
-  :root { color-scheme: dark; --bg: #0b0b0d; --panel: #141417; --fg: #f3f2ee; --muted: #a9a7a1; --line: #26262b; --accent: #f0b84a; }
+{{faces}}
+  :root { color-scheme: dark; --fg: #f4f2ec; --muted: #a5a39c; --line: rgb(255 255 255 / 0.16); --gutter: clamp(1.1rem, 3.2vw, 3.5rem); --face: "own", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   * { box-sizing: border-box; }
-  html { background: var(--bg); }
-  body { margin: 0; background: radial-gradient(ellipse at 70% -10%, #14263f 0, transparent 55%), var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  html { background: #000; scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { margin: 0; background: #000; color: var(--fg); font: 400 1.05rem/1.5 var(--face); }
   a { color: inherit; }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-  .bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 2.75rem; padding: 0 clamp(1rem, 4vw, 3rem); background: rgb(11 11 13 / 0.86); backdrop-filter: blur(10px); border-bottom: 1px solid rgb(255 255 255 / 0.1); font-size: 0.8125rem; font-weight: 500; }
-  .bar strong { font-weight: 650; }
-  .bar nav { display: flex; gap: 0.25rem; }
-  .bar nav a { padding: 0.45rem 0.6rem; border-radius: 0.375rem; text-decoration: none; }
-  .bar nav a:hover { background: rgb(255 255 255 / 0.08); }
-  main { max-width: 1200px; margin: 0 auto; padding: clamp(2.5rem, 7vw, 5rem) clamp(1rem, 4vw, 3rem) 4rem; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+  h1, h2, h3, p { margin: 0; }
 
-  h1 { max-width: 19ch; margin: 0; font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 1; font-weight: 650; letter-spacing: -0.035em; text-wrap: balance; }
-  .lede { max-width: 60ch; margin: 1.25rem 0 0; color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.15rem); }
-  .install { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 2rem 0 0; }
-  .command { display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; padding: 0.4rem 0.4rem 0.4rem 0.9rem; border: 1px solid var(--line); border-radius: 0.6rem; background: var(--panel); }
-  code { min-width: 0; overflow-x: auto; white-space: nowrap; font: 0.9rem/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; }
-  button { flex: none; min-height: 2.25rem; padding: 0 0.85rem; border: 1px solid var(--line); border-radius: 0.45rem; background: #1d1d21; color: var(--fg); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-  button:hover { border-color: #3a3a40; }
-  .links a { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.9rem; border: 1px solid var(--line); border-radius: 0.6rem; font-size: 0.9rem; font-weight: 600; text-decoration: none; }
-  .links a:hover { border-color: #3a3a40; background: var(--panel); }
-  .links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: end; }
-  .tips { display: grid; gap: 1.1rem; padding: 1.4rem 1.5rem; border: 1px solid var(--line); border-radius: 0.9rem; background: rgb(20 20 23 / 0.7); list-style: none; color: var(--muted); font-size: 0.9rem; }
-  .tips ul { display: grid; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
-  .tips h2 { margin: 0; font-size: 1rem; color: var(--fg); letter-spacing: 0; }
-  .tips b { display: block; margin-bottom: 0.2rem; color: var(--fg); font-weight: 600; }
-  h2 { margin: clamp(3rem, 7vw, 4.5rem) 0 1.5rem; font-size: 1.35rem; font-weight: 650; letter-spacing: -0.01em; }
-  .group h2 { margin-bottom: 0.35rem; }
-  .group-line { max-width: 62ch; margin: 0 0 1.5rem; color: var(--muted); }
-  .worlds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
-  .worlds a { display: flex; flex-direction: column; height: 100%; padding: 0.6rem 0.6rem 1.1rem; border: 1px solid var(--line); border-radius: 0.9rem; background: var(--panel); text-decoration: none; transition: border-color 0.2s ease, transform 0.2s ease; }
-  .worlds a:hover { border-color: #45434d; transform: translateY(-2px); }
-  .worlds img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.5rem; background: var(--line); }
-  .meta { display: flex; align-items: baseline; gap: 0.6rem; margin: 0.95rem 0.4rem 0; }
-  .n { color: var(--accent); font: 600 0.75rem/1 ui-monospace, Consolas, monospace; }
-  .name { font-size: 1.1rem; font-weight: 650; }
-  .kind { color: var(--muted); font-size: 0.9rem; }
-  .caption { margin: 0.4rem 0.4rem 0; color: var(--muted); font-size: 0.92rem; }
-  .go { margin: auto 0.4rem 0; padding-top: 0.9rem; font-size: 0.88rem; font-weight: 600; }
-  .worlds a:hover .go { color: var(--accent); }
-  footer { max-width: 1200px; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 3rem) 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
-  footer p { max-width: 75ch; margin: 0 0 0.5rem; }
-  @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 520px) { .bar .long { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .worlds a { transition: none; } .worlds a:hover { transform: none; } }
+  .top { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; gap: 1.6rem; height: 4rem; padding: 0 var(--gutter); font-size: 0.95rem; transition: background 0.3s ease; }
+  .top.off { background: rgb(0 0 0 / 0.88); }
+  .top a { text-decoration: none; }
+  .top a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  .top .mark { margin-right: auto; font-weight: 600; }
+  .top nav { display: flex; gap: 1.6rem; }
+
+  .opening { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; min-height: 100svh; padding: 7rem var(--gutter) 2.6rem; overflow: hidden; isolation: isolate; }
+  .reel, .reel::after { position: absolute; inset: 0; z-index: -1; }
+  .reel::after { content: ""; z-index: 1; background: linear-gradient(to top, #000 0, rgb(0 0 0 / 0.5) 16%, transparent 42%), linear-gradient(to right, rgb(0 0 0 / 0.72) 0, rgb(0 0 0 / 0.5) 34%, transparent 68%), linear-gradient(to bottom, rgb(0 0 0 / 0.6) 0, transparent 16%); }
+  .reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.8s ease; }
+  .reel img.on { opacity: 1; }
+  h1 { width: min(56rem, 52vw); font-family: var(--on, var(--face)), var(--face); font-size: clamp(3rem, 7.6vw, 9rem); font-weight: 600; line-height: 1; letter-spacing: -0.015em; transition: opacity 0.6s ease; }
+  h1 span { display: block; width: max-content; }
+  h1.off { opacity: 0; }
+  .lede { max-width: 35rem; margin-top: 1.7rem; font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.45; }
+  .install { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.6rem; margin-top: 1.7rem; }
+  .command { display: inline-flex; align-items: center; gap: 1rem; max-width: 100%; border-bottom: 1px solid var(--line); }
+  code { min-width: 0; padding: 0.55rem 0; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font: 400 clamp(0.78rem, 3.35vw, 0.98rem)/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  button { flex: none; min-height: 2.5rem; padding: 0; border: 0; background: none; color: var(--fg); font: 600 0.95rem/1 var(--face); cursor: pointer; }
+  button:hover { text-decoration: underline; text-underline-offset: 0.35em; }
+  .now { align-self: end; font-size: 0.95rem; text-align: right; text-decoration: none; text-shadow: 0 0 1.2rem #000; }
+  .now b { display: block; font-weight: 600; }
+  .now:hover b { text-decoration: underline; text-underline-offset: 0.3em; }
+
+  .group { padding: clamp(5rem, 11vw, 10rem) var(--gutter) 0; }
+  .group > header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); align-items: end; gap: 1rem 3rem; margin-bottom: clamp(1.6rem, 3vw, 2.8rem); }
+  h2 { font-family: var(--own, var(--face)), var(--face); font-size: clamp(2.6rem, 5.8vw, 6rem); font-weight: 500; line-height: 1; letter-spacing: -0.015em; }
+  .group > header p { color: var(--muted); }
+  ol { display: grid; grid-auto-flow: dense; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(1.8rem, 2.6vw, 2.8rem) clamp(0.9rem, 1.5vw, 1.6rem); margin: 0; padding: 0; list-style: none; }
+  li { grid-column: span 4; }
+  li.big { grid-column: span 8; grid-row: span 2; }
+  li.right { grid-column: 5 / span 8; }
+  li.half { grid-column: span 6; }
+  li.wide { grid-column: 1 / -1; }
+  li a { display: flex; flex-direction: column; height: 100%; text-decoration: none; }
+  .still { position: relative; flex: 1; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 3px; background: #101010; }
+  li.big .still { aspect-ratio: auto; }
+  li.wide .still { aspect-ratio: 21 / 9; }
+  .still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .still img + img { opacity: 0; transition: opacity 0.7s ease; }
+  .still img.on { opacity: 1; }
+  .words { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.15rem 1rem; padding-top: 0.8rem; }
+  h3 { font-family: var(--own, var(--face)), var(--face); font-size: clamp(1.4rem, 1.75vw, 1.9rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; }
+  li.big h3, li.wide h3 { font-size: clamp(1.9rem, 3vw, 3.3rem); }
+  .sort { color: var(--muted); font-size: 0.93rem; }
+  .words p { grid-column: 1 / -1; max-width: 38rem; color: var(--muted); font-size: 0.98rem; line-height: 1.42; }
+  li a:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+  .closing { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; gap: 2.5rem 4rem; margin-top: clamp(6rem, 12vw, 11rem); padding: clamp(3rem, 6vw, 6rem) var(--gutter); border-top: 1px solid var(--line); }
+  .closing p { max-width: 36rem; }
+  .closing p + p { margin-top: 1rem; color: var(--muted); }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 2rem; padding: 0 var(--gutter) 2.4rem; color: var(--muted); font-size: 0.93rem; }
+  .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  @media (max-width: 1000px) {
+    .top nav { display: none; }
+    li, li.big, li.right, li.half { grid-column: span 6; grid-row: auto; }
+    li.big, li.right, li.wide { grid-column: 1 / -1; }
+    li .still, li.big .still, li.wide .still { aspect-ratio: 16 / 9; flex: none; }
+    .group > header, .closing { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    li, li.half { grid-column: 1 / -1; }
+    .opening { grid-template-columns: minmax(0, 1fr); align-content: end; gap: 1.5rem; padding-bottom: 1.6rem; }
+    h1 { width: 100%; }
+    .now { text-align: left; }
+    .command { gap: 0.7rem; }
+    code { font-size: clamp(0.7rem, 3.05vw, 0.98rem); }
+  }
+  /* A tall window: the site stands above the words, the side of it where its subject is. */
+  @media (max-aspect-ratio: 9/10) {
+    .reel img { height: 64%; object-position: 70% 50%; }
+    .reel::after { background: linear-gradient(to top, #000 37%, rgb(0 0 0 / 0.62) 50%, transparent 68%), linear-gradient(to bottom, rgb(0 0 0 / 0.6) 0, transparent 14%); }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .reel img, .still img + img, h1 { transition: none; } }
 </style>
 </head>
 <body>
-<header class="bar">
-  <span><strong>3D World Building</strong><span class="long"> · live demo</span></span>
-  <nav aria-label="The skill"><a href="https://github.com/haseeb090/3d-world-building">GitHub <span aria-hidden="true">↗</span></a><a href="https://www.npmjs.com/package/3d-world-building">npm <span aria-hidden="true">↗</span></a></nav>
+<header class="top">
+  <a class="mark" href="#top">3D World Building</a>
+  <nav aria-label="Kinds of site">{{links}}</nav>
+  <a href="https://github.com/haseeb090/3d-world-building">GitHub</a>
 </header>
-<main>
-  <section class="hero">
-  <div>
-  <h1>Websites your visitors travel through.</h1>
-  <p class="lede">{{count}} complete websites made by an agent with the 3D World Building skill, of four kinds: worlds, products, films and places. Pick one, scroll through it and follow the link to its second page.</p>
-  <div class="install">
-    <span class="command"><code>npx skills add haseeb090/3d-world-building</code><button type="button" data-copy="npx skills add haseeb090/3d-world-building">Copy</button></span>
-    <span class="links"><a href="https://github.com/haseeb090/3d-world-building">Source on GitHub</a><a href="https://www.npmjs.com/package/3d-world-building">npm package</a></span>
-  </div>
-  <p class="sr-status" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
-  </div>
-  <aside class="tips" aria-labelledby="tips-title">
-    <h2 id="tips-title">How to ride one</h2>
-    <ul>
-    <li><b>Scroll to travel</b>Scroll to move the camera and read about each stop.</li>
-    <li><b>Two pages each</b>Follow the button to the second page. The scene carries on without a reload.</li>
-    <li><b>Use your hand</b>Move the pointer through the air, click, or rest it on a product or a picture. On a phone, tap.</li>
-    <li><b>Try another look</b>“Palettes” in the bar at the top swaps the looks on trial (on a phone, the strip along the bottom).</li>
-    <li><b>Come back here</b>“All examples” sits at the top of every one, with the next one beside it.</li>
-    </ul>
-  </aside>
+<main id="top">
+  <section class="opening">
+    <div class="reel" aria-hidden="true">{{reel}}</div>
+    <div>
+      <h1><span>Websites your </span><span>visitors travel </span><span>through</span></h1>
+      <p class="lede">{{count}} complete sites made with one agent skill. Open one and scroll: the page is the ride. Then follow its button to the second page, and move the pointer or tap to see what answers.</p>
+      <div class="install">
+        <span class="command"><code>npx skills add haseeb090/3d-world-building</code><button type="button" data-copy="npx skills add haseeb090/3d-world-building">Copy</button></span>
+      </div>
+    </div>
+    <a class="now" href="#top"></a>
   </section>
 {{groups}}
+  <section class="closing" aria-labelledby="make">
+    <h2 id="make">Then make<br>your own</h2>
+    <div>
+      <p>Each of these is a starting point. The skill asks what you have (an idea, a label, photographs, a video, a scan), and your agent designs the site’s own world, light, colours and type from the answers.</p>
+      <p>Every site here is the skill’s own as it ships: static files, built with Next.js, React Three Fiber and three.js. Names, brands and facts in them are made up.</p>
+    </div>
+  </section>
 </main>
 <footer>
-  <p>Every example is the skill’s own as it ships, built as static files with Next.js, React Three Fiber and three.js. The bar across the top of each, and the playground, are the demo’s own.</p>
-  <p><a href="https://github.com/haseeb090/3d-world-building">3D World Building on GitHub</a> · MIT licence</p>
+  <span><a href="https://github.com/haseeb090/3d-world-building">Source on GitHub</a> · <a href="https://www.npmjs.com/package/3d-world-building">npm package</a></span>
+  <span>MIT licence</span>
 </footer>
+<p class="said" role="status"></p>
 <script>
-  document.querySelectorAll("[data-copy]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      var status = document.querySelector(".sr-status")
-      navigator.clipboard.writeText(button.dataset.copy).then(function () {
-        button.textContent = "Copied"; status.textContent = "Copied the install command."
-        setTimeout(function () { button.textContent = "Copy" }, 2000)
-      }, function () { status.textContent = "Copying isn’t available here; select the command instead." })
+  (function () {
+    var still = matchMedia("(prefers-reduced-motion: reduce)").matches
+    var top = document.querySelector(".top")
+    addEventListener("scroll", function () { top.classList.toggle("off", scrollY > innerHeight * 0.7) }, { passive: true })
+
+    // The opening: one site after another, the headline set in the type of the one on show and sized
+    // to the same width whatever its shape. The next picture and face are fetched while one is shown.
+    var reel = [].slice.call(document.querySelectorAll(".reel img"))
+    var now = document.querySelector(".now")
+    var h1 = document.querySelector("h1")
+    var fit = function () {
+      h1.style.fontSize = ""
+      var size = parseFloat(getComputedStyle(h1).fontSize)
+      var widest = Math.max.apply(null, [].map.call(h1.children, function (line) { return line.offsetWidth }))
+      h1.style.fontSize = Math.min(size * h1.clientWidth / widest, innerHeight * 0.15) + "px"
+    }
+    var name = function (img) {
+      h1.style.setProperty("--on", img.dataset.face || "")
+      h1.style.fontWeight = img.dataset.weight
+      now.href = img.dataset.id + "/"
+      now.innerHTML = "<b></b>"
+      now.firstChild.textContent = img.dataset.title
+      now.append(img.dataset.sort)
+      fit()
+    }
+    var ready = function (img) {
+      if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src }
+      return Promise.all([img.decode(), img.dataset.face && document.fonts.load(img.dataset.weight + " 1em " + img.dataset.face)])
+    }
+    if (reel.length) ready(reel[0]).then(function () { name(reel[0]) }, function () { name(reel[0]) })
+    addEventListener("resize", fit)
+    if (reel.length > 1 && !still) {
+      var at = 0
+      setInterval(function () {
+        if (document.hidden || scrollY > innerHeight) return
+        var next = reel[(at + 1) % reel.length]
+        ready(next).then(function () {
+          reel[at].classList.remove("on")
+          at = (at + 1) % reel.length
+          next.classList.add("on")
+          h1.classList.add("off")
+          setTimeout(function () { name(next); h1.classList.remove("off") }, 600)
+          ready(reel[(at + 1) % reel.length]).catch(function () {})
+        }, function () {})
+      }, 6500)
+    }
+
+    // Each title in its own site's type, fetched as its group comes near.
+    var near = new IntersectionObserver(function (list) {
+      list.forEach(function (entry) {
+        if (!entry.isIntersecting) return
+        near.unobserve(entry.target)
+        entry.target.querySelectorAll("[data-face]").forEach(function (title) { title.style.setProperty("--own", title.dataset.face) })
+      })
+    }, { rootMargin: "900px 0px" })
+    document.querySelectorAll(".group").forEach(function (group) { near.observe(group) })
+
+    // A card runs through its stills while it is pointed at, or, by touch, while it is in the middle.
+    var timers = new Map()
+    var play = function (card) {
+      if (timers.has(card) || still || !card.dataset.more) return
+      var box = card.querySelector(".still")
+      var images = [].slice.call(box.querySelectorAll("img"))
+      if (images.length === 1) card.dataset.more.split(" ").forEach(function (src) {
+        var img = new Image()
+        img.alt = ""
+        img.src = src
+        box.append(img)
+        images.push(img)
+      })
+      var shown = 0
+      var step = function () {
+        shown = (shown + 1) % images.length
+        images.forEach(function (img, index) { if (index) img.classList.toggle("on", index === shown) })
+      }
+      var first = images[1].decode ? images[1].decode() : Promise.resolve()
+      timers.set(card, 0)
+      first.then(function () { if (timers.has(card)) { step(); timers.set(card, setInterval(step, 1700)) } }, function () {})
+    }
+    var stop = function (card) {
+      clearInterval(timers.get(card))
+      timers.delete(card)
+      card.querySelectorAll(".still img.on").forEach(function (img) { img.classList.remove("on") })
+    }
+    var cards = document.querySelectorAll("li a")
+    if (matchMedia("(hover: hover)").matches) cards.forEach(function (card) {
+      card.addEventListener("pointerenter", function () { play(card) })
+      card.addEventListener("pointerleave", function () { stop(card) })
+      card.addEventListener("focus", function () { play(card) })
+      card.addEventListener("blur", function () { stop(card) })
     })
-  })
+    else {
+      var seen = new IntersectionObserver(function (list) { list.forEach(function (entry) { entry.isIntersecting ? play(entry.target) : stop(entry.target) }) }, { rootMargin: "-38% 0px -38% 0px" })
+      cards.forEach(function (card) { seen.observe(card) })
+    }
+
+    document.querySelectorAll("[data-copy]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var said = document.querySelector(".said")
+        navigator.clipboard.writeText(button.dataset.copy).then(function () {
+          button.textContent = "Copied"; said.textContent = "Copied the install command."
+          setTimeout(function () { button.textContent = "Copy" }, 2000)
+        }, function () { said.textContent = "Copying isn’t available here; select the command instead." })
+      })
+    })
+  })()
 </script>
 </body>
 </html>

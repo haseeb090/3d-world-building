@@ -112,5 +112,6 @@ export function moveHand(camera, ride, clock, delta) {
       HAND.knockWay.value.set(ride.click[0], ride.click[1], 0.5).unproject(camera).sub(camera.position).normalize()
     }
   }
-  HAND.knockAge.value = clock - fell
+  // (Another scene's clock starts again from nothing, and that click is long over.)
+  HAND.knockAge.value = clock < fell ? KNOCK : clock - fell
 }

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found: 3D World Building</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="{{home}}icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#000000">
+<script>
+  // Every site here has a page of its own for a wrong address, but the host has one 404.html for all of
+  // them, this one. So where the address is inside a site, that site's page is put up in its place.
+  (function () {
+    var id = location.pathname.slice("{{home}}".length).split("/")[0]
+    if (!/^({{ids}})$/.test(id)) return
+    document.documentElement.className = "wait"
+    fetch("{{home}}" + id + "/404.html").then(function (answer) {
+      if (!answer.ok) throw new Error(answer.status)
+      return answer.text()
+    }).then(function (page) {
+      document.open()
+      document.write(page)
+      document.close()
+    }).catch(function () { document.documentElement.className = "" })
+  })()
+</script>
+<style>
+{{face}}
+  :root { color-scheme: dark; --fg: #f4f2ec; --gutter: clamp(1.1rem, 3.2vw, 3.5rem); --face: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  html { background: #000; }
+  .wait body { visibility: hidden; }
+  body { margin: 0; color: var(--fg); font: 400 1.05rem/1.5 var(--face); }
+  a { color: inherit; text-underline-offset: 0.3em; }
+  a:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+  header { position: absolute; inset: 0 0 auto; z-index: 1; display: flex; align-items: center; justify-content: space-between; height: 4rem; padding: 0 var(--gutter); font-size: 0.95rem; }
+  header a { text-decoration: none; }
+  header a:hover { text-decoration: underline; }
+  header a:first-child { font-weight: 600; }
+  main { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; padding: 7rem var(--gutter) clamp(2.6rem, 8vh, 5rem); overflow: hidden; isolation: isolate; }
+  img, main::before { position: absolute; inset: 0; width: 100%; height: 100%; }
+  img { z-index: -2; object-fit: cover; }
+  main::before { content: ""; z-index: -1; background: linear-gradient(to top, #000 0, rgb(0 0 0 / 0.5) 22%, transparent 52%), linear-gradient(to right, rgb(0 0 0 / 0.6) 0, transparent 66%), linear-gradient(to bottom, rgb(0 0 0 / 0.6) 0, transparent 18%); }
+  h1 { max-width: 12ch; margin: 0; font-family: var(--own, var(--face)), var(--face); font-size: clamp(3rem, 7.6vw, min(9rem, 17vh)); font-weight: var(--weight, 600); line-height: 1; letter-spacing: -0.015em; }
+  p { max-width: 34rem; margin: 1.5rem 0 0; font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.45; }
+  p a { font-weight: 600; }
+  /* A tall window: the picture stands above the words. */
+  @media (max-aspect-ratio: 9/10) {
+    img { height: 64%; object-position: 70% 50%; }
+    main::before { background: linear-gradient(to top, #000 37%, rgb(0 0 0 / 0.62) 50%, transparent 68%), linear-gradient(to bottom, rgb(0 0 0 / 0.6) 0, transparent 14%); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="{{home}}">3D World Building</a>
+  <a href="https://github.com/haseeb090/3d-world-building">GitHub</a>
+</header>
+<main>
+  {{picture}}
+  <h1>No site at this address</h1>
+  <p>{{count}} others are open. <a href="{{home}}">See them all</a></p>
+</main>
+</body>
+</html>

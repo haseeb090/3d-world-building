@@ -1,43 +1,54 @@
-import { BENCH, PALM, POOL } from "../world/world.js"
-import { stop, timeline } from "./rig.js"
+import { BENCH, LILY, ORCHID, POND, STAIR, SUN_TURN } from "../world/world.js"
+import { rail, stop, timeline, toward } from "./rig.js"
 
+// The home journey: in at the front of the palm house, to the bench where new plants are raised, up
+// past the stair to the crowns under the roof, and on to the pond, where the mist comes on and a
+// white lily opens (Palmhouse.js moves both with the ride).
 const beats = [
   { key: "hero", chapter: "arrive" },
-  { key: "water", chapter: "grow" },
   { key: "propagate", chapter: "grow" },
   { key: "canopy", chapter: "canopy" },
+  { key: "water", chapter: "water" },
 ]
 const at = timeline(beats)
 
+// In at the door, and up the middle of the walk, clear of the leaves that lean over it.
+const path = [
+  ...stop([0.1, 1.36, 4.6], [0.05, 1.4, 3.7], [-0.05, 2.75, -6], 50, at("hero", 0), at("hero", 0.8)),
+  rail(at("propagate", 0.02), [-0.62, 1.38, -0.4], toward([-0.62, 1.38, -0.4], [-2.2, 1.5, -5.4]), 43),
+]
+const bench = ([x, y, z], fov) => stop([BENCH[0] + x, y, BENCH[2] + z], [BENCH[0] + x - 0.06, y - 0.01, BENCH[2] + z - 0.09], [ORCHID[0] + 0.05, 1.22, ORCHID[2]], fov, at("propagate", 0.25), at("propagate", 0.85))
+const canopy = stop([-0.9, 1.5, -5.4], [-0.85, 1.55, -5.75], [STAIR[0] - 1.1, 4.4, STAIR[2] - 0.6], 50, at("canopy", 0.25), at("canopy", 0.85))
+const stairs = [STAIR[0] - 0.5, 3.5, STAIR[2]]
+const pond = (aside, fov) => stop([0.3 + aside, 0.46, POND[2] + 3.06], [0.34 + aside, 0.44, POND[2] + 2.92], [0.52 + aside, -0.12, POND[2] - 0.1], fov, at("water", 0.22), at("water", 0.95))
+
 export const HOME = {
   id: "home",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/home.webp",
   beats,
   chapters: [
     { id: "arrive", label: "Arrive" },
-    { id: "grow", label: "Grow" },
+    { id: "grow", label: "Bench" },
     { id: "canopy", label: "Canopy" },
+    { id: "water", label: "Pond" },
   ],
-  sides: { hero: "left" },
-  cue: "hero",
-  cueText: "scroll through the glasshouse",
-  camera: [
-    ...stop([-1.3, 3.0, 23], [-1.3, 3.0, 18.5], [1.8, 4.4, -1], 50, at("hero", 0), at("hero", 0.85)),
-    ...stop([-1.3, 2.5, -1], [-1.1, 2.5, -3.3], [POOL.x + 0.3, 0.8, POOL.z], 54, at("water", 0.25), at("water", 0.85)),
-    ...stop([-6.2, 2.15, -14], [-6.0, 2.15, -16.2], [BENCH.x + 0.5, 1.4, BENCH.z], 55, at("propagate", 0.25), at("propagate", 0.85)),
-    ...stop([-1.4, 3.0, -13], [-1.2, 3.0, -15], [PALM.x, 4.7, PALM.z], 50, at("canopy", 0.3), at("canopy", 0.9)),
-  ],
-  cameraPortrait: [
-    ...stop([0, 3.4, 22], [0, 3.4, 18], [0, 4.5, -1], 60, at("hero", 0), at("hero", 0.85)),
-    ...stop([0.4, 3.4, -1.5], [0.4, 3.4, -3.8], [POOL.x, 0.6, POOL.z], 62, at("water", 0.25), at("water", 0.85)),
-    ...stop([-1.5, 3.2, -14], [-1.5, 3.2, -16], [BENCH.x, 1.2, BENCH.z], 62, at("propagate", 0.25), at("propagate", 0.85)),
-    ...stop([0, 3.4, -13], [0.2, 3.4, -15], [PALM.x, 4.2, PALM.z], 60, at("canopy", 0.3), at("canopy", 0.9)),
-  ],
-  daylight: [[0, 0.7], [at("water", 0), 0.82], [at("canopy", 0.4), 0.94]],
-  labels: [
-    { id: "ribs", title: "an iron rhythm", detail: "one open bay, repeated", anchor: [0, 9.7, 7], from: at("hero", 0.2), to: at("hero", 0.95), side: "right", kind: "lead" },
-    { id: "lilies", title: "a pond inside", detail: "stone, water and nine lilies", anchor: [POOL.x, 0.8, POOL.z], from: at("water", 0.15), to: at("water", 0.98), side: "right", kind: "lead" },
-    { id: "bench", title: "seed drawers and trays", anchor: [BENCH.x, 1.3, BENCH.z], from: at("propagate", 0.15), to: at("propagate", 0.98), side: "right", kind: "lead" },
-    { id: "palm", title: "end under the canopy", anchor: [PALM.x, 6.8, PALM.z], from: at("canopy", 0.15), to: at("canopy", 1), side: "right", kind: "lead" },
-  ],
+  sides: { hero: "center", propagate: "center", canopy: "center", water: "center" },
+  cue: null,
+  camera: [...path, ...bench([1, 1.3, 0.95], 36), ...canopy, ...pond(0, 42)],
+  // A phone is narrow: both sprays want more room, and the lily stands in the middle.
+  cameraPortrait: [...path, ...bench([1.25, 1.4, 1.2], 46), ...canopy, ...pond(0.13, 48)],
+  // The sun stands ahead and well to the left: leaves are lit from behind, the ironwork from the side.
+  sunSpin: () => SUN_TURN,
+  daylight: [[0, 0], [at("water", 0.05), 0], [at("water", 0.35), 1]],
+  // What Palmhouse.js moves: how thick the mist is, and how far the lily has opened.
+  mist: [[0, 0.1], [at("water", 0), 0.1], [at("water", 0.32), 1]],
+  lily: [[at("water", 0.2), 0], [at("water", 0.5), 1]],
+  lens: {
+    // It is on the next thing before the camera is, so that the way there is as clear as the stop.
+    focus: [[at("hero", 0.8), [0, 2, -12]], [at("propagate", 0.04), ORCHID], [at("propagate", 0.85), ORCHID], [at("propagate", 0.96), stairs], [at("canopy", 0.95), stairs], [at("water", 0.05), LILY]],
+    blur: [[0, 0.32], [at("hero", 0.8), 0.32], [at("propagate", 0.25), 1.4], [at("propagate", 0.85), 1.4], [at("propagate", 0.96), 0.4], [at("water", 0.05), 0.4], [at("water", 0.22), 0.55]],
+  },
 }
+
 export const JOURNEYS = [HOME]

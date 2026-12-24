@@ -1,0 +1,120 @@
+/* The title as it would be sprayed on a steel door: one narrow face, upright and very large, at the
+   top left. Signal yellow for that, plain white for the words. */
+.wordmark {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.desktop-nav {
+  font-size: 1.02rem;
+  font-weight: 500;
+}
+
+.journey-main {
+  --title: clamp(5rem, min(10.4vw, 20.5vh), 14rem);
+  --head: clamp(5.6rem, 14.5vh, 9rem);
+}
+
+.journey-main .journey-panel :is(h1, h2) {
+  margin: 0 0 0.2em;
+  color: var(--j-accent);
+  font-size: var(--title);
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 0.82;
+  text-shadow: none;
+  text-transform: uppercase;
+}
+
+.stencil {
+  display: block;
+  white-space: nowrap;
+}
+
+/* A letter with an inside is cut through where the stencil's bridge held it. */
+.stencil > span {
+  display: inline-block;
+  mask-image: linear-gradient(90deg, #000 calc(var(--bridge) - 0.018em), transparent 0 calc(var(--bridge) + 0.018em), #000 0);
+}
+
+/* As wide as its title: the shade behind it is made to its measure. */
+.journey-main :is(.journey-panel--hero, .journey-panel--title, .journey-panel--sheet) {
+  width: fit-content;
+  max-width: none;
+}
+
+.journey-main .journey-panel--sheet p,
+.journey-main .journey-lede {
+  max-width: 25rem;
+  margin: 0 0 1.5rem;
+  color: var(--j-paper);
+  font-size: clamp(1.12rem, 1.32vw, 1.4rem);
+  font-weight: 450;
+  line-height: 1.42;
+  text-wrap: balance;
+}
+
+/* The button has the stripes of the yard on its end. */
+.primary-button {
+  --round: 0;
+  position: relative;
+  padding: 0.72rem 1.25rem 0.68rem 2.35rem;
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.primary-button::before {
+  position: absolute;
+  width: 1.3rem;
+  background: repeating-linear-gradient(-45deg, var(--j-on-button) 0 0.42rem, var(--j-accent) 0.42rem 0.84rem);
+  content: "";
+  inset: 0 auto 0 0;
+}
+
+/* The chapter's name is on a plate, as on the machines: behind it there may be the arc itself. */
+.journey-main .journey-rail a {
+  font-family: var(--body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.journey-main .journey-rail a span {
+  padding: 0.16rem 0.6rem 0.2rem;
+  border-left: 3px solid var(--j-accent);
+  background: rgb(var(--j-night-rgb) / 0.78);
+  text-shadow: none;
+}
+
+.journey-main .journey-rail a:not([aria-current], :hover, :focus-visible) span {
+  padding: 0;
+  border: 0;
+}
+
+@media (min-width: 768px) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .journey-main .journey-beat--opening {
+    justify-content: flex-start;
+    padding-top: var(--head);
+  }
+
+  .journey-main .journey-panel--sheet {
+    top: var(--head);
+  }
+}
+
+@media (max-width: 767px) and (min-height: 481px), (orientation: portrait) {
+  .journey-main {
+    --title: clamp(4rem, 22vw, 7.5rem);
+  }
+}
+
+@media (max-height: 600px) {
+  .journey-main {
+    --title: clamp(2.6rem, 19svh, 6rem);
+  }
+}

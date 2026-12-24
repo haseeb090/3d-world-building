@@ -13,7 +13,10 @@
 //     "backdrop": ["film/FilmStage"],    drawn behind the page with the scene, given { mode, journey }
 //     "over": ["passage/Passage"],       drawn over the page, given { mode, journey }: over the
 //                                        copy, and under the header and the palette picker
+//     "css": ["film/film.css"],          its style sheets, which only components/journey/kits.js asks
+//                                        for (no file of the kit does), ahead of the engine's own
 //     "needs": { "package": "^1.0.0" },  dependencies the site's package.json takes on
+//     "options": ["label"],              the --options its setup.cjs reads; any other is refused
 //     "with": ["other-kit"] }            kits this one cannot work without
 //
 // A site may carry kits of its own, in journey-kits/<name>/: a kit.json in the same form, and a
@@ -74,11 +77,40 @@ function resolve(names, all = list()) {
   return order
 }
 
+// The words of a command and its --options: `--name value` or `--name=value`, and true where there is
+// no value. `flags` never take one.
+function read(args, flags = []) {
+  const options = {}
+  const words = []
+  for (let index = 0; index < args.length; index++) {
+    if (!args[index].startsWith("--")) {
+      words.push(args[index])
+      continue
+    }
+    const [, name, value] = args[index].match(/^--([^=]*)(?:=([\s\S]*))?$/)
+    options[name] = value ?? (!flags.includes(name) && args[index + 1] && !args[index + 1].startsWith("--") ? args[++index] : true)
+  }
+  return { options, words }
+}
+
+// What is wrong with the options given, in a line, or null: each must be one of `own` (the script's) or
+// one that a kit of the site's reads. A kit from outside that does not list its options is let off.
+function unknown(options, names, own, all = list()) {
+  const taken = resolve(names.filter((name) => all[name]), all)
+  if (names.some((name) => !all[name])) return null
+  if (taken.some((name) => !all[name].options && fs.existsSync(path.join(homes.get(all[name]), "setup.cjs")))) return null
+  const known = [...own, ...taken.flatMap((name) => all[name].options || [])]
+  const odd = Object.keys(options).filter((name) => !known.includes(name))
+  if (!odd.length) return null
+  const elsewhere = odd.flatMap((name) => Object.keys(all).filter((kit) => all[kit].options?.includes(name)).map((kit) => `--${name} is for the ${kit} kit`))
+  return `${odd.map((name) => "--" + name).join(", ")}: nothing here takes ${odd.length > 1 ? "these" : "this"}. The options are ${known.map((name) => "--" + name).join(", ")}${elsewhere.length ? ` (${elsewhere.join("; ")})` : ""}`
+}
+
 const readJson = (file, otherwise) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : otherwise)
 
-// One list file: an import a part, and the parts in order.
-function listFile(lead, groups, from) {
-  const imports = []
+// One list file: the style sheets, then an import a part, and the parts in order.
+function listFile(lead, groups, from, sheets = []) {
+  const imports = sheets.map((sheet) => `import "${from}${sheet}"`)
   const names = new Set()
   const lines = groups.map(([name, modules]) => {
     const parts = modules.map((module) => {
@@ -114,9 +146,11 @@ function writeLists(target, names, all = list(target)) {
 // add-kit.cjs) from journey.kits.json, and empty in a site that has none. Each is given
 // { mode, journey }: "html", "lite" or "full", and the ride the page is on.
 //   BACKDROP_PARTS  behind the page, with the scene: a film's own stage
-//   OVER_PARTS      over the page: the cover a change of page is made under, a checker's report`,
+//   OVER_PARTS      over the page: the cover a change of page is made under, a checker's report
+// The kits' style sheets are asked for here and nowhere else, so every page has them in one order.`,
       [["BACKDROP_PARTS", of("backdrop")], ["OVER_PARTS", of("over")]],
-      "./"
+      "./",
+      of("css")
     )
   )
 }
@@ -124,6 +158,8 @@ function writeLists(target, names, all = list(target)) {
 // Puts kits into a site: their files, what they need, the lists, then each one's setup.
 // A name may be a kit's folder instead: it becomes one of the site's own kits (above).
 // A file the site already has is left alone unless `force`: the site's own edits outrank a kit's.
+// (With `force` a kit named again is copied in again.) What the site is recorded as having is written
+// last: where a setup stops with a reason, the kit is not there yet, and can be added again.
 // Returns { added: [kit names], kept: [files left alone], files: count, set: [kits the site
 // already had, set up again because options were given] }.
 function install(target, names, { options = {}, force = false } = {}) {
@@ -152,7 +188,7 @@ function install(target, names, { options = {}, force = false } = {}) {
   const added = wanted.filter((name) => !have.includes(name))
   const kept = []
   let files = 0
-  for (const name of added) {
+  for (const name of wanted.filter((name) => added.includes(name) || (force && names.includes(name)))) {
     const source = path.join(from(name), "files")
     if (!fs.existsSync(source)) continue
     walk(source, (file) => {
@@ -173,8 +209,6 @@ function install(target, names, { options = {}, force = false } = {}) {
     pack.dependencies = Object.fromEntries(Object.entries({ ...pack.dependencies, ...needs }).sort(([a], [b]) => a.localeCompare(b)))
     fs.writeFileSync(file, JSON.stringify(pack, null, 2) + "\n")
   }
-  fs.writeFileSync(record, JSON.stringify({ kits: wanted }, null, 2) + "\n")
-  writeLists(target, wanted, all)
   // A kit named again with options is set up again: that is how a site's label is changed.
   const again = Object.keys(options).length ? names.filter((name) => have.includes(name)) : []
   const set = []
@@ -184,7 +218,9 @@ function install(target, names, { options = {}, force = false } = {}) {
     require(setup)({ target, options, skill })
     if (again.includes(name)) set.push(name)
   }
+  fs.writeFileSync(record, JSON.stringify({ kits: wanted }, null, 2) + "\n")
+  writeLists(target, wanted, all)
   return { added, kept, files, needs, set }
 }
 
-module.exports = { list, resolve, install, writeLists, walk, skill }
+module.exports = { list, resolve, install, writeLists, walk, read, unknown, skill }

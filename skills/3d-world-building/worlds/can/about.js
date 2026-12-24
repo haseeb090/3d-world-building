@@ -16,14 +16,12 @@ const sheet = cx + CAN.radius + 0.06 + Math.PI * CAN.radius
 
 export const ABOUT = {
   id: "about",
-  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
-  poster: "/posters/about.jpg",
   beats,
   chapters: [{ id: "made", label: "How it is made" }],
   camera: [
     ...stop([-1.3, 1.4, 4.6], [-1.15, 1.36, 4.35], [cx - 1.3, middle, cz], 34, at("intro", 0), at("intro", 0.85)),
-    ...stop([-0.9, 1.45, 5.6], [-0.8, 1.42, 5.35], [sheet - 1.55, middle - 0.05, cz], 36, at("label", 0.15), at("label", 0.9)),
-    ...stop([-0.75, 1.8, 6.2], [-0.67, 1.77, 5.95], [sheet - 1.3, middle + 0.32, cz], 36, at("parts", 0.15), at("parts", 0.9)),
+    ...stop([-0.55, 1.4, 4.6], [-0.45, 1.37, 4.35], [sheet - 1.2, middle - 0.03, cz], 36, at("label", 0.15), at("label", 0.9)),
+    ...stop([-0.5, 1.75, 5.2], [-0.42, 1.72, 4.95], [sheet - 1.24, middle + 0.36, cz], 36, at("parts", 0.15), at("parts", 0.9)),
   ],
   // A phone: the can, then the can and its flat label side by side, small, above the copy.
   cameraPortrait: [
@@ -31,7 +29,7 @@ export const ABOUT = {
     // The can and its sheet together span from the can's left edge to the sheet's right one;
     // the camera stands on their middle, far enough back to hold both whole.
     ...phoneStop([cx + 1.05, middle, cz], 9.8, 0.16, 0.5, at("label", 0.15), at("label", 0.9)),
-    ...phoneStop([cx + 1.05, middle, cz], 10.4, 0.26, 0.6, at("parts", 0.15), at("parts", 0.9)),
+    ...phoneStop([cx + 1.05, middle, cz], 11.8, 0.3, 0.6, at("parts", 0.15), at("parts", 0.9)),
   ],
   daylight: [[0, 1]],
   stops: true,
@@ -49,6 +47,8 @@ export const ABOUT = {
     // This page is about one can: the two behind are not on it.
     second: [[0, { scale: 0 }]],
     third: [[0, { scale: 0 }]],
+    // The fruit and the ice go under as the label comes off, so nothing stands before it.
+    props: [[0, { amount: 1 }], [at("intro", 0.72), { amount: 1 }], [at("intro", 0.74), { amount: 0 }]],
     can: [
       [at("intro", 0), { turn: -0.35, peel: 0, apart: 0, variant: "citrus", drag: 0 }],
       [at("intro", 0.9), { turn: 0 }],

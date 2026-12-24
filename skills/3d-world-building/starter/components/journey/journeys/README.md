@@ -29,31 +29,32 @@ A page may have a stylesheet of its own beside its route, every rule scoped unde
 is scoped under `.journey-main[data-journey]` with no id: a rule keyed to `home` and `about`
 drops off silently when a page is renamed or a third is added, and only a picture shows it.
 
-**Light cards in a bright room.** Over a bright scene the engine makes the sheets dark, so the
-copy reads whatever is behind it. In a room of pale walls (a gallery, a garden in daylight) a
-dark sheet is a slab; the page may carry paper cards instead by setting the sheet's own tokens
-from the theme, in its stylesheet:
+**Words on a card.** The engine sets the words straight on the scene, in the light or the dark type
+its tone asks for (`data-ui`), and shades the scene a little behind them. A site whose design wants
+a card there (a wall label, a ticket) gives the panel its background in its own stylesheet, sets the
+type's roles to suit the card whatever the scene's tone is, and leaves the shade out:
 
 ```css
 /* [data-ui] so this outranks the engine's tone rules whichever stylesheet loads first. */
 .journey-main[data-ui][data-journey="home"] {
-  --journey-sheet: var(--j-paper);
+  --journey-shade: 0%;
+  --journey-shade-foot: 0%;
   --journey-text: var(--j-ink);
   --journey-text-2: var(--j-ink-3);
   --journey-muted: var(--j-ink-muted);
   --journey-link: var(--j-accent-deep);
   --journey-line: rgb(var(--j-ink-rgb) / 0.14);
-  --journey-shadow: 0 1px 2px rgb(var(--j-ink-rgb) / 0.12), 0 14px 34px -12px rgb(var(--j-ink-rgb) / 0.28);
+}
+
+.journey-main[data-journey="home"] .journey-panel--sheet {
+  padding: 1.6rem 1.8rem;
+  background: var(--j-paper);
 }
 ```
 
-Only where every stop of the page is bright behind the sheet, and in every palette the page
-offers: a card of paper over a white wall needs its hairline and shadow to stand off it, and
-the body text still needs 4.5:1 on the card. The `gallery` example does this for every page
-(`[data-journey]`, no id). A site that also offers a dark palette must not force paper cards
-on it: keep the rule off the dark one (`:root:not([data-theme="ink"]) .journey-main...`; the
-default palette has no `data-theme` on `<html>` until another is picked), and look at every
-palette's pictures.
+The body text still needs 4.5:1 on the card, in every palette the page offers. A site that also
+offers a dark palette keeps the rule off it (`:root:not([data-theme="ink"]) .journey-main...`; the
+default palette has no `data-theme` on `<html>` until another is picked).
 
 ## A journey
 
@@ -65,8 +66,9 @@ palette's pictures.
   camera: [rail(...), k(...), ...],     // REQUIRED unless the page is a film (`film`, the film kit). Keys in order of t, covering the whole page
   daylight: [[t, u], ...],              // REQUIRED. Where along the theme's light stops the page stands, u from 0 to 1 (see "Light")
   sides: { intro: "left" },             // where a beat's panel sits: left (default), right, center
-  cue: "intro", cueText: "scroll",      // a cue under one beat: a word and a chevron
-  cameraPortrait: [...],                // a rail of its own for a tall window (a phone)
+  words: { intro: [0, 0.5] },           // when a beat's copy is up, in parts of the beat (see "When the words are up")
+  cue: "intro", cueText: "scroll to walk in", // a cue under one beat: some words and a chevron (just "scroll" where no scene can be drawn)
+  cameraPortrait: [...],                // a rail of its own for a tall window: a phone, an upright tablet, half a screen
   sunSpin: (t) => radians,              // turn the sun about the vertical (see "Light")
   world: (t) => homeBeats,              // how much of the world stands (see below); the home journey gives none
   labels: [...],                        // notes pinned to points in the world
@@ -77,22 +79,50 @@ palette's pictures.
   stops: true,                          // section stops: one gesture, one beat (see "Section stops")
   poster: "/posters/about.jpg",         // a still of the opening view, shown where WebGL cannot run (below)
   parallax: 0.24,                       // the view shifts with the pointer, metres at the most (see "The camera")
+  lens: { focus: [[t, metres or [x, y, z]], ...], blur: [[t, 0 to 3], ...] },   // what is sharp, and how soft the rest is
 }
 ```
 
-`poster` is a picture of the page's opening view, the world alone, in `public/`. It shows dimly
-behind the copy only where WebGL cannot run, once the page knows it is drawing plain HTML; with
-WebGL it is never loaded. Take it from the built site:
+`poster` is a picture of the page's opening view, the world alone, in `public/`. It stands behind
+the copy, shaded as the scene would be, only where WebGL cannot run, once the page knows it is
+drawing plain HTML; with WebGL it is never loaded. Nothing rides there, so the beats' words take turns
+over the still: each comes up in the place it has on the page, one beat's at a time, and nobody meets an
+empty screen between two. A tall window shows the upper part of it, with every beat's words under it at
+the foot. (`.journey-root[data-flat]` is on such a page, for a stylesheet that wants it otherwise.) Take
+the still from the built site:
 `scripts/shoot.cjs --route about --poster public/posters/about.jpg`. The tests refuse a poster that
 is not in `public/`. A film page has its own `film.poster`, the frame it opens on, which is a
 different thing.
 
-A kit a site has taken on gives a journey more to say (a film's frames, a lens, how a page is
-left, section stops): see "What a kit adds" at the foot of this file.
+`lens` is a camera's: `focus` is how far off the sharp plane stands, or the point in the world that
+is to be sharp, and `blur` how soft everything else is (1 at arm's length from the subject, 3 almost
+touching it, 0 for none). Pull it from one thing to the next between two stops. Three things do
+without it: the lighter picture, reduced motion, and a view of open country, where all is far off.
+
+A kit a site has taken on gives a journey more to say (a film's frames, how a page is left): see
+"What a kit adds" at the foot of this file.
 
 Time `t` is in the page's own beats: `const at = timeline(beats)`, then `at("intro", 0.5)` is half
 way through the beat called `intro`, and throws if there is no such beat. Everything in `rig.js`:
-`k`, `rail`, `bearing`, `toward`, `stop`, `phoneStop`, `timeline`, `ramp`.
+`k`, `rail`, `bearing`, `toward`, `stop`, `phoneStop`, `timeline`, `ramp`, `rests`, `reading`.
+
+### When the words are up
+
+The copy of a beat comes up as the camera comes to rest there and has gone before it leaves, and the
+shade behind it comes and goes with it: while the camera moves, the picture is all there is. The times
+come from the camera itself: a beat's words are up from the start of its first stop to the end of its
+last (`reading` in `rig.js`; the phone's own rail on a phone). The opening's go as soon as the visitor
+sets off, since they rise with the page, and the last beat's stay to the end. So give every beat with
+something to read a stop, 0.3 to 0.85 of it.
+
+Where that is not the right moment (a reveal that wants an empty picture first, words that are part of
+the shot), say so in the journey: `words: { reveal: [0.45, 0.9] }`. In the stylesheet a beat is marked
+`data-words="next"`, `"up"` or `"past"`, for a design with its own way of bringing them on. Nothing else
+is needed: no scroll-driven CSS, which not every browser has, and no script.
+
+Under reduced motion the scene cuts from beat to beat. A beat's words come with the cut, and go again
+when the page would begin to carry them up over what they speak of. Words that a site fixes in the window
+(`position: fixed`) stand for the whole beat.
 
 ### The camera
 
@@ -106,7 +136,11 @@ way through the beat called `intro`, and throws if there is no such beat. Everyt
   between `t0` and `t1`, looking the way `from` looks at `target` throughout.
 - The copy sits on the left (a sheet about 500px wide), so compose the subject in the right two
   thirds: stand left of it and look a little right of straight at it. Keep the top 90px clear
-  for the header.
+  for the header. Compose it in a window of 16 by 9. A squarer one (a tablet held sideways, 4 by
+  3) is given a wider lens, so the view reaches as far to either side as it does there and shows
+  more above and below: look at 1040 by 820 for a set that ends too soon, and for words that lie
+  over the subject. There the subject is the same share of the width as at 16 by 9, and the words
+  are not: hold them narrower in `vw`, in `@media (max-aspect-ratio: 8/5)` of `app/site.css`.
 - Keys are joined by a spline that never overshoots. Keep `pos[1]` above the ground.
 - A move is played as a pan, however hard the page is scrolled: the timeline is held to about 70
   degrees of view a second through a move, eased at both ends, and catches up while the rail
@@ -114,14 +148,16 @@ way through the beat called `intro`, and throws if there is no such beat. Everyt
   rail must still get the path right: never take the camera through the thing it is looking at
   or close past it (the view swings right round in a few frames), and give a long move more of
   the beat. To reach the far side of a subject, walk round it with keys along the arc.
-- A phone is tall and narrow and docks the copy as a sheet over the lower half of the screen.
+- A phone is tall and narrow and has its words at the foot, over the lower half of the screen.
   Without `cameraPortrait` the wide rail is reused, tipped down 11 degrees with 14 degrees more
   lens, which suits a subject near the middle of the view. Where the subject sits off to the
   right for the desktop, give `cameraPortrait` its own keys (same times, own positions) that put
   the subject in the middle of the upper half. For one thing on a stage (a product, a landmark),
   `...phoneStop(subject, far, n, lift, t0, t1)` is that stop: the camera `far` metres in front of
   `subject` (its middle; in front is +z) and `lift` above it, tilted so the subject stands at
-  height `n` of the screen (0 the middle, 1 the top; 0.2 to 0.35 clears the docked sheet).
+  height `n` of the screen (0 the middle, 1 the top; 0.2 to 0.4 clears the words).
+  Set it for the shorter window: with its own bars showing, a phone of 390 by 844 leaves a page
+  390 by 664, where the same words take half the height.
 - `parallax: 0.24` on the journey lets the view shift with the pointer, up to that many metres
   across (half as far up and down), turning to keep what it looks at in place: near things and
   far ones part, which is depth on a stop where nothing else moves the camera. It follows the
@@ -133,9 +169,9 @@ way through the beat called `intro`, and throws if there is no such beat. Everyt
 ### Light
 
 The light is the theme's (`light` in `theme.js`): a run of stops from u = 0 to 1, and a journey
-only says where along it the page stands (`daylight`). What the stops hold is the theme's: themes
-made with the `daybreak()` helper start from its curve (0 night, 0.38 first light, 0.66 dawn,
-1 day), and a theme may replace it or write its looks by hand, as `void` does.
+only says where along it the page stands (`daylight`). What the stops hold is the theme's:
+`hours("morning", "noon")` runs from one to the other, `hours("dusk")` stays there, and a theme may
+write its looks by hand.
 
 The sun stands behind the left shoulder of someone travelling toward -z, so what they face is
 lit. A page that travels the other way gives `sunSpin`, and the sun comes round with it:
@@ -156,13 +192,18 @@ exports `EVERYTHING`, when all of it stands); a ramp lets things arrive as the v
 ### Notes
 
 ```js
-{ id, title, detail, anchor: [x, y, z], from, to, side: "right" | "left" | "below", kind: "lead" | "note", loose, wide }
+{ id, title, detail, anchor: [x, y, z], from, to, side: "right" | "left" | "below", kind: "lead" | "note", wide }
 ```
 
-Written out once `t` passes `from`, gone by `to`. One `lead` a beat at most. A note keeps clear
-of the copy column unless `loose`; with `wide` it is left out on a phone, which has room for one
-or two notes at a time. Titles are a few words. How the notes are drawn (their marks in
+Written out once `t` passes `from`, gone by `to`. One `lead` a beat at most. A note is never written over
+the page's words, the rail or the window's edge: its own `side` is where it goes when there is room,
+the other where there is not, and it waits while neither is free (`placeNote.js`). So look for it in
+the windows you check: one that is missing had no room there. With `wide` it is left out on a phone,
+which has room for one or two notes at a time. Titles are a few words. How the notes are drawn (their marks in
 `notes.js`, their type in the theme) is the site's own.
+
+A screen reader is told a beat's notes after its words. Where there is no scene there are no notes to be
+seen, so what a visitor must know belongs in the copy, and a note says what it points at.
 
 ### Things only this page has: `Scene`
 
@@ -225,6 +266,17 @@ Two rules for anything in a `Scene`:
 - **Give it all its materials from the start**, invisible until wanted. When a page arrives the
   shaders of whatever it has mounted are compiled in the background, under the loader. A
   material that only appears later is compiled when first drawn, and the page waits for it.
+  What it draws beside the scene, into a picture of its own or over the finished one, is
+  handed over with `buildAhead`, and what it draws once as it loads with `drawOnce` (both in
+  `world/once.js`).
+
+A `Scene` in a file of its own, loaded when its page is (`next/dynamic`), says that it is on its way,
+or the page would be shown before it stands there:
+
+```js
+import Waiting from "../Waiting"
+const Shop = dynamic(() => import("../bouquet/Shop"), { ssr: false, loading: Waiting })
+```
 
 ### Things that move with the ride: `poses`
 
@@ -305,7 +357,7 @@ is written above, and a page that uses none of it draws exactly as before.
 | `product` | `PRODUCTS` (a form, the owner's flat label, variants, a finish), `SET` (the stage in the pack's colours, props), `SPRITES` (cut-outs round it), `STUDIO` (the studio's turn, a cast shadow, contact shadows) | `poses[productId]`: `turn`, `open`, `apart`, `peel`, `variant`, `pick`, `drag`, `rock`, `spin`, `at`, `scale`; `poses[spriteTrack]`: `amount`; `<Variants>` in a route file | `products.md` |
 | `film` | nothing: a film page has no world | `film: { frames, count, size, at, half, portrait, focus, poster }`, and notes pinned by `anchor: [u, v]` on the frame. `portrait` is the phone's set: its `crop` is the box it was cut from (`[x0, y0, x1, y1]`, or keys `[[frame, x0, y0, x1, y1], ...]` for a cut that follows its subject), and `fit: "top"` lays it full width at the top with the theme's night below. `poster` is the frame the page opens on. A journey with `film` is not drawn by the 3D stage | `films.md` |
 | `moving` | `MOVING`: parts with a pivot, a `set` they come apart with, a finish, words on them | `poses[partId]` written with `hinge`, `slide`, `spin`, `track`, `train`; `poses[set]` with `apart` | `moving-parts.md` |
-| `effects` | nothing | `lens: { focus, blur }`, `arrive: { by: "iris" \| "frame" \| "type" \| "dots" \| "rift", word, from }` (how a visit opens), `inset: [[t, share]]` (the scene drawn in from the edges), `leave: { by: "wipe" \| "iris" \| "push" \| "rift" \| "dots", toward }`; rail keys from `dolly()`; `<Picture>` in a route file | `effects.md` |
+| `effects` | nothing | `arrive: { by: "iris" \| "frame" \| "type" \| "dots" \| "rift", word, from }` (how a visit opens), `inset: [[t, share]]` (the scene drawn in from the edges), `leave: { by: "wipe" \| "iris" \| "push" \| "rift" \| "dots", toward }`; rail keys from `dolly()`; `<Picture>` in a route file | `effects.md` |
 | `place` | `PLACES`: a scan, where it stands, its `walk` box | nothing: the rails must keep inside `walk` (tested) | `places.md` |
 | `devices` | nothing | nothing: open any page with `?devicecheck` on a real phone | `devices.md` |
 

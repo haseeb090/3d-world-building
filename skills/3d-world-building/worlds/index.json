@@ -1,76 +1,59 @@
 {
   "valley": {
-    "theme": "meadow",
-    "is": "open country: a terrain, a river, scattered woods, two things built by hand"
+    "theme": "morning",
+    "focus": "place",
+    "is": "open country: a river valley on a clear morning, its ground two small functions, with pine woods, tall grass in the wind, and a bridge and a cabin that are built as the visitor comes to them",
+    "says": "A river valley on a clear morning, walked by scrolling: pine woods, tall grass, and a bridge and a cabin that are built as you reach them."
   },
   "temple": {
     "theme": "cedar",
-    "is": "a place of buildings and gardens: a gate, a lantern path, a hall, a pagoda, a pond"
+    "focus": "place",
+    "is": "a mountain temple after rain in the blue hour: a gate, a wet path between stone lanterns that light one by one, a hall, a pagoda, a pond",
+    "says": "A mountain temple in the blue hour, just after rain. Scroll, and each stone lantern comes on before you reach it."
   },
   "cafe": {
+    "name": "Ottimitto",
     "theme": "roast",
-    "is": "an interior: a room with windows, a counter, tables, lamps of its own"
+    "focus": "place",
+    "is": "an interior: an espresso bar at eight in the morning, green tile and chrome in low sun, with a lever machine that fills the cup as the page is scrolled",
+    "says": "Ottimitto, an espresso bar at eight in the morning: green tile, chrome, low sun on the floor, and a cup that fills as you scroll."
   },
   "harbour": {
     "theme": "tide",
-    "is": "land meeting water: a quay, jetties, boats, a breakwater out to a lighthouse, a town on the hill"
+    "focus": "place",
+    "is": "land meeting water: a stone harbour at low tide whose sea climbs with the scroll and lifts the boats, a lighthouse, a town on the hill",
+    "says": "A stone harbour at low water on a clear morning. Scroll, and the sea climbs the wall and lifts the boats with it."
   },
   "street": {
     "theme": "lamplight",
-    "is": "a street after dark: shopfronts lit from within, lamps, strings of lights, a lit doorway"
-  },
-  "orbit": {
-    "theme": "void",
-    "is": "no ground at all: a station in orbit over a planet painted point by point, one hard sun"
-  },
-  "network": {
-    "theme": "ember",
-    "is": "no ground at all: a network in deep haze, hubs built in code, devices set down by the hundred, one message's route built as the page scrolls"
-  },
-  "reef": {
-    "theme": "fathom",
-    "is": "under the sea: a reef by a drop-off, coral and kelp by the hundred, a wreck on the sand, a diving bell lit from within, no sky"
-  },
-  "factory": {
-    "theme": "shift",
-    "is": "a place of work: a steel shed with skylights, a line of presses, robots and conveyors, parts by the hundred, a loading dock open to the yard"
-  },
-  "desk": {
-    "theme": "walnut",
-    "is": "a small world: a desk at ten times life under a lamp, a notebook, books, a laptop, the evening in the window"
+    "focus": "place",
+    "is": "a small street after rain: neon signs and shop windows that come on ahead of the visitor, all of it a second time in the wet road",
+    "says": "A small street late in the evening, when the rain has just stopped. Walk down it and the shops light up ahead of you, one after another."
   },
   "glasshouse": {
     "theme": "fern",
-    "is": "a botanical glasshouse: iron ribs over a lily pond, planting beds and a propagation bench"
+    "focus": "place",
+    "is": "a Victorian palm house on a warm, wet morning: iron ribs over a lily pond, planting beds, orchids, and an iron stair up into the palms",
+    "says": "A Victorian palm house on a warm, wet morning. Walk up the brick path to the pond, and climb the iron stair into the palms."
   },
   "railway": {
     "theme": "alpenglow",
-    "is": "an alpine railway: a red passenger train crosses a stone viaduct above a mountain river on its way to a small station"
+    "focus": "place",
+    "is": "an alpine railway: a red electric train comes out of a tunnel, over a stone viaduct high above a turquoise river, and stops at a small timber halt",
+    "says": "A red train comes out of the rock and crosses seven stone arches, high above a mountain river. Scroll, and it runs."
   },
   "cinema": {
     "theme": "velvet",
-    "is": "an Art Deco picture palace: a lit marquee, an auditorium of velvet seats and a gilded proscenium around the screen"
-  },
-  "watch": {
-    "theme": "bench",
-    "is": "a small thing that moves: a pocket watch on a watchmaker's bench at forty times life, whose lid opens and whose layers come apart with the scroll, gears meshed",
-    "kind": "world",
-    "kits": [
-      "moving"
-    ]
-  },
-  "gallery": {
-    "theme": "gallery",
-    "is": "a gallery under a long skylight: framed works on white walls, a piece on a plinth, a doorway to a room beyond; the effects kit's pictures, lens and change of page",
-    "kind": "world",
-    "kits": [
-      "effects"
-    ]
+    "focus": "place",
+    "is": "an Art Deco picture palace on a wet evening: a lit marquee, sixteen rows of velvet, a gilded arch and the picture on the screen",
+    "says": "An Art Deco picture palace on a wet evening: a lit marquee, rows of velvet, and the picture on the screen."
   },
   "can": {
     "name": "Sollund",
     "theme": "chill",
-    "is": "a product: a cold can of sparkling water on a painted studio sweep, water light playing over the backdrop, the other two flavours standing behind it; its label wrapped from one flat picture, the tab lifted and the fizz up, three flavours to choose, peeled flat and taken apart on the second page",
+    "focus": "product",
+    "is": "a product: a cold can of sparkling water standing in shallow water among its own fruit; its label wrapped from one flat picture, three flavours that turn the whole set their colour, and the label peeled off flat on the second page",
+    "says": "Sollund is sparkling water with a squeeze of the real thing in it. Three flavours, and nothing else in the can.",
     "kind": "product",
     "form": "can",
     "kits": [
@@ -78,10 +61,49 @@
       "effects"
     ]
   },
+  "aperture": {
+    "theme": "coated",
+    "focus": "product",
+    "is": "a product shown from the inside: a camera lens on black glass whose iris opens, whose rings turn, and whose glass, iris and brass thread draw apart along a beam of light",
+    "says": "A camera lens on black glass. Its iris opens as the page begins, and its glass and brass draw apart along a beam of light.",
+    "kind": "product",
+    "kits": [
+      "moving"
+    ]
+  },
+  "watch": {
+    "theme": "bench",
+    "focus": "product",
+    "is": "a small thing that moves: a pocket watch at forty times life on a watchmaker's bench, whose lid opens and whose layers lift apart with the scroll, every wheel in mesh",
+    "says": "A pocket watch at forty times life. Its lid opens with the scroll, and its layers lift apart with every wheel in mesh.",
+    "kind": "world",
+    "kits": [
+      "moving"
+    ]
+  },
+  "forge": {
+    "theme": "quench",
+    "focus": "product",
+    "is": "a product made in front of the visitor: a glowing bar of steel on an anvil draws out into a cook's knife as the page is scrolled, cools, is ground until its folded layers show, and comes to rest on wet slate",
+    "says": "A bar of steel on an anvil becomes a cook's knife as you scroll, in one continuous take.",
+    "kind": "product",
+    "kits": [
+      "moving"
+    ]
+  },
+  "scent": {
+    "theme": "dew",
+    "focus": "product",
+    "is": "a bottle of scent standing in a hand's depth of clear water: its glass and its liquid traced, the light it throws over ribbed sand, and what it smells of",
+    "says": "A bottle of scent in a hand's depth of clear water, with the sun behind it.",
+    "kind": "product"
+  },
   "carton": {
     "name": "Wrenfold",
     "theme": "steep",
-    "is": "a product: a printed carton of whole-leaf tea on a photographer's paper sweep, a cup poured beside it; its top opens on real flaps, an inner bag comes up, three blends to choose, the sheet unfolded and the foil catching the light",
+    "focus": "product",
+    "is": "a product: a printed carton of whole-leaf tea; its top opens on real flaps, an inner bag comes up, a glass of tea steeps beside it, with three blends to choose and the whole sheet unfolded flat",
+    "says": "Wrenfold keeps its leaves whole, from the bush to the glass. Three blends, eighty grams to a carton.",
     "kind": "product",
     "form": "box",
     "kits": [
@@ -92,7 +114,9 @@
   "device": {
     "name": "Neap",
     "theme": "neap",
-    "is": "a product: a tide app on a phone in a night studio, its three screens to choose between, its notice lifting off the glass, the same app on a laptop and a tablet, the app's own signs soft in the dark behind",
+    "focus": "product",
+    "is": "a product: a tide app on a phone that stands on the rocks at night while the sea comes up round it; it comes apart, changes screens, and stands beside a tablet and a laptop",
+    "says": "Neap is a tide app for people who walk, swim and work on the shore. One curve, one night, and the hour you have to be back.",
     "kind": "product",
     "form": "phone",
     "kits": [
@@ -100,9 +124,172 @@
       "effects"
     ]
   },
+  "cycle": {
+    "theme": "seawall",
+    "focus": "shop",
+    "is": "a bicycle built to order: it comes apart in the air, goes together again, and takes the frame colour, bars and tyres the visitor picks",
+    "says": "A bicycle built to your order. Scroll, and it comes apart in the air and flies together again. Then pick its paint, its bars and its tyres.",
+    "kind": "product"
+  },
+  "records": {
+    "name": "Evenside",
+    "theme": "evenside",
+    "focus": "shop",
+    "is": "a record shop in the evening: a crate whose sleeves flick forward as the page is read, a disc that slides out into the light and is played, and a bag that counts",
+    "says": "Evenside, a record shop open late. Scroll through the crate, take one out, and put it on.",
+    "kind": "world",
+    "kits": [
+      "moving"
+    ]
+  },
+  "bouquet": {
+    "theme": "florist",
+    "focus": "shop",
+    "is": "a flower shop at opening time: buckets of flowers on a wet zinc counter, a rain-washed window, and a bunch the visitor builds stem by stem, wrapped in brown paper and stood in water",
+    "says": "A small flower shop at opening time: five kinds of flower on a wet counter, and a bunch that is made up from the ones you pick.",
+    "kind": "world",
+    "kits": [
+      "moving"
+    ]
+  },
+  "silk": {
+    "theme": "dyed",
+    "focus": "fashion",
+    "is": "a fashion house's black hall hung with long lengths of translucent silk that breathe in a draught, draw aside as the visitor walks in, and end at a dress cut from the same cloth",
+    "says": "A fashion house's hall of silk. Five colours hang in rows, the light comes through them, and they end at a dress cut from the same cloth."
+  },
+  "facet": {
+    "theme": "deepwater",
+    "focus": "fashion",
+    "is": "a sapphire ring on wet black slate: the stone truly traced through its cut, lifted out of its claws, looked through from close to, and set down on a pale stone in the light it throws",
+    "says": "A sapphire ring on wet black slate. Every ray in the stone is followed through its cut as you look.",
+    "kind": "product"
+  },
+  "atelier": {
+    "theme": "bottle",
+    "focus": "fashion",
+    "is": "a coat that sews itself: a tailor's room in the morning, where the flat pieces of a bottle green coat leave the table, close round a linen form and are stitched in saffron thread",
+    "says": "Twenty pieces of bottle green wool, cut double, chalked and pinned. Scroll, and they get up and sew themselves into a coat."
+  },
+  "pavilion": {
+    "theme": "pavilion",
+    "focus": "design",
+    "is": "a house by a pool through one day: board-marked concrete, glass and walnut in a clearing of birches, with the sun moving over it from stop to stop and the lamps lit at the end",
+    "says": "A house by a pool through one day. It stands still, and the light goes round it from first sun to the lamps."
+  },
+  "letterpress": {
+    "theme": "broadside",
+    "focus": "design",
+    "is": "a poster printed by hand, start to finish: big maple wood type locked in an iron chase takes wet vermilion from a brayer, an iron cylinder runs over the cotton sheet, and it peels back from one corner and stands up to be read",
+    "says": "A poster printed by hand. Maple letters and lead ones are locked in an iron frame. Scroll, and they print one sheet.",
+    "kind": "world",
+    "kits": [
+      "moving"
+    ]
+  },
+  "fold": {
+    "theme": "cobalt",
+    "focus": "design",
+    "is": "a product that makes itself: one sheet of heavy white paper on a designer's table folds along its lines, rolls into a twisted pleated shade, settles on its stand and is lit from inside",
+    "says": "One sheet of paper on a designer's table. Scroll, and it folds itself into a lamp.",
+    "kind": "product"
+  },
+  "desk": {
+    "theme": "walnut",
+    "focus": "design",
+    "is": "a still life at ten times life: a writing desk under a lamp at night, rain at the window, a pen that writes as the page is scrolled and a laptop that shows the page",
+    "says": "A writing desk under a lamp at night, at ten times its size. The pen writes as you scroll."
+  },
+  "gallery": {
+    "theme": "gallery",
+    "focus": "design",
+    "is": "a museum by daylight: white halls under a long skylight, works to come close to that answer the hand, and a doorway into a dark room",
+    "says": "A museum by daylight, with five paintings, three sculptures and one room of coloured light.",
+    "kind": "world",
+    "kits": [
+      "effects"
+    ]
+  },
+  "vault": {
+    "name": "Tarnhold",
+    "theme": "strongroom",
+    "focus": "software",
+    "is": "a great round vault door in a dark concrete room, for a secrets manager: its wheel turns, twenty-four bolts draw back in a run, twenty tonnes of steel swing out and the light comes with it, turning the page from light on dark to dark on light; behind it a gallery of numbered brass boxes over a polished floor, and a steel and brass key that stands up out of blue velvet in the one that opens",
+    "says": "Tarnhold keeps the keys, tokens and passwords your software runs on. Whatever you put in it stays locked until someone you have named asks for it.",
+    "kind": "world",
+    "kits": [
+      "moving"
+    ]
+  },
+  "silicon": {
+    "theme": "mask",
+    "focus": "software",
+    "is": "a macro flight low over a circuit board as over a city at night: light runs along the copper traces and lights the parts it passes, the processor's lid lifts over its lit die, and a second page shows the whole board from above as a map",
+    "says": "A circuit board through a macro lens, as big as a city at night. Scroll to fly in along one of its traces.",
+    "kind": "world",
+    "kits": [
+      "moving"
+    ]
+  },
+  "network": {
+    "theme": "ember",
+    "focus": "software",
+    "is": "a thing nobody can see: a forest of glass fibre in the dark, crossed by one light that goes with the scroll through a hub of brass and cut glass and arrives in hundreds of lamps",
+    "says": "A forest of glass fibre in the dark, and one message about to cross it."
+  },
+  "panes": {
+    "theme": "daylit",
+    "focus": "software",
+    "is": "a calendar and notes app that turns out to be real glass: a stack of clear, coloured and frosted slabs standing in a white room in morning sun, which comes apart in depth and lays its colours on the floor",
+    "says": "A calendar and notes app made of real glass. Scroll, and look at your week from the side.",
+    "kind": "world",
+    "kits": [
+      "moving"
+    ]
+  },
+  "orbit": {
+    "theme": "void",
+    "focus": "science",
+    "is": "a station in orbit over a planet drawn by its own shader: seas, relief, storms, towns at night, thin air at the rim, and a sunrise that runs along the wings",
+    "says": "A station in low orbit, and the ground turning under it. Scroll, and it goes from day into night and out again."
+  },
+  "reef": {
+    "theme": "fathom",
+    "focus": "science",
+    "is": "under the sea: coral grown by rule, light that moves with the surface, a school of fish that turns as one, a wreck, and a diving bell lit from within",
+    "says": "Down to a reef: coral grown by rule, light that moves with the surface, and a school of fish that turns as one."
+  },
+  "factory": {
+    "theme": "shift",
+    "focus": "science",
+    "is": "a place of work: a steel works before the shift, its lamps coming on bay by bay, robots that weld in time, a line of conveyors, sun through the roof",
+    "says": "A steel works before the shift, with the low sun coming through its roof and the line about to start."
+  },
+  "swarm": {
+    "theme": "obsidian",
+    "focus": "story",
+    "is": "one thing changing: 320,000 lit grains that are a word, then a galaxy, a double helix, a flower and the earth at night; blown apart and gathered on the second page",
+    "says": "A word written in grains of light. Scroll, and it lets go of itself and gathers into a galaxy, a flower and the earth at night.",
+    "kind": "world",
+    "kits": [
+      "particles"
+    ]
+  },
+  "vista": {
+    "theme": "alpine",
+    "focus": "story",
+    "is": "photographs in depth: four landscape photographs, each stood up from its own depth map, the camera going in past the nearest tree and the focus going with it",
+    "says": "Four landscape photographs, each stood up in its own depth. Scroll, and go in past the nearest tree.",
+    "kind": "world",
+    "kits": [
+      "depth"
+    ]
+  },
   "film": {
     "theme": "folio",
-    "is": "a film, not a world: frames played by the scroll on a flat canvas with no 3D, here a paper theatre drawn as SVG when the site is made",
+    "focus": "story",
+    "is": "a film, not a world: frames played by the scroll on a flat canvas with no 3D, here a paper theatre drawn by a script when the site is made",
+    "says": "A paper theatre played by the scroll, from night to day. A script cut every sheet of it when this site was made.",
     "kind": "film",
     "kits": [
       "film"
@@ -110,27 +297,13 @@
   },
   "courtyard": {
     "theme": "lichen",
-    "is": "a captured place: a walled courtyard garden as a gaussian-splat scan (a stand-in computed when the site is made), with the lane and the gate built in code round it",
+    "focus": "story",
+    "is": "a captured place: a walled garden with a red maple as a gaussian-splat scan (a stand-in computed when the site is made), entered through a gate built in code",
+    "says": "A walled garden kept as a scan, behind a gate that was built for it. Scroll, and go in.",
     "kind": "place",
     "kits": [
       "place",
       "moving"
-    ]
-  },
-  "vista": {
-    "theme": "alpine",
-    "is": "photographs in depth: four landscape photographs, each stood up into 3D from its own depth map, the camera drifting in front of each and flying through it to the next; the first is cut into layers, pulls focus and comes apart on the second page",
-    "kind": "world",
-    "kits": [
-      "depth"
-    ]
-  },
-  "swarm": {
-    "theme": "obsidian",
-    "is": "one thing changing: a cloud of forty-eight thousand lit beads in the dark that is a word, then a galaxy, a double helix, a photograph made of its own dust and a globe; blown apart and gathered on the second page",
-    "kind": "world",
-    "kits": [
-      "particles"
     ]
   }
 }

@@ -1,43 +1,35 @@
-import { EVERYTHING, WINDOW } from "../world/world.js"
-import { rail, timeline, toward } from "./rig.js"
+import { LAMP } from "../desk/plan.js"
+import { EVERYTHING } from "../world/world.js"
+import { stop, timeline } from "./rig.js"
 
-// A second page: another ride through the same desk. It is the smallest complete journey: copy
-// it, with its route and its page, to add one (see README.md here for everything a journey can
-// say).
+// A second page: close to the rain on the window, then back into the room and up to the lamp.
 const beats = [
   { key: "intro", chapter: "about" },
   { key: "more", chapter: "about" },
 ]
 const at = timeline(beats)
 
-// First from straight over the desk, as a plan of it, then down at the back of the desk, looking
-// out of the window at the evening the home page only glimpses.
-const above = [-5.0, 20, 3.4]
-const sill = [1.4, 3.5, -0.6]
-const PLAN = toward(above, [-5.0, 0, -0.8])
-// Out of the window, but held short: the scene works its shadows out round the point a view
-// looks at, and that should be the desk, not the street.
-const out = toward(sill, [2.4, 5.0, -40])
-const OUT = out.map((value) => (value * 4) / Math.hypot(...out))
-
 export const ABOUT = {
   id: "about",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/about.webp",
   beats,
   chapters: [{ id: "about", label: "About" }],
+  sides: { intro: "right", more: "right" },
   camera: [
-    rail(at("intro", 0), above, PLAN, 46),
-    rail(at("intro", 0.8), [above[0] + 0.2, above[1] - 0.7, above[2] - 0.3], PLAN, 46),
-    rail(at("more", 0.3), sill, OUT, 56),
-    rail(at("more", 0.9), [sill[0] + 0.15, sill[1] - 0.05, sill[2] - 0.3], OUT, 56),
+    ...stop([1.2, 2.7, -1.6], [1.25, 2.7, -1.75], [1.95, 2.32, -5.6], 42, at("intro", 0), at("intro", 0.8)),
+    ...stop([0.5, 2.35, 3.5], [0.42, 2.36, 3.35], [-0.75, 2.74, -1], 40, at("more", 0.35), at("more", 0.95)),
   ],
-  // Night throughout: the lamp is the light, and the windows across the street are lit.
-  daylight: [[0, 0.55]],
-  // The sun is the lamp's side of the room, so it stays put whichever way the visitor faces.
-  // Every other page says how much of the world stands, as a moment of the home journey.
+  cameraPortrait: [
+    ...stop([1.2, 2.7, -0.9], [1.2, 2.72, -1.05], [1.5, 2.2, -5.6], 48, at("intro", 0), at("intro", 0.8)),
+    ...stop([-0.9, 0.68, 5.98], [-0.9, 0.7, 5.78], [-1.52, 0.86, -1], 56, at("more", 0.35), at("more", 0.95)),
+  ],
+  daylight: [[0, 0]],
+  sunSpin: () => Math.PI,
+  lens: { focus: [[at("more", 0.04), [1.8, 2.7, -5.55]], [at("more", 0.35), [LAMP.shade[0], LAMP.shade[1], LAMP.shade[2] + 0.6]]], blur: [[0, 0.8], [at("more", 0.4), 1]] },
+  sceneMoves: "ride",
   world: () => EVERYTHING,
-  labels: [
-    { id: "street", title: "the street outside", detail: "lit windows, three floors down", anchor: [WINDOW.to - 2.0, -40, -175], from: at("more", 0.3), to: at("more", 1), side: "right", kind: "lead" },
-  ],
+  labels: [],
 }
 
 export const JOURNEYS = [ABOUT]

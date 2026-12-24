@@ -1,144 +1,95 @@
-import { LAPTOP, PHONE } from "../world/world.js"
+import { LAPTOP, PHONE, TABLET } from "../world/world.js"
 import { phoneStop, stop, timeline } from "./rig.js"
 
-// The home journey: the phone at three-quarter view, turning; a screen a turn, the page's accent
-// following; the phone come apart into body, glass and screen, the app's tab bar and a notice
-// lifting off it, and closed again; a laptop opening beside it with the same app laid out wide;
-// and into the box the page keeps for it beside the next step. The camera holds a view at each
-// stop; what moves is the devices, by their own tracks (`poses`), and the cut-outs round them.
+// The home journey: the phone on its stone at low water, at dusk; the whole night's tide run
+// through by the scroll, the sea climbing to the phone's foot and drawing back; the phone come
+// apart in the air; its three screens to choose between; and the same app on a laptop and a tablet
+// on the stones beside it. The camera holds a view at each stop: what moves is the sea, by the
+// `tide` track, and the devices, by their own.
 const beats = [
-  { key: "hero", chapter: "phone" },
-  { key: "screens", chapter: "phone" },
-  { key: "layers", chapter: "layers" },
-  { key: "wide", chapter: "wide" },
+  { key: "hero", chapter: "app" },
+  { key: "tide", chapter: "tide" },
+  { key: "apart", chapter: "phone" },
+  { key: "screens", chapter: "screens" },
   { key: "yours", chapter: "yours" },
 ]
 const at = timeline(beats)
-const TURN = Math.PI * 2
 const [cx, foot, cz] = PHONE.at
 const middle = foot + PHONE.height / 2
-const [lx, , lz] = LAPTOP.at
-const both = [(cx + lx) / 2 - 0.3, 1.0, (cz + lz) / 2]
-const ease = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from))) ** 2 * (3 - 2 * Math.min(1, Math.max(0, (t - from) / (to - from))))
+
+// The last light lies on the horizon behind the phone: the way to it, degrees right of straight
+// ahead, as the turn the engine's sun takes from its own place.
+export const lightFrom = (degrees) => Math.atan2(-0.5, -0.62) - (degrees * Math.PI) / 180
+
+// Over the top of the picture, a phone's too, which is the taller.
+const above = ({ at: [x, , z] }) => [x, 6.2, z]
 
 export const HOME = {
   id: "home",
-  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
-  poster: "/posters/home.jpg",
   beats,
   chapters: [
-    { id: "phone", label: "The app" },
-    { id: "layers", label: "Notices" },
-    { id: "wide", label: "On a desk" },
+    { id: "app", label: "Neap" },
+    { id: "tide", label: "One night" },
+    { id: "phone", label: "Inside" },
+    { id: "screens", label: "Screens" },
     { id: "yours", label: "Yours" },
   ],
   sides: { hero: "left" },
   cue: "hero",
   cueText: "scroll",
   camera: [
-    // A little above the screen, the phone on the right of the copy.
-    ...stop([-1.0, 1.6, 4.7], [-0.92, 1.58, 4.48], [cx - 1.1, middle + 0.08, cz], 30, at("hero", 0), at("hero", 0.85)),
-    // Closer, square to the screen as it comes round.
-    ...stop([-0.75, 1.35, 4.3], [-0.68, 1.33, 4.1], [cx - 0.95, middle + 0.04, cz], 32, at("screens", 0.12), at("screens", 0.9)),
-    // From the side the layers part toward, so the gaps between them show.
-    ...stop([-1.0, 1.75, 4.6], [-0.92, 1.72, 4.4], [cx - 1.05, middle + 0.05, cz], 32, at("layers", 0.12), at("layers", 0.92)),
-    // Back and up, the phone and the open laptop together.
-    ...stop([-1.6, 2.7, 8.0], [-1.48, 2.66, 7.7], [both[0] - 1.35, both[1], both[2]], 36, at("wide", 0.12), at("wide", 0.92)),
-    ...stop([-0.6, 1.5, 4.5], [-0.52, 1.48, 4.3], [cx - 0.8, middle + 0.05, cz], 34, at("yours", 0.2), at("yours", 0.95)),
+    ...stop([-1.15, 0.8, 4.15], [-1.1, 0.78, 3.98], [cx - 0.82, 0.56, cz], 34, at("hero", 0), at("hero", 0.85)),
+    ...stop([-1.0, 0.92, 3.75], [-0.97, 0.9, 3.65], [cx - 0.72, 0.42, cz], 36, at("tide", 0.15), at("tide", 0.9)),
+    ...stop([-1.08, 1.05, 3.95], [-1.04, 1.03, 3.8], [cx - 0.42, 0.72, cz], 36, at("apart", 0.15), at("apart", 0.9)),
+    ...stop([-0.8, 0.86, 3.2], [-0.77, 0.85, 3.1], [cx - 0.62, 0.68, cz], 34, at("screens", 0.15), at("screens", 0.9)),
+    ...stop([-1.4, 1.2, 7.0], [-1.36, 1.18, 6.8], [cx - 1.18, 0.45, -1.4], 36, at("yours", 0.25), at("yours", 0.95)),
   ],
-  // A phone: the whole device (or both), large, in the room the docked card leaves.
   cameraPortrait: [
-    ...phoneStop([cx, middle, cz], 5.0, 0.34, 0.6, at("hero", 0), at("hero", 0.85)),
-    ...phoneStop([cx, middle, cz], 4.4, 0.3, 0.5, at("screens", 0.12), at("screens", 0.9)),
-    ...phoneStop([cx, middle, cz], 5.0, 0.32, 0.6, at("layers", 0.12), at("layers", 0.92)),
-    // Aimed at the middle of what is really there, the riser's left edge to the open laptop's
-    // right corner, and far enough back for all of it.
-    ...phoneStop([2.5, both[1], both[2]], 14.5, 0.25, 0.9, at("wide", 0.12), at("wide", 0.92)),
-    ...phoneStop([cx, middle, cz], 4.8, 0.3, 0.5, at("yours", 0.2), at("yours", 0.95)),
+    ...phoneStop([cx, middle, cz], 4.85, 0.4, 0.3, at("hero", 0), at("hero", 0.85)),
+    ...phoneStop([cx, middle, cz], 3.9, 0.28, 0.42, at("tide", 0.15), at("tide", 0.9)),
+    ...phoneStop([cx + 0.3, middle, cz], 5.5, 0.32, 0.5, at("apart", 0.15), at("apart", 0.9)),
+    ...phoneStop([cx, middle, cz], 4.0, 0.36, 0.3, at("screens", 0.15), at("screens", 0.9)),
+    ...phoneStop([cx + 0.68, 0.9, -1.5], 18.5, 0.36, 1.8, at("yours", 0.25), at("yours", 0.95)),
   ],
-  // One gesture, one beat: the page comes to rest where each is read, the phone clear of the copy.
-  stops: true,
-  // A visit opens in a circle from the mark, and a change of page is made under a field of dots.
-  arrive: { by: "iris" },
-  leave: { by: "dots" },
-  // The view shifts a little with the pointer, so the phone, the signs round it and the ones
-  // far behind part from one another.
-  parallax: 0.2,
-  // Focus on the phone's glass, the night behind it soft; on both devices where there are two.
-  lens: {
-    focus: [
-      [at("hero", 0), [cx, middle, cz + 0.05]],
-      [at("layers", 0.9), [cx, middle, cz + 0.05]],
-      [at("wide", 0.3), [both[0] + 0.3, both[1], both[2]]],
-      [at("wide", 0.92), [both[0] + 0.3, both[1], both[2]]],
-      [at("yours", 0.3), [cx, middle, cz + 0.05]],
-    ],
-    blur: [[at("hero", 0), 0.55], [at("layers", 0.9), 0.55], [at("wide", 0.3), 0.2], [at("wide", 0.92), 0.2], [at("yours", 0.3), 0.45]],
-  },
-  daylight: [[0, 0], [at("yours", 0.5), 1]],
+  // Dusk, the dark at high water, and first light once the sea has gone down again. The last stop
+  // follows the screen the visitor chooses (world/Coast.js): each has an hour of its own.
+  daylight: [[at("hero", 0), 0.5], [at("hero", 0.95), 0.5], [at("tide", 0.44), 1], [at("tide", 0.56), 0.95], [at("tide", 0.86), 0.16], [at("screens", 0), 0.16], [at("screens", 0.2), 0.16]],
+  lightOf: { tide: 0.16, shore: 0.5, week: 1 },
+  sunSpin: () => lightFrom(14),
+  parallax: 0.16,
   poses: {
-    // Rocking slowly to and fro while the page rests at the top (never round to its back: a
-    // screen is there to be read); a screen a turn, each changed in
-    // the middle of a fast spin and held either side; turned to its edge, apart, held, closed;
-    // back to face the laptop's way; and a spin home to the tide, where the visitor may turn it.
-    // Each move is done by the middle of its beat, where reduced motion holds the page.
+    // The hour of the night, which is the height of the sea (world/tide.js).
+    tide: [
+      [at("hero", 0), { hour: 18.7 }],
+      [at("hero", 0.95), { hour: 19.1 }, "linear"],
+      [at("tide", 0.12), { hour: 19.3 }, "linear"],
+      [at("tide", 0.47), { hour: 24.4 }],
+      [at("tide", 0.51), { hour: 24.4 }],
+      [at("tide", 0.86), { hour: 30.2 }],
+    ],
     phone: [
-      [at("hero", 0), { turn: -0.5, apart: 0, variant: "tide", drag: 0, pick: 0, rock: 0.3 }],
-      [at("hero", 0.15), { turn: -0.5 }],
-      [at("hero", 0.6), { rock: 0.3 }],
-      [at("hero", 0.9), { turn: -0.3, rock: 0 }],
-      [at("screens", 0.08), { turn: -0.3 }],
-      [at("screens", 0.2), { turn: -0.3 + TURN / 2, variant: "weather", pick: 0 }],
-      // From here the visitor's own choice of screen is the one shown (the buttons in the copy).
-      [at("screens", 0.32), { turn: -0.3 + TURN, pick: 1 }],
-      [at("screens", 0.64), { turn: -0.3 + TURN, flip: 0 }],
-      // The second change is a tumble, end over end once: the screen changes while its back is
-      // to the visitor.
-      [at("screens", 0.88), { flip: TURN, variant: "shore" }],
-      [at("layers", 0.08), { turn: -0.3 + TURN, apart: 0 }],
-      [at("layers", 0.24), { turn: -1.05 + TURN }],
-      [at("layers", 0.44), { apart: 1 }],
-      [at("layers", 0.66), { apart: 1 }],
-      [at("layers", 0.92), { apart: 0, turn: -1.05 + TURN }],
-      [at("wide", 0.1), { turn: -0.45 + TURN }],
-      [at("yours", 0.08), { turn: -0.45 + TURN }],
-      [at("yours", 0.24), { turn: -0.45 + 1.5 * TURN, variant: "tide" }],
-      [at("yours", 0.4), { turn: -0.45 + 2 * TURN, drag: 0 }],
-      [at("yours", 0.55), { drag: 1 }],
+      [at("hero", 0), { turn: -0.2, apart: 0, variant: "tide", drag: 0, pick: 0 }],
+      [at("tide", 0.1), { turn: -0.12 }],
+      [at("apart", 0.05), { turn: -0.12, apart: 0 }],
+      [at("apart", 0.45), { turn: 0.78, apart: 1 }],
+      [at("apart", 0.8), { turn: 0.78, apart: 1 }],
+      [at("screens", 0.1), { turn: -0.1, apart: 0 }],
+      [at("screens", 0.2), { pick: 1 }],
+      [at("yours", 0.4), { turn: -0.15, drag: 1 }],
     ],
-    // The laptop is not there until its beat: it grows in shut, then its lid opens.
-    laptop: [
-      [0, { scale: 0, open: 0 }],
-      [at("wide", 0.04), { scale: 0 }],
-      [at("wide", 0.26), { scale: 1, open: 0 }],
-      [at("wide", 0.48), { open: 1 }],
-      // Shut and gone again as the phone goes to its box beside the last step.
-      [at("yours", 0.04), { open: 1, scale: 1 }],
-      [at("yours", 0.18), { open: 0 }],
-      [at("yours", 0.32), { scale: 0 }],
+    // The notice comes down over the screen, then lifts off the glass (world/live.js).
+    notice: [
+      [at("tide", 0.97), { show: 0, off: 0 }],
+      [at("apart", 0.1), { show: 1, off: 0 }],
+      [at("apart", 0.4), { show: 1, off: 1 }],
+      [at("apart", 0.8), { show: 1, off: 1 }],
+      [at("screens", 0.02), { show: 0, off: 0.6 }],
     ],
-    tablet: [[0, { scale: 0 }]],
-    // The app's signs: the screen's own round the phone, most while the screens change.
-    chips: [
-      [at("hero", 0), { amount: 0.6 }],
-      [at("screens", 0.2), { amount: 1 }],
-      [at("layers", 0.2), { amount: 0.35 }],
-      [at("wide", 0.2), { amount: 0.25 }],
-      [at("yours", 0.3), { amount: 0.8 }],
-    ],
-    drift: [
-      [at("hero", 0), { amount: 0.6 }],
-      [at("layers", 0.2), { amount: 0.4 }],
-      [at("wide", 0.2), { amount: 0.7 }],
-    ],
+    // The other two are set down on their stones from over the top of the picture, once it is still:
+    // the laptop open, and tipped so that it shows its screen and not its underside.
+    tablet: [[0, { scale: 0, at: above(TABLET) }], [at("yours", 0.08), { scale: 0 }], [at("yours", 0.1), { scale: 1 }], [at("yours", 0.38), { at: TABLET.at }, "out"]],
+    laptop: [[0, { scale: 0, at: above(LAPTOP), turn: [0.75, -0.3, 0] }], [at("yours", 0.14), { scale: 0 }], [at("yours", 0.16), { scale: 1 }], [at("yours", 0.46), { at: LAPTOP.at, turn: [0, -0.3, 0] }, "out"]],
   },
-  // At the end the phone leaves the rail for the box the page keeps beside the next step.
-  stand: { amount: (t) => ease(t, at("yours", 0.12), at("yours", 0.45)), eye: [cx - 1.0, 1.4, 4.4], foot: PHONE.at, height: PHONE.height, width: Math.hypot(PHONE.width, PHONE.depth) },
-  labels: [
-    // On the notice itself, lifted half a metre off the glass toward the eye.
-    { id: "apart", title: "a notice", detail: "when the tide turns", anchor: [cx - 0.55, foot + PHONE.height * 0.5, cz + 0.12], from: at("layers", 0.42), to: at("layers", 0.7), side: "left", kind: "lead" },
-    { id: "wide", title: "three screens", detail: "side by side", anchor: [lx, LAPTOP.height + 0.03, lz], from: at("wide", 0.4), to: at("wide", 0.98), side: "left", kind: "lead" },
-  ],
 }
 
 export const JOURNEYS = [HOME]

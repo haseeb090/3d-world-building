@@ -32,41 +32,53 @@ export function contrast(one, other) {
 // sky, the sun, the fill light and the haze at one hour. A look never holds the colour of a
 // thing: things keep their own paint and only the light changes. A journey's `daylight` says
 // where along the theme's stops a page stands, and the page's tone follows the look's `ui`.
+//   skyTop, skyHorizon  the sky overhead, and at its foot
+//   glow                what the sky takes on round the sun
+//   sun, sunSize        the disc, and how large: 0.0008, or 0 for none
+//   key, light          the sun's colour on things, and how strong: 2 by day, 0.3 for a moon
+//   sunY                how high it stands: 0.05 at either end of the day, 0.3 by nine, 0.9 overhead
+//   ambient, bounce     how far the sky fills the shadows, and the colour that comes up off the ground
+//   fog                 the colour far things go
+//   stars, glowLife     how much the stars show, and light of things' own: 1 at night, 0 at noon
+//   ui                  the page over it: 0 pale words on the picture, 1 dark words on a pale one
 //
-// daybreak() is a helper that writes such a run from seven colours. Its four stops (night at 0,
-// first light at 0.38, dawn at 0.66, day at 1) and the numbers in them are this helper's
-// starting curve, not what the stops mean: a theme may pass its colours through it, replace it
-// with stops of its own, or write its looks by hand (as `void` does, below).
-//   night, dusk   the top of the night sky, and its horizon
-//   glow          first light on the horizon
-//   sky, haze     the top of the day sky, and its horizon
-//   ink           accepted and not used: no look carries an edge colour any more
-//   shade         what colours the shadows by day
-export function daybreak({ night, dusk, glow, sky, haze, ink, shade }) {
-  const white = "#ffffff"
-  return [
-    [0, {
-      skyTop: night, skyHorizon: dusk, glow: mix(dusk, glow, 0.25), sun: mix(white, dusk, 0.1), sunSize: 0.0011, stars: 1,
-      key: mix(dusk, white, 0.25), bounce: mix(night, dusk, 0.3), fog: mix(night, dusk, 0.55),
-      light: 1.5, ambient: 1, glowLife: 1, ui: 0, sunY: 0.5,
-    }],
-    [0.38, {
-      skyTop: mix(night, dusk, 0.5), skyHorizon: mix(dusk, sky, 0.45), glow, sun: mix(white, glow, 0.25), sunSize: 0.0016, stars: 0.45,
-      key: mix(dusk, white, 0.5), bounce: mix(night, dusk, 0.7), fog: mix(dusk, sky, 0.25),
-      light: 1, ambient: 0.9, glowLife: 0.7, ui: 0, sunY: 0.04,
-    }],
-    [0.66, {
-      skyTop: mix(sky, dusk, 0.2), skyHorizon: mix(haze, glow, 0.25), glow: mix(glow, white, 0.4), sun: mix(white, glow, 0.1), sunSize: 0.0026, stars: 0,
-      key: mix(white, glow, 0.08), bounce: mix(sky, shade, 0.5), fog: mix(haze, sky, 0.15),
-      light: 2.1, ambient: 0.56, glowLife: 0.25, ui: 1, sunY: 0.15,
-    }],
-    [1, {
-      skyTop: sky, skyHorizon: haze, glow: mix(haze, white, 0.5), sun: white, sunSize: 0.0018, stars: 0,
-      key: white, bounce: mix(sky, shade, 0.35), fog: haze,
-      light: 1.7, ambient: 0.56, glowLife: 0.12, ui: 1, sunY: 0.3,
-    }],
-  ]
+// Six hours out of doors that are known to work. The brand's colours belong to the page and to what is
+// built, and hardly ever to the sky: a green sky is a sick one.
+export const HOURS = {
+  morning: {
+    skyTop: "#1f5a9c", skyHorizon: "#cddde2", glow: "#e6ead9", sun: "#fff6e2", sunSize: 0.0009, stars: 0,
+    key: "#ffe0a8", bounce: "#55604c", fog: "#a9c2cc", light: 1.9, ambient: 0.72, glowLife: 0.6, ui: 0, sunY: 0.14,
+  },
+  noon: {
+    skyTop: "#1457a6", skyHorizon: "#b4d2e6", glow: "#dbe6e6", sun: "#fffdf6", sunSize: 0.0008, stars: 0,
+    key: "#fff8ee", bounce: "#5f6a5c", fog: "#a0c0d6", light: 2.1, ambient: 0.86, glowLife: 0.1, ui: 0, sunY: 0.42,
+  },
+  afternoon: {
+    skyTop: "#2f6ba3", skyHorizon: "#e2dcc0", glow: "#ffe6ac", sun: "#fff0c8", sunSize: 0.0012, stars: 0,
+    key: "#ffcf86", bounce: "#6a6350", fog: "#c3bfa6", light: 2.3, ambient: 0.66, glowLife: 0.4, ui: 0, sunY: 0.1,
+  },
+  dusk: {
+    skyTop: "#17305c", skyHorizon: "#86a0b4", glow: "#e8c98e", sun: "#f4dca4", sunSize: 0.00002, stars: 0.15,
+    key: "#a9c2e2", bounce: "#2f3f4e", fog: "#5b7690", light: 0.3, ambient: 0.8, glowLife: 1, ui: 0, sunY: 0.12,
+  },
+  night: {
+    skyTop: "#040a18", skyHorizon: "#1b3150", glow: "#274469", sun: "#dfe9f6", sunSize: 0.0006, stars: 1,
+    key: "#a7c6f2", bounce: "#0f1a26", fog: "#14253b", light: 0.42, ambient: 0.4, glowLife: 1, ui: 0, sunY: 0.36,
+  },
+  overcast: {
+    skyTop: "#8ea2b0", skyHorizon: "#cfd8dc", glow: "#dfe4e4", sun: "#eef2f2", sunSize: 0, stars: 0,
+    key: "#e6eef2", bounce: "#6a7070", fog: "#b3c0c6", light: 0.55, ambient: 1.35, glowLife: 0.4, ui: 0, sunY: 0.6,
+  },
 }
+
+// A run of them, evenly spaced: hours("morning", "noon"). An hour with something of the theme's own
+// is ["dusk", { fog: "#46505c" }]. A room, the sea bed and space have looks of their own, written by
+// hand: start from the theme of the example nearest them.
+export const hours = (...run) =>
+  run.map((entry, index) => {
+    const [name, own] = [entry].flat()
+    return [run.length > 1 ? index / (run.length - 1) : 0, { ...HOURS[name], ...own }]
+  })
 
 const SYSTEM = { display: 'system-ui, "Segoe UI", "Helvetica Neue", sans-serif', mono: 'ui-monospace, "SFMono-Regular", Consolas, monospace' }
 
@@ -79,6 +91,10 @@ const SYSTEM = { display: 'system-ui, "Segoe UI", "Helvetica Neue", sans-serif',
 //            better on it (onAccent); where neither reads at 4.5:1, a mid-tone brand colour, the
 //            button alone is taken lighter or darker until it does (button, below), and so is a
 //            link on a dark panel.
+//   button   [fill, text] of the primary button, where it is a thing out of the scene (a ticket, a
+//            slate, an enamel plate) or the brand has a button of its own, and not the accent's.
+//   page     any more colours the page needs, by name: { seal: "#b8301c" } is --j-seal in the
+//            stylesheets.
 //   main, deep, soft, tint
 //            the brand's own colours, strong to pale: the page's quieter marks (the notes'
 //            pen is main by day, soft by night), and paints for a world.
@@ -88,7 +104,7 @@ const SYSTEM = { display: 'system-ui, "Segoe UI", "Helvetica Neue", sans-serif',
 //            a temple, a cafe) mostly has colours of its own (world.js), and takes only a few.
 //   ink, paper   the page's dark and light: copy, panels, the header
 //   night    the page's background before the scene is up, and where WebGL is not to be had
-//   light    the journey's light (daybreak, above, or stops written by hand)
+//   light    the journey's light (hours, above, or stops written by hand)
 //   fonts    CSS font-family values: `display` for headings, `body` for running text (display
 //            where it is not given), `mono` for labels. `note` is the notes pinned to the scene;
 //            a handwriting font there changes the site's character a great deal, so it is a
@@ -96,11 +112,11 @@ const SYSTEM = { display: 'system-ui, "Segoe UI", "Helvetica Neue", sans-serif',
 export const THEMES = {
   slate: {
     label: "Slate",
-    why: "Neutral graphite with one amber signal. Takes no side: a placeholder until the brief has a palette.",
+    why: "Neutral graphite with one amber signal, on a grey morning that clears. Takes no side: a placeholder until the brief has a palette.",
     style: "matte",
     accent: "#ffc14a", main: "#5b7083", deep: "#34434f", soft: "#c8d3dc", tint: "#f3e3c0", glass: "#6f8ea6",
     card: "#e6ecf2", city: "#c3ccd5", ground: "#e6e6df", ink: "#15191d", paper: "#dce4ed", night: "#0b0f13",
-    light: daybreak({ night: "#070a0d", dusk: "#22303c", glow: "#ffcf87", sky: "#b9cadb", haze: "#eceff0", ink: "#1b2126", shade: "#7f8fa3" }),
+    light: hours("overcast", "noon"),
     fonts: { ...SYSTEM, note: SYSTEM.display },
   },
   meadow: {
@@ -109,7 +125,7 @@ export const THEMES = {
     style: "matte",
     accent: "#f5e663", main: "#3f7d5a", deep: "#235039", soft: "#cfe5d2", tint: "#ffd9a0", glass: "#5fa37c",
     card: "#f8f9f2", city: "#dfe6d8", ground: "#e7ecdd", ink: "#121c16", paper: "#f1f4e8", night: "#07110c",
-    light: daybreak({ night: "#050d09", dusk: "#1d4a35", glow: "#fff0a0", sky: "#9fcbe6", haze: "#eaf3ea", ink: "#17231b", shade: "#7fa890" }),
+    light: hours("morning", "noon"),
     fonts: { ...SYSTEM, note: SYSTEM.display },
   },
   cedar: {
@@ -118,16 +134,7 @@ export const THEMES = {
     style: "faceted",
     accent: "#ffd27a", main: "#3d5a4c", deep: "#22352d", soft: "#cfdccf", tint: "#f2c9a0", glass: "#8fb3a8",
     card: "#f5f1e6", city: "#ddd8c8", ground: "#d9d4c2", ink: "#161a17", paper: "#f2eee2", night: "#0a100d",
-    light: daybreak({ night: "#080d10", dusk: "#27384a", glow: "#ffb98a", sky: "#b3c7d8", haze: "#f1e8d8", ink: "#1b201c", shade: "#8296a3" }),
-    fonts: { ...SYSTEM, note: SYSTEM.display },
-  },
-  roast: {
-    label: "Roast",
-    why: "Coffee browns and cream with a warm yellow signal. Close and friendly: food, retail, a neighbourhood business.",
-    style: "matte",
-    accent: "#ffc857", main: "#7a4b32", deep: "#4a2c1e", soft: "#e7d5c3", tint: "#f3e2b6", glass: "#b9cdd2",
-    card: "#faf5ec", city: "#e8dccb", ground: "#e4d6c2", ink: "#1c1410", paper: "#f7efe3", night: "#120c09",
-    light: daybreak({ night: "#0d0907", dusk: "#3b2a22", glow: "#ffc98a", sky: "#bfd0dc", haze: "#f4ecdf", ink: "#221812", shade: "#a48f80" }),
+    light: hours("afternoon"),
     fonts: { ...SYSTEM, note: SYSTEM.display },
   },
   tide: {
@@ -136,7 +143,7 @@ export const THEMES = {
     style: "toon",
     accent: "#ffb454", main: "#2f6f8f", deep: "#1c4a60", soft: "#bfdbe6", tint: "#ffd6a8", glass: "#7fb3c9",
     card: "#fbfaf5", city: "#dfe5e3", ground: "#e3e6de", ink: "#10202a", paper: "#f2f5f2", night: "#071722",
-    light: daybreak({ night: "#061420", dusk: "#1b4660", glow: "#ffcf8a", sky: "#8fc6ea", haze: "#eef5f2", ink: "#14242c", shade: "#6f9db5" }),
+    light: hours("noon", "afternoon"),
     fonts: { ...SYSTEM, note: SYSTEM.display },
   },
   lamplight: {
@@ -145,128 +152,8 @@ export const THEMES = {
     style: "matte",
     accent: "#9ee6c8", main: "#4a4f7a", deep: "#2a2d4a", soft: "#cfd0e6", tint: "#ffd49a", glass: "#ffd58a",
     card: "#ece6dc", city: "#cfc8bd", ground: "#55565c", ink: "#14121c", paper: "#f3f0ea", night: "#0a0a14",
-    light: daybreak({ night: "#05060f", dusk: "#1f2350", glow: "#ff9d6b", sky: "#9fb4d8", haze: "#e9e5dc", ink: "#1b1a22", shade: "#7d7f9e" }),
+    light: hours("dusk", "night"),
     fonts: { ...SYSTEM, note: SYSTEM.display },
-  },
-  // One look, written by hand: the light never changes, because in orbit there is no hour. The
-  // sky is black with stars, the sun is hard and white, and the shadows are nearly black.
-  void: {
-    label: "Void",
-    why: "Black with an ice-blue signal and one hard sun. Precise and technical: space, deep technology, research.",
-    style: "matte",
-    accent: "#a6e3ff", main: "#8a96a8", deep: "#4b5566", soft: "#d9e0ea", tint: "#ffcf7a", glass: "#3a5a7a",
-    card: "#f2f3f5", city: "#c9cdd4", ground: "#1a1d24", ink: "#0b0f16", paper: "#eef2f6", night: "#000000",
-    light: [[0, {
-      skyTop: "#000000", skyHorizon: "#03050b", glow: "#0d1626", sun: "#ffffff", sunSize: 0.0012, stars: 1,
-      key: "#ffffff", bounce: "#06080e", fog: "#000000",
-      light: 2.4, ambient: 0.22, glowLife: 0.85, ui: 0, sunY: 0.32,
-    }]],
-    fonts: { ...SYSTEM, note: SYSTEM.display },
-  },
-  // One look, written by hand: a network has no hour. Green-black haze that things fade into
-  // with distance, a pale key light that only shapes the hulls, and the world's own lamps doing
-  // the rest; no sun shows at all (sunSize: 0). The signal is the colour of the message.
-  ember: {
-    label: "Ember",
-    why: "Green-black haze with amber lamps and one coral signal, lit from within. Things that move between parties: data, infrastructure, AI, developer tools.",
-    style: "matte",
-    accent: "#ff9670", main: "#5e7a70", deep: "#2c3d37", soft: "#d3ddd7", tint: "#ffc47a", glass: "#ffb04a",
-    card: "#f3eee5", city: "#c9c4b9", ground: "#141b19", ink: "#0c1110", paper: "#efeae0", night: "#070b0a",
-    light: [[0, {
-      skyTop: "#020504", skyHorizon: "#12221d", glow: "#18201a", sun: "#0a1310", sunSize: 0, stars: 0,
-      key: "#e4ece4", bounce: "#0a1311", fog: "#11201b",
-      light: 2.0, ambient: 0.6, glowLife: 0.9, ui: 0, sunY: 0.42,
-    }]],
-    fonts: { ...SYSTEM, note: SYSTEM.mono },
-  },
-  // One look, written by hand: under water there is no hour and no sky. The light comes from high
-  // overhead and is scattered all round, so the fill is strong and the shadows fall straight down;
-  // the water closes in blue, and above the eye it brightens toward the surface.
-  fathom: {
-    label: "Fathom",
-    why: "Deep sea blues with a coral signal, under light that comes down from the surface. Calm and deep: ocean causes, diving, marine research.",
-    style: "matte",
-    accent: "#ff9e80", main: "#2c6c86", deep: "#163f52", soft: "#c4dde2", tint: "#ffd3b0", glass: "#6fb0c0",
-    card: "#f3f6f4", city: "#d5dedd", ground: "#d8ccaa", ink: "#08161d", paper: "#eef3f2", night: "#04121a",
-    light: [[0, {
-      skyTop: "#4a9cb5", skyHorizon: "#135a76", glow: "#000000", sun: "#d8f2f2", sunSize: 0.012, stars: 0,
-      key: "#e4eef0", bounce: "#24585f", fog: "#135a76",
-      light: 1.1, ambient: 1, glowLife: 0.85, ui: 0, sunY: 1.4,
-    }]],
-    fonts: { ...SYSTEM, note: SYSTEM.display },
-  },
-  // Daylight through a roof, and a hall whose own lamps burn all day: by day a thing's own light
-  // keeps more than half its strength (glowLife), where daybreak() alone would fade it to a tenth.
-  shift: {
-    label: "Shift",
-    why: "Concrete and painted steel with a signal-orange accent, in high daylight through the roof, the hall's own lamps burning all day. Made and moved: manufacturing, logistics, hardware, software for operations.",
-    style: "matte",
-    accent: "#ff8f45", main: "#4d6070", deep: "#2b3843", soft: "#cdd5da", tint: "#ffd7ae", glass: "#9db4c2",
-    card: "#f5f5f2", city: "#d8dad6", ground: "#c9c8c2", ink: "#121619", paper: "#eef0ee", night: "#0c1013",
-    light: daybreak({ night: "#090d11", dusk: "#26313b", glow: "#ffc08a", sky: "#b4c3cf", haze: "#ebe4d7", ink: "#1a1f23", shade: "#8a8f96" }).map(([u, look]) => [u, { ...look, glowLife: Math.max(look.glowLife, 0.55) }]),
-    fonts: { ...SYSTEM, note: SYSTEM.mono },
-  },
-  // Two looks written by hand: the blue hour, and the night it turns into. Either way the sun is
-  // the lamp's light (warm, high, from the lamp's side of the desk), the sky shows only in the
-  // window, and what fills the shadows is the evening's blue.
-  walnut: {
-    label: "Walnut",
-    why: "Walnut, paper and brass under a warm lamp, with a blue evening in the window. Close and personal: a writer, a designer, a consultant, a personal site.",
-    style: "matte",
-    accent: "#f2c46f", main: "#6e4a32", deep: "#3d2a1e", soft: "#e6d8c3", tint: "#f6e3bd", glass: "#7f9bbd",
-    card: "#f7f1e6", city: "#d9cfbf", ground: "#4a3527", ink: "#161921", paper: "#f5eee2", night: "#0b111c",
-    light: [
-      [0, {
-        skyTop: "#060b16", skyHorizon: "#17243b", glow: "#2b2a2a", sun: "#0a1120", sunSize: 0.00002, stars: 0.7,
-        key: "#ffc684", bounce: "#3a2416", fog: "#0c1422",
-        light: 0.95, ambient: 0.32, glowLife: 1, ui: 0, sunY: 1.35,
-      }],
-      [1, {
-        skyTop: "#1a2f55", skyHorizon: "#7b93b5", glow: "#c98d62", sun: "#2b4572", sunSize: 0.00002, stars: 0.1,
-        key: "#ffca8c", bounce: "#3c2818", fog: "#1f2d45",
-        light: 0.95, ambient: 0.5, glowLife: 0.9, ui: 0, sunY: 1.35,
-      }],
-    ],
-    fonts: { display: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif', mono: SYSTEM.mono, note: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif' },
-  },
-  fern: {
-    label: "Fern",
-    why: "Botanical plates on warm paper, with fern-green ink and light filtered through pale glass.",
-    style: "matte",
-    accent: "#d4df85", main: "#355e4b", deep: "#244638", soft: "#d2e1c5", tint: "#f1d3a0", glass: "#a6d4c8",
-    card: "#f7f2df", city: "#c6d7bc", ground: "#bcb59b", ink: "#192e25", paper: "#f5f1dc", night: "#11251e",
-    light: [[0, {
-      skyTop: "#a6cfc7", skyHorizon: "#e3e7c8", glow: "#d9d4a5", sun: "#fff0cc", sunSize: 0.001, stars: 0,
-      key: "#fff0ce", bounce: "#b3c7a4", fog: "#d2dfc7",
-      light: 1.65, ambient: 0.95, glowLife: 0.15, ui: 1, sunY: 0.88,
-    }]],
-    fonts: { ...SYSTEM, display: 'Georgia, "Times New Roman", serif', note: SYSTEM.mono },
-  },
-  alpenglow: {
-    label: "Alpenglow",
-    why: "An alpine railway poster. Vermilion enamel and warm cream stand out against blue rock and spruce.",
-    style: "faceted",
-    accent: "#ff9776", main: "#803b29", deep: "#203a42", soft: "#ebd6af", tint: "#e79a76", glass: "#9cc4c8",
-    card: "#f8edd9", city: "#cba680", ground: "#54765b", ink: "#182e32", paper: "#fff4df", night: "#102a32",
-    light: [[0, {
-      skyTop: "#5898b3", skyHorizon: "#dfded2", glow: "#f4c59c", sun: "#fff1d8", sunSize: 0.0013, stars: 0,
-      key: "#ffe6c2", bounce: "#a9c9dc", fog: "#c5d6d9",
-      light: 1.8, ambient: 0.83, glowLife: 0.24, ui: 1, sunY: 0.58,
-    }]],
-    fonts: { ...SYSTEM, display: 'Bahnschrift, "Franklin Gothic Medium", "Arial Narrow", system-ui, sans-serif', note: SYSTEM.mono },
-  },
-  velvet: {
-    label: "Velvet",
-    why: "Ruby upholstery, jade plaster and opal lamps. Pale programme paper keeps the lettering clear against the evening sky.",
-    style: "matte",
-    accent: "#9ce0d0", main: "#275f61", deep: "#213c48", soft: "#e7e8d7", tint: "#d77d89", glass: "#79b8b2",
-    card: "#e8efe8", city: "#78a19b", ground: "#556675", ink: "#172e36", paper: "#f7f7ed", night: "#102b36",
-    light: [[0, {
-      skyTop: "#326693", skyHorizon: "#96becf", glow: "#bdd4d6", sun: "#ffeedc", sunSize: 0, stars: 0,
-      key: "#fff7ea", bounce: "#d6e2df", fog: "#809fa8",
-      light: 1.38, ambient: 1.23, glowLife: 0.9, ui: 0, sunY: 0.75,
-    }]],
-    fonts: { ...SYSTEM, display: '"Bodoni MT", Didot, Georgia, "Times New Roman", serif', note: SYSTEM.mono },
   },
 }
 
@@ -303,9 +190,10 @@ const readable = (colour, toward, ground, least = 4.5) => {
   return out
 }
 
-// The primary button, [fill, text]: the accent with ink or paper on it, the fill taken away from
-// its text only as far as reading needs.
+// The primary button, [fill, text]: the theme's own pair, or the accent with ink or paper on it, the
+// fill taken away from its text only as far as reading needs.
 export function button(theme) {
+  if (theme.button) return theme.button
   const on = onAccent(theme)
   return [readable(theme.accent, on === theme.ink ? theme.paper : theme.ink, on), on]
 }
@@ -317,6 +205,7 @@ export function themeCss(theme) {
   const first = light[0][1]
   const last = light[light.length - 1][1]
   const set = {
+    ...Object.fromEntries(Object.entries(theme.page || {}).map(([name, colour]) => [`--j-${name}`, colour])),
     "--j-accent": accent,
     "--j-accent-rgb": triplet(accent),
     "--j-button": fill,

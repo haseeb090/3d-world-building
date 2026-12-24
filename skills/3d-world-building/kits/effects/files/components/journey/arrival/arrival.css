@@ -1,14 +1,14 @@
 /* How a visit opens (Arrival.js), and a scene drawn in from the screen's edges (Inset.js). Every
    colour is the theme's. */
 
-/* The sheet a visit opens under: over the whole page, its header too. It is in the page as the
+/* The sheet a visit opens under: over the whole page but its header. It is in the page as the
    server sends it, and shown from the first paint of a page that asks for an arrival
    (JourneyPage marks its <main> with `data-journey-arrive`), so nothing shows before it. */
 .journey-arrival {
   --journey-arrival-x: var(--journey-arrival-wide-x, 50%);
   --journey-arrival-y: var(--journey-arrival-wide-y, 50%);
   position: fixed;
-  z-index: 1000;
+  z-index: 95;
   inset: 0;
   display: none;
   overflow: hidden;
@@ -59,7 +59,7 @@
   }
 }
 
-/* The site's header stands over the sheet (it is outside the shell): it waits out of sight and
+/* The site's header stands over the sheet (its z-index is 100): it waits out of sight and
    comes in as the sheet opens. By an animation with an end of its own, so that it shows whatever
    becomes of the script. */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {

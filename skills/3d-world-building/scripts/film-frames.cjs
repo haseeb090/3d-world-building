@@ -31,8 +31,9 @@
 // --url       where --out is served from (default: the part of --out after public/).
 //
 // Run it from the project's root: sharp is found there (Next brings it). Frames are numbered
-// from 0000, as a journey's `frames: "/film/home/{n}.webp"` reads them. The contact sheet goes to
-// .journey-check/, not public/.
+// from 0000, as a journey's `frames: "/film/home/{n}.webp"` reads them. The numbered frames an earlier
+// run left in --out are taken away first, so the stills to read may not lie there. The contact sheet
+// goes to .journey-check/, not public/.
 const { spawnSync } = require("child_process")
 const fs = require("fs")
 const os = require("os")
@@ -56,6 +57,8 @@ if (!source || !fs.existsSync(source) || typeof args.out !== "string") {
   process.exit(1)
 }
 const out = path.resolve(args.out)
+// (A set of stills in --out, or in one of the folders this fills under it, would be cleared before it is read.)
+if ([out, ...["half", "portrait", "portrait/half"].map((name) => path.join(out, name))].some((folder) => path.relative(folder, source) === "")) throw new Error("the stills lie in --out, which is cleared first: give --out another folder")
 const width = Number(args.width || 1920)
 const format = { webp: "webp", avif: "avif", jpg: "jpeg", jpeg: "jpeg" }[String(args.format || "webp")]
 if (!format) throw new Error("--format is webp, avif or jpg")

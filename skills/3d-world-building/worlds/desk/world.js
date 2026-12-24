@@ -1,441 +1,392 @@
-// A desk at evening: a walnut top under a lamp, the things a person works with, and the window
-// behind it going blue. It is here as an example of a small world, where the visitor is small
-// among the objects. It differs from a room in one way that matters: the scale. The engine works
-// in metres, and its near plane, its shadow range and its dust are set for things a metre or
-// more away, so a tabletop built at life size has a camera that clips the pencils. This one is
-// built at ten times life (a mug is a metre tall, a pencil nearly two), which lets the camera
-// stand among the things on the desk as it would among the tables of a cafe.
+// An evening desk at ten times life: ten centimetres of the real thing are a metre here, so a
+// visitor stands as high as a coffee cup. Everything fixed is built below, in one geometry. What needs
+// a material of its own (the walnut's figure, the tooled leather, the paper and its ink, the green
+// glass, the pen, the rain on the window) is drawn by the page's own scene, desk/Desk.js, in the
+// places desk/plan.js gives them both.
 //
-// Plain data, with three.js used only for geometry, so the tests can load it in Node. Units are
-// metres of the world (a tenth of a metre of the real desk), y up, the top of the desk at y = 0.
-// The window is in the wall behind the desk (-z); whoever sits here sits at its front edge (+z).
+// Plain data, with three.js used only for geometry, so the tests can load it in Node.
 import * as THREE from "three"
 import { createBuilder, seeded } from "./build.js"
-import { createNoise } from "./terrain.js"
+import { BLOTTER, BULB, CUP, LAMP, LAPTOP, SCREEN, TOP, WELL, WINDOW } from "../desk/plan.js"
+import { BOOK, leafAt, onPage } from "../desk/page.js"
 
-// The world's own colours: they belong to the place. The theme changes only the light on them.
-const PAINT = {
-  walnut: ["#7b5236", "#664229", "#8a5f3f", "#573722"], grainDark: "#3f2716", seam: "#2c1a10", edge: "#4a2f1e",
-  floor: "#2a211b", wall: "#535a63", trim: "#d8cfbf", brass: "#b8893d", brassDark: "#8a6630",
-  shade: "#c0924a", shadeIn: "#f7e6c4", bulb: "#fff1d0",
-  paper: "#f2e9d7", rule: "#b9c1cb", ink: "#33416a", cloth: "#284262", ribbon: "#8c2f27",
-  pen: "#151a26", nib: "#d1aa54",
-  pencils: ["#d8a535", "#2f5b45", "#c4956a", "#a8392f", "#23262b"], wood: "#d9b48a", lead: "#2b2b2e", ferrule: "#b9b2a4", eraser: "#c98272",
-  cup: "#3b5a4a", mug: "#e4d9c6", mugRim: "#6b4a34", coffee: "#3a2216",
-  alloy: "#a9adb2", alloyDark: "#7d8187", key: "#2a2c31", bezel: "#121419", screen: "#2b4566", line: "#cfdced", lineDim: "#7f97b4",
-  pot: "#b4643e", potDark: "#94502f", soil: "#33251b", leaf: ["#4f7f45", "#5f9150", "#41703c"], stem: "#5d7d3c",
-  books: ["#7d2f28", "#c39036", "#3e5a7a", "#2f5240", "#d9cdb4", "#262a31"], pages: "#efe4cc", gilt: "#d8bd7c",
-  lens: "#b9c4c9", frame: "#2b2420",
-  street: "#3a404a", facade: ["#7f90b0", "#8c94ae", "#7489a8", "#9196aa", "#8492b0"], dark: "#2b3340", lit: "#ffd99e", litCool: "#d8e6ff",
-  roof: "#4a515c", lamp: "#ffd79a",
-}
-
-const random = seeded(20261129)
-const between = (low, high) => low + (high - low) * random()
-const noise = createNoise(7)
-const fract = (value) => value - Math.floor(value)
+const random = seeded(20261223)
+const loose = (much) => (random() * 2 - 1) * much
+const mix = (a, b, u) => a + (b - a) * u
 const tone = new THREE.Color()
-const mixed = (from, to, amount) => tone.set(from).lerp(new THREE.Color(to), Math.min(1, Math.max(0, amount))).getHex()
+const mixed = (from, to, u) => `#${tone.set(from).lerp(new THREE.Color(to), Math.min(1, Math.max(0, u))).getHexString()}`
 
-// The desk: 1.6 m by 0.8 m of the real thing, against the wall under the window.
-export const DESK = { x: 8, z: 4 }
-const WALL = -4.05 // the face of the wall behind the desk
-const FLOOR = -7.5 // a desk stands 75 cm high
-// The places the journeys name.
-export const NOTEBOOK = { at: [-0.4, 0, 1.75], turn: -0.08, top: 0.19 }
-export const LAPTOP = { at: [2.7, 0, -1.65], turn: -0.2 }
-export const MUG = { at: [3.35, 0, 1.95] }
-export const CUP = { at: [-3.9, 0, -2.45] }
-export const PLANT = { at: [5.15, 0, -2.7] }
-export const STACK = { at: [5.95, 0, 0.95] }
-export const SHELF = { from: 6.15, to: 7.85, z: WALL }
-export const WINDOW = { from: -6.1, to: 4.9, sill: 1.1, head: 16.5 }
-export const EVERYTHING = 3.9
+const PAINT = {
+  brass: "#d8b668", brassOld: "#a98a48", porcelain: "#f3f0e7", gold: "#e2bf62",
+  frame: "#38524f", curtain: "#1b5f6c", wall: "#2c4342", linen: "#1c2f52", leaf: "#efe8d6", edge: "#d9cfb6",
+  alloy: "#aeb3b8", key: "#14161a", bezel: "#07080a", resin: "#0a0a0c", thread: "#efe7d2",
+}
 
 const b = createBuilder()
 
-// ---------------------------------------------------------------- the desk
-// The top is four boards of walnut, their grain worked out point by point: broad bands of lighter
-// and darker wood that wander along the board, fine dark lines through them, a seam between
-// boards. The grain runs the length of the desk, so the sheet is finely divided across it only.
-b.box(DESK.x * 2, 0.4, DESK.z * 2, { at: [0, -0.403, 0], color: PAINT.edge })
-b.add(new THREE.PlaneGeometry(DESK.x * 2, DESK.z * 2, 32, 160).rotateX(-Math.PI / 2), {
-  paint(x, y, z) {
-    const board = Math.min(3, Math.floor((z + DESK.z) / 2))
-    const across = z + DESK.z - board * 2
-    if (across < 0.03 || across > 1.97) return PAINT.seam
-    const wander = 0.3 * Math.sin(x * 0.17 + board * 2.1) + 0.12 * Math.sin(x * 0.43 + board * 5.3) + 0.5 * (noise.layered(x * 0.07 + board * 9, board * 3, 2) - 0.5)
-    const ring = (across + wander) * 2.4 + board * 0.37
-    const band = 0.5 + 0.5 * Math.sin(ring * Math.PI * 2 * 0.31 + noise.layered(x * 0.11, board + 0.5, 2) * 3)
-    const base = mixed(PAINT.walnut[board % 4], PAINT.walnut[(board + 1) % 4], band * 0.7)
-    const line = Math.abs(fract(ring) - 0.5) * 2
-    return line > 0.86 ? mixed(base, PAINT.grainDark, (line - 0.86) * 5) : base
-  },
-})
-// Legs and the apron under the top, only ever seen at the edges of the view.
-for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(0.7, -FLOOR - 0.4, 0.7, { at: [sx * (DESK.x - 0.6), FLOOR, sz * (DESK.z - 0.55)], color: PAINT.edge })
-b.box(DESK.x * 2 - 1.4, 1.1, 0.25, { at: [0, -1.5, DESK.z - 0.4], color: PAINT.edge })
-b.box(5.2, 0.9, 0.08, { at: [-3.6, -1.4, DESK.z - 0.25], color: PAINT.walnut[1] })
-b.ball(0.12, { at: [-3.6, -0.95, DESK.z - 0.16], color: PAINT.brass, detail: 1 })
+// ---------------------------------------------------------------- the room behind
+// The wall under the window, the sill, the frame and its glazing bars, each with a moulded edge.
+{
+  const { z, from, to, sill, bars, rail, top } = WINDOW
+  const paint = { color: PAINT.frame, rough: 0.42, is: "painted", size: 10, edge: 0.03 }
+  b.box(to - from + 6, sill + 0.6, 0.4, { ...paint, at: [(from + to) / 2, -0.75, z + 0.4], color: PAINT.wall, rough: 0.7 })
+  b.box(to - from + 3, 0.16, 0.72, { ...paint, at: [(from + to) / 2, sill - 0.22, z + 0.36], edge: 0.06 })
+  const bar = (at, size, thick) => {
+    b.box(size[0], size[1], 0.16, { ...paint, at: [at[0], at[1], z + 0.02], edge: 0.02 })
+    b.box(size[0] * thick, size[1] * (thick === 1 ? 1 : 1), 0.12, { ...paint, at: [at[0], at[1], z + 0.16], edge: 0.045 })
+  }
+  for (const x of bars) bar([x, sill - 0.06], [0.3, top - sill], 0.5)
+  b.box(to - from, 0.42, 0.24, { ...paint, at: [(from + to) / 2, sill - 0.06, z + 0.04], edge: 0.05 })
+  b.box(to - from, 0.3, 0.16, { ...paint, at: [(from + to) / 2, rail, z + 0.02], edge: 0.02 })
+  b.box(to - from, 0.13, 0.12, { ...paint, at: [(from + to) / 2, rail + 0.085, z + 0.16], edge: 0.045 })
+}
 
-// ---------------------------------------------------------------- the room
-b.box(62, 0.1, 42, { at: [0, FLOOR - 0.1, 14], color: PAINT.floor })
-b.wall([-34, WALL - 1], [34, WALL - 1], 30, {
-  thick: 2, base: FLOOR, color: PAINT.wall,
-  openings: [{ at: 34 + WINDOW.from, width: WINDOW.to - WINDOW.from, sill: WINDOW.sill - FLOOR, head: WINDOW.head - FLOOR }],
-})
-b.wall([-30, WALL - 2], [-30, 34], 30, { thick: 1, base: FLOOR, color: PAINT.wall })
-b.wall([30, 34], [30, WALL - 2], 30, { thick: 1, base: FLOOR, color: PAINT.wall })
-// The window: a sill, a casing round the opening, and a sash of twelve panes. There is no glass:
-// the sky of the hour shows through.
-const across = WINDOW.to - WINDOW.from
-const middle = (WINDOW.from + WINDOW.to) / 2
-const tall = WINDOW.head - WINDOW.sill
-b.box(across + 1.0, 0.26, 2.3, { at: [middle, WINDOW.sill - 0.24, WALL - 1 + 0.05], color: PAINT.trim })
-b.box(across + 1.2, 0.5, 0.12, { at: [middle, WINDOW.head, WALL + 0.06], color: PAINT.trim })
-for (const x of [WINDOW.from - 0.3, WINDOW.to + 0.3]) b.box(0.6, tall + 0.5, 0.12, { at: [x, WINDOW.sill - 0.0, WALL + 0.06], color: PAINT.trim })
-b.group({ at: [middle, WINDOW.sill, WALL - 1.2] }, () => {
-  for (const x of [-across / 2 + 0.15, across / 2 - 0.15]) b.box(0.3, tall, 0.5, { at: [x, 0, 0], color: PAINT.trim })
-  b.box(across, 0.3, 0.5, { at: [0, 0, 0], color: PAINT.trim })
-  b.box(across, 0.3, 0.5, { at: [0, tall - 0.3, 0], color: PAINT.trim })
-  b.box(across, 0.36, 0.62, { at: [0, tall / 2 - 0.18, 0], color: PAINT.trim })
-  for (const y of [tall / 4, (tall * 3) / 4]) b.box(across, 0.14, 0.34, { at: [0, y - 0.07, 0], color: PAINT.trim })
-  for (const x of [-across / 6, across / 6]) b.box(0.14, tall, 0.34, { at: [x, 0, 0], color: PAINT.trim })
-})
+// A heavy curtain drawn back to the left: folds of every width, gathered closer toward its edge.
+{
+  const rows = []
+  const folds = 260
+  for (let row = 0; row <= 10; row++) {
+    const y = -0.9 + row * 1.15
+    rows.push(Array.from({ length: folds }, (_, at) => {
+      const u = at / (folds - 1)
+      const deep = 0.17 + 0.09 * Math.sin(u * 9 + 1.7)
+      const wave = Math.sin(u * 82 + 1.4 * Math.sin(u * 13 + 0.6) + 0.12 * Math.sin(y * 0.7 + u * 20))
+      const wide = 4.6 - 0.25 * Math.cos(y * 0.33)
+      return [-10.4 + u * wide + 0.05 * wave, y, -4.62 + deep * (wave + 0.3 * Math.sin(u * 190 + y * 0.3)) + 0.1 * Math.sin(u * 5)]
+    }))
+  }
+  const cloth = { fine: 1, thick: 0.05, color: PAINT.curtain, is: "velvet", size: 6, rough: 0.9, sheen: 0.8, flip: true }
+  b.skin(rows, cloth)
+  // Its fellow, on the far side of the laptop, and the wall beyond them both.
+  b.skin(rows.map((row) => row.map(([x, y, z]) => [2.6 - x * 1.04, y, z - 0.03])), { ...cloth, flip: false })
+  for (const x of [-15, 15.8]) b.box(12, 11.5, 0.2, { at: [x, -4, WINDOW.z + 0.2], color: PAINT.wall, rough: 0.9 })
+}
 
-// ---------------------------------------------------------------- the evening outside
-// The room is three floors up, so the roofs across the street sit low in the window and the sky
-// of the hour fills the rest: dark fronts with a few windows lit, and a city further off that the
-// air turns to a line of silhouettes on the horizon.
-const STREET = FLOOR - 95
-b.box(420, 0.2, 260, { at: [0, STREET - 0.2, -160], color: PAINT.street })
-const houses = (near, far, low, high, lit) => {
-  for (let x = -220, house = 0; x < 220; house++) {
-    const width = between(46, 72)
-    const tall = between(low, high)
-    const front = near - between(0, far)
-    b.box(width - 1, tall, 40, { at: [x + width / 2, STREET, front - 20], color: PAINT.facade[house % PAINT.facade.length] })
-    b.box(width + 1, 3, 3, { at: [x + width / 2, STREET + tall - 3, front + 1.5], color: PAINT.roof })
-    if (random() < 0.6) b.box(5, 12, 5, { at: [x + between(8, width - 8), STREET + tall, front - 10], color: PAINT.roof })
-    for (let storey = 0; storey < Math.floor((tall - 14) / 22); storey++) {
-      for (let along = 8; along < width - 10; along += 15) {
-        const on = random() < lit
-        b.box(7, 11, 0.6, { at: [x + along + 3.5, STREET + 14 + storey * 22, front + 0.3], color: on ? (random() < 0.75 ? PAINT.lit : PAINT.litCool) : PAINT.dark, glow: on ? 1 : 0 })
-      }
-    }
-    x += width
+// ---------------------------------------------------------------- the desk, for the light to come off
+// The scene lays its figured top and its leather over these. (Greyer than what is seen: light that
+// has come off them lies on the paper and the porcelain, which are to stay white.)
+b.box(TOP.wide - 0.34, 0.3, TOP.deep - 0.34, { at: [TOP.at[0], -0.312, TOP.at[2]], color: "#30271f", rough: 0.6 })
+b.box(BLOTTER.wide - 0.16, BLOTTER.high - 0.006, BLOTTER.deep - 0.16, { at: BLOTTER.at, color: "#38201d", rough: 0.6 })
+
+// Under its front edge, three drawers: a bead run round each, a drop handle and a keyhole. (Paler than
+// the top: only the light of the room comes to them.)
+{
+  const face = TOP.at[2] + TOP.deep / 2 - 0.36
+  const wood = { color: "#9a7050", is: "wood", size: 3.4, rough: 0.34, grain: "x" }
+  const bead = { ...wood, color: "#6b4326", rough: 0.9 }
+  const brass = { color: PAINT.brass, metal: 1, rough: 0.22, sides: 32 }
+  b.box(TOP.wide - 0.8, 2.1, 0.2, { ...wood, color: "#6f4f38", at: [TOP.at[0], -2.4, face - 0.1], edge: 0.02 })
+  for (const x of [-5.3, 0, 5.3]) {
+    const [wide, high, foot] = [4.9, 1.34, -1.86]
+    b.box(wide, high, 0.06, { ...wood, at: [x, foot, face + 0.02], edge: 0.02 })
+    for (const y of [foot - 0.03, foot + high - 0.03]) b.box(wide + 0.06, 0.06, 0.1, { ...bead, at: [x, y, face + 0.05], edge: 0.028 })
+    for (const side of [-1, 1]) b.box(0.06, high, 0.1, { ...bead, grain: "y", at: [x + (side * wide) / 2, foot, face + 0.05], edge: 0.028 })
+    const y = foot + high * 0.56
+    for (const side of [-1, 1]) b.lathe([[0.17, 0], [0.175, 0.02], [0.15, 0.035], [0.12, 0.04], [0.105, 0.06], [0.06, 0.075], [0.045, 0.11], [0.055, 0.14], [0.04, 0.165], [0.001, 0.17]], { ...brass, at: [x + side * 0.62, y, face + 0.05], turn: [Math.PI / 2, 0, 0] })
+    b.tube([[-0.62, 0.01, 0.17], [-0.69, -0.1, 0.18], [-0.6, -0.3, 0.17], [-0.24, -0.37, 0.16], [0, -0.35, 0.16], [0.24, -0.37, 0.16], [0.6, -0.3, 0.17], [0.69, -0.1, 0.18], [0.62, 0.01, 0.17]].map(([out, up, off]) => [x + out, y + up, face + 0.05 + off]), (u) => 0.03 + 0.026 * Math.exp(-(((u - 0.5) / 0.07) ** 2)), { ...brass, sides: 16, steps: 60 })
+    b.lathe([[0.075, 0], [0.078, 0.014], [0.06, 0.024], [0.001, 0.026]], { ...brass, at: [x, foot + high * 0.82, face + 0.075], turn: [Math.PI / 2, 0, 0], scale: [1, 1, 1.5] })
+    b.cylinder(0.022, 0.022, 0.004, { sides: 16, color: "#050404", rough: 0.9, at: [x, foot + high * 0.835, face + 0.1], turn: [Math.PI / 2, 0, 0] })
+    b.box(0.018, 0.07, 0.004, { color: "#050404", rough: 0.9, at: [x, foot + high * 0.76, face + 0.1] })
   }
 }
-houses(-175, 14, 64, 100, 0.42)
-// Further off, taller and fewer lit: the air makes them a skyline.
-for (let x = -900; x < 900;) {
-  const width = between(40, 110)
-  const tall = between(110, 210)
-  b.box(width, tall, 60, { at: [x + width / 2, STREET, -620 - between(0, 120)], color: PAINT.facade[Math.floor(random() * PAINT.facade.length)] })
-  x += width + between(0, 30)
-}
-for (const x of [-20, 70]) {
-  b.cylinder(0.5, 0.7, 40, { at: [x, STREET, -112], color: PAINT.roof, sides: 6 })
-  b.ball(1.1, { at: [x, STREET + 40.5, -112], color: PAINT.lamp, glow: 1 })
+
+// ---------------------------------------------------------------- the lamp's brass
+{
+  const brass = { color: PAINT.brass, is: "polished", size: 6, rough: 0.2, metal: 1 }
+  const worn = { ...brass, color: PAINT.brassOld, rough: 0.34 }
+  const [x, , z] = LAMP.foot
+  b.group({ at: LAMP.foot }, () => {
+    // A stepped foot, turned in one piece, with a dark felt under it.
+    b.cylinder(0.84, 0.84, 0.02, { sides: 72, color: "#10130f", rough: 0.95 })
+    b.lathe([[0.86, 0.02], [0.9, 0.035], [0.91, 0.06], [0.9, 0.09], [0.86, 0.108], [0.8, 0.114], [0.785, 0.13], [0.785, 0.17], [0.77, 0.185], [0.7, 0.195], [0.64, 0.215], [0.56, 0.25], [0.44, 0.28], [0.34, 0.297], [0.335, 0.33], [0.32, 0.345], [0.24, 0.355], [0.19, 0.38], [0.16, 0.43], [0.14, 0.5], [0.135, 0.52]], { ...brass, sides: 96 })
+    // The column: a baluster with two turned rings.
+    b.lathe([[0.135, 0.52], [0.175, 0.535], [0.185, 0.56], [0.175, 0.585], [0.13, 0.6], [0.105, 0.63], [0.1, 0.7], [0.115, 0.82], [0.135, 0.95], [0.138, 1.06], [0.12, 1.2], [0.095, 1.36], [0.082, 1.52], [0.078, 1.66], [0.1, 1.675], [0.125, 1.69], [0.13, 1.715], [0.125, 1.74], [0.1, 1.755], [0.076, 1.77], [0.07, 1.8], [0.068, 2.4]], { ...brass, sides: 56 })
+  })
+  // Its arm goes up behind the shade and over to the crown, and ends in a cap and a finial.
+  const [sx, sy, sz] = LAMP.shade
+  const crown = [sx, sy + LAMP.high * Math.cos(LAMP.tilt) + 0.03, sz + LAMP.high * Math.sin(LAMP.tilt)]
+  b.tube([[x, 2.35, z], [x, 2.75, z - 0.01], [x + 0.005, 3.2, z - 0.05], [x + 0.02, 3.72, z + 0.0], [mix(x, sx, 0.35), 4.12, z + 0.2], [mix(x, sx, 0.75), 4.3, z + 0.55], [sx, 4.27, crown[2] - 0.08], [sx, crown[1] + 0.1, crown[2]]], 0.066, { ...brass, sides: 28, steps: 90 })
+  b.group({ at: crown, turn: [LAMP.tilt, 0, 0] }, () => {
+    b.lathe([[0.3, -0.045], [0.31, -0.02], [0.29, 0.005], [0.2, 0.03], [0.13, 0.05], [0.1, 0.09], [0.1, 0.13], [0.07, 0.15], [0.001, 0.155]], { ...brass, sides: 56, scale: [1.35, 1, 0.72] })
+  })
+  // The switch's chain: beads on a wire, and a small turned pull.
+  const bead = [sx + 0.98, sy - 0.02, sz + 0.16]
+  for (let at = -7; at < 27; at++) b.ball(0.0215, { ...brass, rough: 0.16, detail: 2, at: [bead[0] + 0.004 * Math.sin(at), bead[1] - at * 0.036, bead[2]] })
+  b.lathe([[0.001, -0.2], [0.028, -0.195], [0.046, -0.165], [0.05, -0.13], [0.036, -0.085], [0.02, -0.055], [0.026, -0.04], [0.022, -0.02], [0.001, -0.012]], { ...worn, color: PAINT.brass, sides: 28, at: [bead[0], bead[1] - 27 * 0.036 + 0.01, bead[2]] })
 }
 
-// ---------------------------------------------------------------- the lamp
-// A lamp with a jointed arm, standing to the left so the writing hand throws no shadow: a heavy
-// base, a lower arm on two rods, an elbow, an upper arm reaching out, and a shade turned down on
-// the notebook. It is built in a plane of its own (reaching along +x) and turned to face its page.
-export const LAMP = { base: [-5.4, 0, 0.95] }
-const reach = Math.hypot(NOTEBOOK.at[0] - LAMP.base[0], NOTEBOOK.at[2] - LAMP.base[2])
-const facing = -Math.atan2(NOTEBOOK.at[2] - LAMP.base[2], NOTEBOOK.at[0] - LAMP.base[0])
-const ELBOW = [-0.7, 6.1]
-const HEAD = [3.0, 5.9]
-const tilt = Math.atan2(reach + 0.3 - HEAD[0], HEAD[1])
-// A rod from one point of the arm's plane to another, a pair of them either side of the plane.
-const rod = (from, to, radius, apart, color) => {
-  const length = Math.hypot(to[0] - from[0], to[1] - from[1])
-  const lean = Math.atan2(-(to[0] - from[0]), to[1] - from[1])
-  for (const side of apart ? [-apart, apart] : [0]) b.cylinder(radius, radius, length, { at: [from[0], from[1], side], turn: [0, 0, lean], color, sides: 8 })
-}
-const hub = (at, radius, width, color) => b.cylinder(radius, radius, width, { at: [at[0], at[1], -width / 2], turn: [Math.PI / 2, 0, 0], color, sides: 14 })
-// The outside of the shade from its rim up to its neck, and the cream inside, a little within it.
-const SHADE = [[0.82, 0], [0.8, 0.04], [0.69, 0.2], [0.52, 0.43], [0.4, 0.64], [0.33, 0.82], [0.24, 0.93], [0.14, 0.99], [0.12, 1.16], [0, 1.18]]
-const INSIDE = [[0, 0.95], ...SHADE.slice(0, 7).map(([r, y]) => [r - 0.03, y + 0.01]).reverse()]
-b.group({ at: LAMP.base, turn: facing }, () => {
-  b.lathe([[0, 0], [1.05, 0], [1.1, 0.05], [1.08, 0.2], [0.96, 0.3], [0.56, 0.36], [0.24, 0.4], [0, 0.4]], { color: PAINT.brass, sides: 28 })
-  b.cylinder(0.13, 0.15, 0.62, { at: [0, 0.38, 0], color: PAINT.brassDark, sides: 12 })
-  hub([0, 1.0], 0.17, 0.46, PAINT.brassDark)
-  rod([0, 1.0], ELBOW, 0.045, 0.13, PAINT.brass)
-  hub(ELBOW, 0.18, 0.44, PAINT.brassDark)
-  rod(ELBOW, HEAD, 0.042, 0.11, PAINT.brass)
-  rod([ELBOW[0], ELBOW[1]], [ELBOW[0] - 0.75, ELBOW[1] + 0.06], 0.07, 0, PAINT.brassDark)
-  b.ball(0.2, { at: [ELBOW[0] - 0.8, ELBOW[1] + 0.06, 0], color: PAINT.brassDark, detail: 1 })
-  hub(HEAD, 0.12, 0.34, PAINT.brassDark)
-  b.group({ at: [HEAD[0], HEAD[1], 0], turn: [0, 0, tilt] }, () => {
-    b.lathe(SHADE, { at: [0, -1.18, 0], color: PAINT.shade, sides: 28 })
-    b.lathe(INSIDE, { at: [0, -1.18, 0], color: PAINT.shadeIn, sides: 28, glow: 0.55 })
-    b.ball(0.22, { at: [0, -0.7, 0], color: PAINT.bulb, detail: 2, glow: 1 })
+// ---------------------------------------------------------------- old books
+// One lies on another, spines to the visitor. Each spine is raised on the cords it was sewn on, and
+// the scene lays its gilding there: SPINES says where, and whose (`row`). Of one that stands in a row
+// with others (it has no title) only the spine is ever seen.
+export const SPINES = []
+function book({ at, turn, long, deep, thick, leather, bands, gilt = false, name, row = SPINES.length, steps = 150, across = 16 }) {
+  const board = 0.045
+  const skin = { color: leather, is: "leather", size: 6, rough: 0.42, bump: 0.8, dark: 0.55, light: 1.18 }
+  const cords = Array.from({ length: bands }, (_, index) => (-0.5 + (index + 1) / (bands + 1) + (index === bands - 1 ? 0.012 : 0)) * long)
+  const swell = (x) => cords.reduce((most, cord) => Math.max(most, Math.exp(-(Math.abs((x - cord) / 0.036) ** 3))), 0)
+  b.group({ at, turn }, () => {
+    // Two boards, wider than the leaves between them.
+    b.box(long, board, deep, { ...skin, at: [0, 0, -deep / 2 - 0.03], edge: 0.016 })
+    b.box(long, board, deep, { ...skin, at: [0, thick - board, -deep / 2 - 0.03], edge: 0.016 })
+    // The leaves, their edges cut and coloured, hollowed at the fore edge.
+    const [half, low, high] = [long / 2 - 0.05, board - 0.002, thick - board + 0.002]
+    const count = name.title ? 26 : 1
+    const rows = Array.from({ length: count + 1 }, (_, row) => {
+      const y = mix(low, high, row / count)
+      const back = -deep + 0.03 - 0.0 + 0.045 * Math.cos(((row / count) * 2 - 1) * (Math.PI / 2))
+      const in2 = (row % 2) * 0.0035
+      return [[half - in2, y, -0.05], [half - in2, y, back], [-half + in2, y, back], [-half + in2, y, -0.05]]
+    })
+    b.skin(rows, { closed: true, fine: 1, ...(gilt ? { color: PAINT.gold, metal: 1, rough: 0.34 } : { color: PAINT.edge, rough: 0.9, paint: (x, y) => (Math.round(((y - low) / (high - low)) * count) % 2 ? "#cdbf9d" : "#ece2c8") }), flat: true })
+    // The spine, round, with a groove each side where the boards hinge.
+    const spine = Array.from({ length: steps + 1 }, (_, step) => {
+      const u = step / steps
+      const x = (u - 0.5) * (long + 0.004)
+      const end = Math.min(1, Math.min(u, 1 - u) * steps / 3)
+      const out = 0.105 + 0.032 * swell(x) - 0.03 * (1 - end) ** 2
+      return Array.from({ length: across + 1 }, (_, turnAt) => {
+        const a = (turnAt / across) * Math.PI
+        const flat = Math.sin(a) ** 0.72
+        return [x, thick / 2 - Math.cos(a) * (thick / 2 + 0.004 + 0.008 * swell(x)), -0.06 + (0.06 + out) * flat]
+      })
+    })
+    b.skin(spine, { ...skin, fine: 1 })
+    // Head and tail bands: silk sewn over a cord.
+    if (name.title) for (const side of [-1, 1]) b.tube([[side * (half + 0.012), low, -0.045], [side * (half + 0.016), thick / 2, -0.005], [side * (half + 0.012), high, -0.045]], 0.016, { sides: 8, steps: 20, color: name.silk, rough: 0.55, sheen: 0.3 })
   })
-})
-// Where its light comes from: just inside the rim of the shade, worked out the way the builder
-// places the shade.
-const placed = (at, turn) => new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn, "YXZ")), new THREE.Vector3(1, 1, 1))
-LAMP.light = new THREE.Vector3(0, -0.98, 0).applyMatrix4(placed(LAMP.base, [0, facing, 0]).multiply(placed([HEAD[0], HEAD[1], 0], [0, 0, tilt]))).toArray()
-LAMP.head = new THREE.Vector3(0, -0.55, 0).applyMatrix4(placed(LAMP.base, [0, facing, 0]).multiply(placed([HEAD[0], HEAD[1], 0], [0, 0, tilt]))).toArray()
-// Its flex, off the back of the desk.
-b.tube([[LAMP.base[0] - 1.0, 0.05, LAMP.base[2] - 0.3], [-6.9, 0.05, -0.6], [-7.0, 0.05, -2.2], [-6.5, 0.05, -3.5], [-6.4, 0.03, -3.92], [-6.4, -0.8, -3.98]], 0.05, { color: "#1c1d20", sides: 6 })
+  SPINES.push({ at, turn, long, thick, cords, name, row, steps, out: 0.105 })
+}
+const STACK = [-5.05, 0, -1.75]
+book({ at: [STACK[0], 0, STACK[2] + 0.02], turn: 0.13, long: 2.5, deep: 1.75, thick: 0.46, leather: "#4d1519", bands: 5, gilt: true, name: { title: "Walnut & Oak", by: "The Joiner", silk: "#c9a24a" } })
+book({ at: [STACK[0] + 0.04, 0.46, STACK[2] - 0.04], turn: 0.2, long: 2.3, deep: 1.62, thick: 0.36, leather: "#16304f", bands: 5, name: { title: "On Ink", by: "A Short History", silk: "#d9d2bd" } })
+book({ at: [STACK[0] - 0.03, 0.82, STACK[2] - 0.02], turn: 0.07, long: 2.12, deep: 1.5, thick: 0.42, leather: "#6b4122", bands: 4, gilt: true, name: { title: "The Glass House", by: "Letters", silk: "#7c1f24" } })
+book({ at: [STACK[0] + 0.1, 1.24, STACK[2] - 0.08], turn: 0.26, long: 1.86, deep: 1.32, thick: 0.27, leather: "#d8c9a4", bands: 4, name: { title: "Rain", by: "Poems", silk: "#23422f" } })
+
+// Along the wall at each end of the desk stands a case of them, shelf over shelf, in sets as they were
+// bought. (The one at the left is narrow: only a very wide window shows it.)
+for (const [side, to] of [[1, 1.1], [-1, -1.6]]) {
+  const [front, from] = [11.2, -5.25]
+  const paint = { color: PAINT.frame, rough: 0.5, is: "painted", size: 10, edge: 0.05 }
+  const shelf = 2.9
+  const LEATHERS = ["#8a2f31", "#2f5880", "#9c6335", "#d3c49d", "#2f6349", "#54392a"]
+  b.box(0.2, 14, to - from + 3, { at: [side * (front + 1.9), -7, (from + to) / 2], color: PAINT.wall, rough: 0.9 })
+  for (const z of [from, (from + to) / 2, to]) b.box(1.8, 12, 0.24, { ...paint, at: [side * (front + 0.88), -5.4, z] })
+  for (const level of [-1, 0, 1]) {
+    const y = 0.6 + level * shelf
+    b.box(1.76, 0.2, to - from, { ...paint, at: [side * (front + 0.9), y - 0.2, (from + to) / 2] })
+    for (const [start, end] of [[from + 0.14, (from + to) / 2 - 0.14], [(from + to) / 2 + 0.14, to - 0.14]]) {
+      let z = start
+      while (z < end - 0.3) {
+        // A set: the same skin, the same height and the same gilding, volume after volume.
+        const [row, leather] = [Math.floor(random() * 4), LEATHERS[Math.floor(random() * LEATHERS.length)]]
+        const [long, thick, many] = [1.95 + random() * 0.55, 0.26 + random() * 0.24, 1 + Math.floor(random() * 4)]
+        for (let volume = 0; volume < many && z + thick < end; volume++) {
+          book({ at: [side * (front + 0.2 + random() * 0.03), y + long / 2, side > 0 ? z : z + thick], turn: [0, side * (-Math.PI / 2), -Math.PI / 2], long, deep: 1.35, thick, leather, bands: row < 2 ? 5 : 4, name: {}, row, steps: 76, across: 8 })
+          z += thick + 0.012 + random() * 0.012
+        }
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- the cup
+{
+  const glaze = { color: PAINT.porcelain, rough: 0.1, sides: 88 }
+  const [x, , z] = CUP.at
+  // Saucer, with a well for the foot and a rolled lip.
+  b.lathe([[0.001, 0.028], [0.24, 0.028], [0.26, 0.01], [0.3, 0.01], [0.33, 0.034], [0.5, 0.062], [0.66, 0.104], [0.765, 0.15], [0.785, 0.162], [0.788, 0.172], [0.776, 0.18], [0.75, 0.172], [0.64, 0.128], [0.49, 0.086], [0.34, 0.062], [0.31, 0.06], [0.29, 0.052], [0.001, 0.05]], { ...glaze, rough: 0.24, at: [x, 0, z] })
+  const { radius: r, high: h } = CUP
+  const thrown = (points) => new THREE.CatmullRomCurve3(points.map(([out, up]) => new THREE.Vector3(out, up, 0))).getPoints(26).map((point) => [point.x, point.y])
+  b.lathe([
+    [0.001, 0.02], [0.2, 0.02], [0.215, 0], [0.24, 0], [0.245, 0.03],
+    ...thrown([[0.252, 0.05], [r * 0.72, 0.125], [r * 0.88, 0.25], [r * 0.95, 0.4], [r * 0.985, 0.53], [r + 0.004, h - 0.012]]),
+    [r + 0.003, h - 0.003], [r - 0.008, h + 0.001], [r - 0.02, h - 0.004], [r - 0.028, h - 0.02],
+    ...thrown([[r * 0.985 - 0.03, 0.53], [r * 0.95 - 0.032, 0.4], [r * 0.88 - 0.034, 0.26], [r * 0.7 - 0.03, 0.15], [0.18, 0.085], [0.001, 0.07]]),
+  ], { ...glaze, at: [x, 0.05, z] })
+  // A gilt line round the lip of each.
+  const gilt = { sides: 88, at: [x, 0, z], color: PAINT.gold, metal: 1, rough: 0.22 }
+  b.lathe([[r + 0.003, h + 0.01], [r + 0.0045, h + 0.012], [r + 0.0052, h + 0.028], [r + 0.003, h + 0.03]], gilt)
+  b.lathe([[0.769, 0.18], [0.755, 0.174], [0.741, 0.168]], gilt)
+  // The handle, an ear of clay pressed on at both ends.
+  const turn = 0.55
+  const ear = [[0.428, 0.5], [0.5, 0.548], [0.625, 0.53], [0.69, 0.42], [0.66, 0.3], [0.56, 0.2], [0.45, 0.165], [0.385, 0.172]]
+  b.group({ at: [x, 0.05, z], turn }, () => {
+    b.tube(ear.map(([out, up]) => [out, up, 0]), (u) => 0.034 + 0.014 * Math.abs(u * 2 - 1) ** 3, { ...glaze, sides: 18, steps: 48, scale: [1, 1, 1.25] })
+  })
+  // A silver spoon in the saucer.
+  const silver = { color: "#d5d6d4", metal: 1, rough: 0.16 }
+  b.group({ at: [x + 0.16, 0.174, z + 0.55], turn: [0, -0.12, 0.057] }, () => {
+    const spoon = Array.from({ length: 34 }, (_, step) => {
+      const u = step / 33
+      const bowl = u < 0.32
+      const v = bowl ? u / 0.32 : (u - 0.32) / 0.68
+      const wide = bowl ? 0.115 * Math.sin(Math.PI * Math.min(1, v * 0.96 + 0.02)) ** 0.62 : (0.022 + 0.034 * v ** 3 + 0.02 * Math.exp(-v * 9)) * Math.sqrt(Math.min(1, 1.0001 - Math.max(0, v - 0.9) / 0.1))
+      const x0 = -0.62 + u * 1.17
+      const deep = bowl ? 0.055 * Math.sin(Math.PI * v) : 0
+      const y0 = bowl ? 0 : 0.055 * Math.sin(v * Math.PI * 0.9)
+      return Array.from({ length: 11 }, (_, side) => {
+        const s = side / 5 - 1
+        return [x0, y0 - deep * (1 - s * s) + (bowl ? 0 : 0.006 * (1 - s * s)), s * wide]
+      })
+    })
+    b.skin(spoon, { ...silver, fine: [1, 1], thick: 0.012, flip: true })
+  })
+}
+
+// ---------------------------------------------------------------- the inkwell's brass and its ink
+{
+  const [x, , z] = WELL.at
+  const brass = { color: PAINT.brass, metal: 1, rough: 0.2, sides: 56 }
+  const top = WELL.high
+  // The ink stands in a round well cut into the block.
+  b.lathe([[0.001, 0.09], [0.19, 0.09], [0.215, 0.11], [0.22, 0.13], [0.22, WELL.ink], [0.205, WELL.ink - 0.006], [0.001, WELL.ink - 0.009]], { at: [x, 0, z], sides: 56, color: "#0a1230", rough: 0.07 })
+  b.lathe([[0.235, top - 0.01], [0.262, top - 0.008], [0.27, top + 0.006], [0.262, top + 0.02], [0.24, top + 0.026], [0.238, top + 0.075], [0.226, top + 0.082], [0.214, top + 0.075], [0.214, top - 0.02]], { ...brass, at: [x, 0, z] })
+  // The lid stands open on its hinge, behind.
+  b.group({ at: [x, top + 0.082, z - 0.245], turn: [-1.92, 0, 0] }, () => {
+    b.lathe([[0.001, 0.135], [0.03, 0.13], [0.036, 0.112], [0.024, 0.098], [0.05, 0.09], [0.12, 0.078], [0.19, 0.05], [0.226, 0.018], [0.246, 0.012], [0.248, 0], [0.236, -0.004], [0.214, 0.002], [0.18, 0.03], [0.001, 0.062]].reverse(), { ...brass, at: [0, 0, 0.245] })
+  })
+  b.cylinder(0.024, 0.024, 0.17, { ...brass, sides: 20, at: [x + 0.085, top + 0.075, z - 0.25], turn: [0, 0, Math.PI / 2] })
+}
 
 // ---------------------------------------------------------------- the notebook
-// Open, under the lamp: a cloth cover, two blocks of pages that rise from the gutter, ruled
-// lines, a page and a half of writing, and a pen across the empty page. The writing is put down
-// word by word as the visitor arrives (`b.at`), and the empty page is the visitor's next step.
-const RISE = 0.6
-const pageTop = (u) => 0.05 + 0.14 * (1 - (1 - Math.min(u / RISE, 1)) ** 3)
-const pageBlock = (side) => {
-  const outline = []
-  for (let step = 0; step <= 14; step++) {
-    const u = 0.02 + ((RISE + 0.1) * step) / 14
-    outline.push([u, pageTop(u)])
-  }
-  outline.push([1.78, 0.19], [1.8, 0.175], [1.8, 0.04], [0.02, 0.04])
-  const shape = new THREE.Shape(outline.map(([u, y]) => new THREE.Vector2(u * side, y)))
-  return new THREE.ExtrudeGeometry(shape, { depth: 2.5, bevelEnabled: false, curveSegments: 1 }).translate(0, 0, -1.25)
-}
-b.group({ at: NOTEBOOK.at, turn: NOTEBOOK.turn }, () => {
-  b.box(3.78, 0.04, 2.64, { color: PAINT.cloth })
-  b.box(0.18, 0.05, 2.64, { at: [0, -0.003, 0], color: PAINT.cloth })
-  for (const side of [-1, 1]) b.add(pageBlock(side), { color: PAINT.paper })
-  // A ribbon from under the foot of the gutter.
-  b.box(0.09, 0.006, 0.7, { at: [0.2, 0, 1.62], turn: 0.18, color: PAINT.ribbon })
-  // Ruled lines across the flat of both pages.
-  for (let line = 0; line < 13; line++) {
-    const z = -1.0 + line * 0.17
-    for (const side of [-1, 1]) b.slab(1.08, 0.012, { at: [side * 1.19, NOTEBOOK.top + 0.004, z], color: PAINT.rule })
-  }
-  // The writing: words along the lines of the left page, and four lines over the top of the right.
-  const write = (side, lines, start) => {
-    let moment = start
-    for (let line = 0; line < lines; line++) {
-      const z = -1.0 + line * 0.17 - 0.045
-      const end = line === lines - 1 ? 0.55 : 1.0
-      for (let x = 0.68; x < 0.68 + end;) {
-        const word = between(0.09, 0.3)
-        if (x + word > 1.72) break
-        b.at(moment)
-        b.add(new THREE.PlaneGeometry(word, between(0.022, 0.03)).rotateX(-Math.PI / 2).translate(word / 2, 0, 0), { at: [side < 0 ? -1.72 + (x - 0.68) : x, NOTEBOOK.top + 0.007, z + between(-0.006, 0.006)], color: PAINT.ink })
-        moment += 0.006
-        x += word + between(0.04, 0.07)
+{
+  const { board, wide, high, at, turn } = BOOK
+  const cloth = { color: PAINT.linen, is: "linen", size: 7, rough: 0.9, bump: 1.1 }
+  b.group({ at, turn }, () => {
+    for (const side of [-1, 1]) b.box(wide + 0.07, board, high + 0.12, { ...cloth, at: [side * ((wide + 0.07) / 2 + 0.05), 0, 0], edge: 0.013 })
+    b.box(0.14, board * 0.7, high + 0.12, { ...cloth, at: [0, 0, 0], edge: 0.01 })
+  })
+  // The leaves: every one comes down into the fold, and their edges are seen one over another.
+  const level = 26
+  const down = high / 2
+  for (const side of [-1, 1]) {
+    const reachOf = Array.from({ length: level + 1 }, () => [wide - 0.004 - random() * 0.009 - (side < 0 ? 0.004 : 0), loose(0.005)])
+    const point = (u, v, row) => onPage(side * u, v, leafAt(side, u, v, row / level * 0.985) - leafAt(side, u, v) - 0.001)
+    const shades = Array.from({ length: level + 1 }, () => mixed("#f1ead8", "#cfc3a4", random() * 0.8))
+    const wall = (list, flip) => {
+      // What is seen between them is more paper, and not the board they lie on.
+      b.skin(Array.from({ length: 9 }, (_, step) => list.map(([u, v]) => point(Math.min(u, wide - 0.024), v - Math.sign(v) * (Math.abs(v) > down - 0.01 ? 0.013 : 0), (step / 8) * (level - 0.5)))), { fine: 1, color: "#b3a685", rough: 0.95, flip })
+      // One narrow band a leaf: its cut edge, and the shadowed gap over it.
+      for (let row = 0; row < level; row++) {
+        const rows = [row, row + 0.62].map((r) => list.map(([u, v]) => point(Math.min(u, reachOf[row][0]), v + Math.sign(v) * (Math.abs(v) > down - 0.01 ? reachOf[row][1] : 0), r)))
+        const gap = [row + 0.62, row + 1].map((r) => list.map(([u, v]) => point(Math.min(u, reachOf[row][0] - 0.007), v - Math.sign(v) * (Math.abs(v) > down - 0.01 ? 0.007 : 0), r)))
+        b.skin(rows, { fine: 1, thick: 0.008, color: shades[row], rough: 0.92, flip, flat: true })
+        if (row < level - 1) b.skin(gap, { fine: 1, color: "#8b7f66", rough: 0.95, flip, flat: true })
       }
     }
-    b.at()
-    return moment
+    const along = Array.from({ length: 25 }, (_, step) => [0.004 + (wide - 0.004) * (step / 24) ** 1.4, down])
+    wall(along, side > 0)
+    wall(along.map(([u, v]) => [u, -v]), side < 0)
+    wall(Array.from({ length: 13 }, (_, step) => [wide, -down + (high * step) / 12]), side > 0)
+    // And the leaf under the one on top, seen where that curls.
+    b.skin(Array.from({ length: 25 }, (_, step) => along.map(([u]) => point(Math.min(u, wide - 0.008), (step / 12 - 1) * (down - 0.004), level - 0.4))), { fine: 1, color: "#e9e0ca", rough: 0.94, flip: side < 0 })
   }
-  write(1, 4, write(-1, 11, 3.08))
-  // The pen across the empty page: barrel, cap and clip, and a gold nib.
-  b.group({ at: [1.05, NOTEBOOK.top + 0.07, 0.32], turn: 0.65 }, () => {
-    const along = (radius, length, x, options) => b.cylinder(radius, radius, length, { at: [x, 0, 0], turn: [0, 0, -Math.PI / 2], sides: 14, ...options })
-    along(0.062, 0.74, -0.72, { color: PAINT.pen })
-    along(0.07, 0.62, -0.02, { color: PAINT.pen })
-    along(0.073, 0.05, -0.04, { color: PAINT.nib })
-    b.box(0.5, 0.03, 0.025, { at: [0.05, 0.065, 0], color: PAINT.nib })
-    b.cylinder(0.062, 0.025, 0.2, { at: [-0.72, 0, 0], turn: [0, 0, Math.PI / 2], color: PAINT.pen, sides: 12 })
-    b.ball(0.07, { at: [0.6, 0, 0], scale: [0.6, 1, 1], color: PAINT.pen, detail: 1 })
-  })
-})
-
-// ---------------------------------------------------------------- pencils
-// A pencil, built lying along +x from its own middle: a painted hexagonal body, the cut wood, the
-// lead, a metal band and an eraser.
-const pencil = (color, length = 1.75) => {
-  const along = (top, bottom, h, x, options) => b.cylinder(top, bottom, h, { at: [x, 0, 0], turn: [0, 0, -Math.PI / 2], ...options })
-  along(0.036, 0.036, length - 0.4, -length / 2 + 0.2, { color, sides: 6 })
-  along(0.01, 0.036, 0.17, length / 2 - 0.2, { color: PAINT.wood, sides: 12 })
-  along(0.002, 0.01, 0.03, length / 2 - 0.03, { color: PAINT.lead, sides: 8 })
-  along(0.037, 0.037, 0.12, -length / 2 + 0.08, { color: PAINT.ferrule, sides: 12 })
-  along(0.034, 0.034, 0.08, -length / 2, { color: PAINT.eraser, sides: 12 })
-}
-// Standing in a cup, each leaning its own way, and one lying by the notebook.
-b.group({ at: CUP.at }, () => {
-  b.lathe([[0, 0], [0.4, 0], [0.42, 0.04], [0.42, 1.0], [0.4, 1.03], [0.37, 1.0], [0.37, 0.1], [0, 0.1]], { color: PAINT.cup, sides: 24 })
-  for (const [index, angle] of [0.3, 1.5, 2.6, 3.7, 4.9].entries()) {
-    const lean = 0.26 + 0.07 * (index % 3)
-    const length = 1.75 + (index % 3) * 0.12
-    b.group({ at: [-Math.sin(angle) * 0.26, 0.1, -Math.cos(angle) * 0.26], turn: [lean, angle, 0] }, () => {
-      b.group({ at: [0, length / 2, 0], turn: [0, 0, Math.PI / 2] }, () => pencil(PAINT.pencils[index], length))
+  // A silk ribbon to keep the place: down beside the fold, over the foot of the leaves and out on
+  // the leather, its end cut to a swallow's tail.
+  const silk = Array.from({ length: 64 }, (_, step) => {
+    const s = step / 63
+    return Array.from({ length: 9 }, (_, across) => {
+      const a = across / 8
+      const u = -0.014 - 0.08 * a
+      if (s < 0.6) return onPage(u, -1 + (s / 0.6) * (down + 1.01), 0.005 + 0.004 * Math.sin(a * Math.PI))
+      const t = (s - 0.6) / 0.4
+      const lip = onPage(u, down + 0.01, 0.006)
+      const [x, , z] = onPage(u - 0.16 * t * t + 0.03 * Math.sin(t * 5), down + 0.01 + 0.56 * t + (t > 0.94 ? -0.05 * (1 - Math.abs(a * 2 - 1)) * ((t - 0.94) / 0.06) : 0))
+      const falls = 1 - Math.min(1, t / 0.2)
+      return [x, 0.048 + (lip[1] - 0.048) * falls ** 1.7 + 0.03 * Math.exp(-(((t - 0.52) / 0.12) ** 2)) + 0.004 * Math.sin(a * 3 + t * 8), z]
     })
-  }
-})
-b.group({ at: [-2.95, 0.036, 3.45], turn: 0.42 }, () => pencil(PAINT.pencils[0], 1.6))
-
-// ---------------------------------------------------------------- the mug
-b.group({ at: MUG.at, turn: -2.4 }, () => {
-  b.lathe([[0, 0], [0.39, 0], [0.42, 0.04], [0.42, 0.92], [0.41, 0.95], [0.38, 0.95], [0.37, 0.92], [0.37, 0.1], [0, 0.1]], {
-    sides: 28, paint: (x, y) => (y > 0.9 ? PAINT.mugRim : PAINT.mug),
   })
-  b.cylinder(0.374, 0.374, 0.01, { at: [0, 0.72, 0], color: PAINT.coffee, sides: 28 })
-  b.add(new THREE.TorusGeometry(0.25, 0.055, 8, 18, Math.PI).rotateZ(-Math.PI / 2), { at: [0.4, 0.5, 0], color: PAINT.mug })
-})
-
-// ---------------------------------------------------------------- the laptop
-// Open, its screen lit: a page of lines on a dark ground. The keys are set down by the dozen
-// (SCATTER, below).
-const LID = 0.29
-b.group({ at: LAPTOP.at, turn: LAPTOP.turn }, () => {
-  b.box(3.1, 0.09, 2.15, { color: PAINT.alloy })
-  b.slab(1.3, 0.7, { at: [0, 0.093, 0.62], color: "#b9bdc2" })
-  b.box(2.86, 0.006, 1.02, { at: [0, 0.09, -0.48], color: PAINT.alloyDark })
-  b.group({ at: [0, 0.09, -1.05], turn: [-LID, 0, 0] }, () => {
-    b.box(3.1, 2.05, 0.05, { at: [0, 0, 0], color: PAINT.alloy })
-    b.box(3.0, 1.95, 0.01, { at: [0, 0.05, 0.03], color: PAINT.bezel })
-    b.box(2.76, 1.66, 0.01, { at: [0, 0.18, 0.038], color: PAINT.screen, glow: 0.85 })
-    // What is on it: a title, a column of lines, and a pale panel to one side.
-    b.box(1.0, 0.07, 0.004, { at: [-0.68, 1.58, 0.047], color: PAINT.line, glow: 1 })
-    for (let line = 0; line < 11; line++) b.box(line % 4 === 3 ? 0.9 : between(1.25, 1.55), 0.035, 0.004, { at: [-0.45 - (line % 4 === 3 ? 0.32 : 0), 1.4 - line * 0.1, 0.047], color: PAINT.lineDim, glow: 1 })
-    b.box(0.68, 0.9, 0.004, { at: [0.88, 0.5, 0.047], color: PAINT.lineDim, glow: 0.8 })
-  })
-})
-// The middle of the screen, a little in front of it: for the notes and the screen's own light.
-LAPTOP.screen = new THREE.Vector3(0, 1.0, 0.3).applyMatrix4(placed(LAPTOP.at, [0, LAPTOP.turn, 0]).multiply(placed([0, 0.09, -1.05], [-LID, 0, 0]))).toArray()
-
-// ---------------------------------------------------------------- books
-// A stack of four on the right, each a little turned, with reading glasses set down open on top.
-let stacked = 0
-for (const [index, [w, t, d, turn]] of [[2.6, 0.34, 1.9, 0.08], [2.35, 0.42, 1.72, -0.07], [2.2, 0.26, 1.6, 0.15], [1.9, 0.3, 1.38, -0.04]].entries()) {
-  b.group({ at: [STACK.at[0], stacked, STACK.at[2]], turn }, () => {
-    const cover = PAINT.books[[0, 2, 3, 1][index]]
-    b.box(w, 0.035, d, { color: cover })
-    b.box(w, 0.035, d, { at: [0, t - 0.035, 0], color: cover })
-    b.box(0.05, t, d, { at: [-w / 2 + 0.025, 0, 0], color: cover })
-    b.box(w - 0.08, t - 0.07, d - 0.07, { at: [0.0, 0.035, 0], color: PAINT.pages })
-    b.box(0.058, 0.04, d + 0.008, { at: [-w / 2 + 0.025, t * 0.3, 0], color: PAINT.gilt })
-  })
-  stacked += t
-}
-STACK.top = stacked
-b.group({ at: [STACK.at[0] + 0.05, stacked + 0.022, STACK.at[2] + 0.1], turn: 0.25 }, () => {
-  for (const x of [-0.3, 0.3]) b.add(new THREE.TorusGeometry(0.25, 0.022, 6, 28).rotateX(Math.PI / 2), { at: [x, 0, 0], scale: [1, 1, 0.82], color: PAINT.frame })
-  for (const x of [-0.3, 0.3]) b.cylinder(0.235, 0.235, 0.008, { at: [x, -0.004, 0], scale: [1, 1, 0.82], color: PAINT.lens, sides: 24 })
-  b.add(new THREE.TorusGeometry(0.06, 0.018, 6, 10, Math.PI), { at: [0, 0, -0.05], turn: [-Math.PI / 2, 0, 0], color: PAINT.frame })
-  for (const x of [-0.52, 0.52]) b.box(0.03, 0.03, 0.9, { at: [x * 0.97, -0.022, -0.36], turn: x < 0 ? 0.1 : -0.1, color: PAINT.frame })
-})
-// Brass bookends against the wall, to the right of the window; the books between them are
-// scattered (SCATTER).
-for (const x of [SHELF.from - 0.02, SHELF.to + 0.02]) {
-  b.box(0.06, 1.9, 1.5, { at: [x, 0, WALL + 0.85], color: PAINT.brass })
-  b.box(0.7, 0.012, 1.5, { at: [x + (x < 7 ? 0.35 : -0.35), 0, WALL + 0.85], color: PAINT.brass })
+  b.skin(silk, { fine: 1, thick: 0.004, color: "#0b6140", rough: 0.5, sheen: 0.9 })
+  // The thread it is sewn with, down in the fold.
+  for (const [from, to] of [[-0.86, -0.5], [-0.3, -0.04], [0.04, 0.3], [0.5, 0.86]]) b.tube([[0, 0, from], [0, 0.007, mix(from, to, 0.2)], [0, 0.007, mix(from, to, 0.8)], [0, 0, to]].map(([x, y, v]) => { const p = onPage(x + 0.0001, v); return [p[0], p[1] + y + 0.002, p[2]] }), 0.0075, { sides: 8, steps: 16, color: PAINT.thread, rough: 0.7 })
 }
 
-// ---------------------------------------------------------------- the plant
-// A pilea in a clay pot on a saucer: round leaves held out on thin stems.
-b.group({ at: PLANT.at }, () => {
-  b.cylinder(0.78, 0.72, 0.08, { color: PAINT.potDark, sides: 28 })
-  b.lathe([[0, 0], [0.5, 0], [0.56, 0.06], [0.68, 0.85], [0.74, 0.88], [0.74, 1.0], [0.66, 1.0], [0.62, 0.92], [0, 0.92]], { at: [0, 0.08, 0], color: PAINT.pot, sides: 28 })
-  b.cylinder(0.63, 0.63, 0.02, { at: [0, 0.92, 0], color: PAINT.soil, sides: 24 })
-  b.tube([[0, 0.9, 0], [0.05, 1.6, 0.02], [0.02, 2.2, -0.04]], 0.05, { color: PAINT.stem, sides: 6 })
-  for (let leaf = 0; leaf < 15; leaf++) {
-    const around = leaf * 2.4 + between(-0.3, 0.3)
-    const from = 1.1 + (leaf / 15) * 1.0
-    const out = between(0.6, 1.25) * (1 - leaf / 30)
-    const up = between(0.15, 0.7)
-    const end = [Math.sin(around) * out, from + up, Math.cos(around) * out]
-    const mid = [Math.sin(around) * out * 0.45, from + up * 0.9, Math.cos(around) * out * 0.45]
-    b.tube([[0.03 * Math.sin(around), from, 0.03 * Math.cos(around)], mid, end], 0.016, { color: PAINT.stem, sides: 4 })
-    const size = between(0.24, 0.4) * (1.1 - leaf / 40)
-    b.cylinder(size, size, 0.014, { at: [end[0], end[1] + 0.005, end[2]], turn: [between(0.35, 0.8), around, 0], color: PAINT.leaf[leaf % 3], sides: 14 })
-  }
-})
+// ---------------------------------------------------------------- the laptop's lower half
+// Cut from one piece: a shallow well for the keys, a hollow to lift the lid by.
+{
+  const { at, turn, wide, deep, high, foot } = LAPTOP
+  const alloy = { color: PAINT.alloy, metal: 1, rough: 0.4, is: "cast", size: 0.7, bump: 0.12 }
+  b.group({ at, turn }, () => {
+    const corner = 0.13
+    const outline = (inset) => {
+      const [w, d, r] = [wide / 2 - inset, deep / 2 - inset, corner - inset]
+      return [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([sx, sz], quarter) => Array.from({ length: 9 }, (_, step) => {
+        const a = quarter * (Math.PI / 2) + (step / 8) * (Math.PI / 2)
+        return [sx * (w - r) + Math.cos(a) * r, sz * (d - r) + Math.sin(a) * r]
+      }))
+    }
+    const bay = [[-1.32, -0.86], [1.32, -0.86], [1.32, 0.2], [-1.32, 0.2]]
+    const thumb = Array.from({ length: 13 }, (_, step) => [-0.26 + 0.52 * (step / 12), deep / 2 - 0.05 * Math.sin((step / 12) * Math.PI)])
+    const body = outline(0)
+    const nearest = body.filter(([x, z]) => !(z > deep / 2 - 0.001 && Math.abs(x) < 0.26))
+    // (The hollow is cut out of the front edge between two of the outline's points.)
+    const cutAt = nearest.findIndex(([x, z]) => z > deep / 2 - 0.02 && x < 0)
+    nearest.splice(cutAt, 0, ...thumb.reverse())
+    b.extrude(nearest, high - foot, { ...alloy, at: [0, foot, 0], holes: [bay.slice().reverse()], edge: 0.014 })
+    b.box(2.66, 0.05, 1.08, { at: [0, foot + 0.02, -0.33], color: "#17191c", rough: 0.6 })
+    // Keys: five rows and a low one over them, set apart by hair lines.
+    const rows = [[14, 0.105, []], [14, 0.165, [[13, 1.45]]], [14, 0.165, [[0, 1.45]]], [13, 0.165, [[0, 1.72], [12, 1.72]]], [12, 0.165, [[0, 2.2], [11, 2.2]]], [9, 0.165, [[4, 5.2], [3, 1.25], [5, 1.25]]]]
+    let z = -0.845
+    for (const [count, tall, broad] of rows) {
+      const wides = Array.from({ length: count }, (_, index) => broad.find(([which]) => which === index)?.[1] ?? 1)
+      const unit = (2.62 - 0.026 * (count - 1)) / wides.reduce((sum, each) => sum + each, 0)
+      let x = -1.31
+      for (const each of wides) {
+        const w = unit * each
+        b.box(w, 0.042, tall, { at: [x + w / 2, high - 0.046, z + tall / 2], color: PAINT.key, rough: 0.5, edge: 0.0085 })
+        x += w + 0.026
+      }
+      z += tall + 0.024
+    }
+    // The pad under the hand: glass, let in flush, with a dark line round it.
+    b.box(1.16, 0.002, 0.7, { at: [0, high - 0.001, 0.65], color: "#4c5054", metal: 1, rough: 0.5 })
+    b.box(1.146, 0.002, 0.686, { at: [0, high, 0.65], color: "#a3a8ad", metal: 1, rough: 0.34 })
+    b.cylinder(0.034, 0.034, wide - 0.5, { sides: 18, at: [(wide - 0.5) / 2, high - 0.012, -deep / 2 + 0.03], turn: [0, 0, Math.PI / 2], color: "#54585c", metal: 1, rough: 0.45 })
+    for (const [fx, fz] of [[-1.3, 0.85], [1.3, 0.85], [-1.3, -0.85], [1.3, -0.85]]) b.cylinder(0.08, 0.07, foot + 0.004, { sides: 24, at: [fx, 0, fz], color: "#0d0e10", rough: 0.9 })
+    // Two ports in its side.
+    for (const pz of [-0.72, -0.5]) b.box(0.012, 0.028, 0.092, { at: [-wide / 2 + 0.001, 0.045, pz], color: "#030304", rough: 0.8, edge: 0.005 })
+  })
+}
 
 export const BUILT = b.geometry()
-
-// ---------------------------------------------------------------- set down by the dozen
-// Keys: one cap built once, set down sixty-odd times in rows on the laptop.
-const keycap = (() => {
-  const k = createBuilder()
-  k.box(0.17, 0.028, 0.16, { color: PAINT.key })
-  return k.geometry()
-})()
-const keys = []
-const yaw = new THREE.Matrix4().makeRotationY(LAPTOP.turn)
-const onLaptop = (x, z) => new THREE.Vector3(x, 0.09, z).applyMatrix4(yaw).add(new THREE.Vector3(...LAPTOP.at)).toArray()
-for (let row = 0; row < 5; row++) {
-  const z = -0.88 + row * 0.2
-  for (let column = 0; column < 13; column++) {
-    if (row === 4 && column > 3 && column < 9) continue
-    keys.push({ at: onLaptop(-1.32 + column * 0.205 + (row % 2) * 0.05, z), turn: LAPTOP.turn, scale: [1, 1, row === 0 ? 0.6 : 1] })
-  }
-}
-keys.push({ at: onLaptop(-0.04, -0.08), turn: LAPTOP.turn, scale: [5.4, 1, 1] })
-
-// Books standing between the bookends: a cover (boards and spine, tinted for each book) and its
-// pages, built once each and set down with the same spots.
-const coverOf = (() => {
-  const k = createBuilder()
-  for (const x of [-0.46, 0.46]) k.box(0.08, 1, 1, { at: [x, 0, 0], color: "#ffffff" })
-  k.box(1, 1, 0.05, { at: [0, 0, 0.475], color: "#ffffff" })
-  k.box(0.9, 0.08, 0.06, { at: [0, 0.78, 0.475], color: "#efe2c0" })
-  k.box(0.9, 0.03, 0.06, { at: [0, 0.16, 0.475], color: "#efe2c0" })
-  return k.geometry()
-})()
-const pagesOf = (() => {
-  const k = createBuilder()
-  k.box(0.84, 0.95, 0.94, { at: [0, 0.025, -0.02], color: PAINT.pages })
-  return k.geometry()
-})()
-const upright = []
-for (let x = SHELF.from + 0.05; ;) {
-  const thick = between(0.2, 0.34)
-  if (x + thick > SHELF.to - 0.04) break
-  const deep = between(1.45, 1.75)
-  upright.push({ at: [x + thick / 2, 0.012, WALL + 0.06 + deep / 2], turn: between(-0.02, 0.02), scale: [thick, between(2.0, 2.7), deep], tint: PAINT.books[upright.length % PAINT.books.length] })
-  x += thick + 0.012
-}
-SHELF.count = upright.length
-
-// Loose sheets of paper to the left of the notebook, one on another, each with a few typed lines.
-const sheet = (() => {
-  const k = createBuilder()
-  k.box(2.1, 0.008, 2.97, { color: "#ffffff" })
-  for (let line = 0; line < 16; line++) k.slab(line % 6 === 5 ? 0.9 : 1.6, 0.03, { at: [line % 6 === 5 ? -0.35 : 0, 0.0105, -1.05 + line * 0.13], color: "#8b8f97" })
-  return k.geometry()
-})()
-const sheets = [
-  { at: [-3.0, 0, -0.95], turn: 0.5, tint: "#f3ecdf" },
-  { at: [-2.35, 0.012, -1.6], turn: -0.22, tint: "#fbf7ef" },
-  { at: [-3.45, 0.024, -1.45], turn: 1.15, tint: "#f7f1e6" },
-]
-
-export const SCATTER = [
-  { geometry: keycap, spots: keys },
-  { geometry: coverOf, spots: upright },
-  { geometry: pagesOf, spots: upright.map((spot) => ({ ...spot, tint: "#ffffff" })) },
-  { geometry: sheet, spots: sheets },
-]
-
-// The lamp's light in the air: a cone from the rim of its shade down to the desk, the way the
-// shade is turned.
-const thrown = LAMP.light.map((value, axis) => value - LAMP.head[axis])
-const drop = (LAMP.light[1] + 0.3) / (-thrown[1] / Math.hypot(...thrown))
-export const BEAMS = [
-  { from: LAMP.light, to: LAMP.light.map((value, axis) => value + (thrown[axis] / Math.hypot(...thrown)) * drop), width: [1.5, 1.5 + drop * 1.15], color: "#ffd39a", strength: 0.1 },
-]
-
-// The lamp is the light that counts: one real light just inside its shade. The scene's sun is
-// the rest of its light: warm, high and from the lamp's side (the theme), so the things on the
-// desk cast shadows away from it. The screen gives a little light of its own.
-export const LAMPS = [
-  { at: LAMP.light, color: "#ffd39a", power: 85, reach: 32 },
-  { at: [LAPTOP.screen[0] + 0.1, LAPTOP.screen[1] - 0.2, LAPTOP.screen[2] + 0.9], color: "#a9c2e6", power: 1.2, reach: 5 },
-]
-
-// A small world at ten times life: clear air, shadows worked out over the desk, little offset
-// for them, and a camera that can come close to the page. The sun is brought down to within a
-// few metres of what the camera looks at (`sunAt`), and its shadows are worked out only below
-// that: everything on the desk casts, and the lamp's head, standing above it, throws no shadow
-// of its own light across the page.
-export const ASSETS = []
-export const SETTING = { sun: 0.4, ambient: 0.6, fog: 1.5, shadow: [9, 15], sunAt: 4.8, bias: [-0.0003, 0.02], near: 0.05 }
-
-// Dust turning in the lamplight, held between the desk and the top of the window.
-export const AIR = [{ kind: "dust", count: 200, box: [18, 9, 18], band: [0.25, 9], size: 0.012, drift: 0.14, fall: -0.006, color: "#ffe2b4", glow: 0.35, opacity: 0.6, shy: 0.1 }]
-
-// A world file names all eight things the scene takes. A desk has no terrain and no water.
 export const TERRAIN = null
+export const SCATTER = []
 export const WATER = []
+export const ASSETS = []
+
+// ---------------------------------------------------------------- light
+export const LAMPS = [
+  // The one real light: the tube under the green shade, thrown down and forward over the page.
+  { at: [BULB[0], BULB[1] - 0.1, BULB[2]], color: "#fff3e2", power: 92, reach: 26, aim: [0.1, -1, 0.16], wide: 1.26, soft: 0.4, shadow: true },
+  // What comes through the glass: a little green on whatever stands near it.
+  { at: [LAMP.shade[0], LAMP.shade[1] + 1.25, LAMP.shade[2] + 0.5], color: "#2fc07a", power: 1.5, reach: 7 },
+  // And the rest of the room, a long way behind the visitor: only so much that nothing is lost.
+  { at: [-2.5, 5.2, 8.2], color: "#f0e6d4", power: 34, reach: 26 },
+  { at: [9, 4.6, 4.6], color: "#dfe8e6", power: 80, reach: 22 },
+]
+
+// Seen only in what shines, and as soft light: the window's evening, the white under the shade, the
+// green above it, and a pale wall somewhere behind the visitor.
+export const PANELS = [
+  { at: [BULB[0], LAMP.shade[1] + 0.02, BULB[2]], to: [BULB[0] + 0.05, 0, BULB[2] + 0.35], size: [2.5, 1.25], color: "#fff1da", power: 5 },
+  { at: [2.0, 3.6, WINDOW.z + 0.3], to: [1.6, 2.6, 2], size: [10, 4.6], color: "#5f93bf", power: 0.55 },
+  { at: [LAMP.shade[0], LAMP.shade[1] + 0.45, LAMP.shade[2] + 0.8], to: [LAMP.shade[0] + 0.3, 2.6, 6], size: [2.4, 0.7], color: "#1f9d62", power: 0.9 },
+  { at: [-3.5, 4.6, 8.5], to: [-1.5, 0.5, 0], size: [4.4, 2.6], color: "#f3e6d0", power: 1.7 },
+  // The laptop's screen, out until its lid is up (desk/Desk.js turns it on).
+  { at: [5.53, 1.16, -3.04], to: [4.37, 2.07, -0.43], size: [SCREEN.wide, SCREEN.high], color: "#9fccea", power: 0.0001 },
+]
+export const SCREEN_PANEL = 4
+
+export const MIRROR = { y: 0, strength: 1, scale: 0.5, reach: 0.01 }
+
+export const AIR = [{ kind: "dust", count: 90, box: [6, 3.2, 5], at: [-0.6, 0, 0.8], band: [0.3, 3], size: 0.006, drift: 0.05, fall: -0.002, color: "#ffeccb", glow: 0.3, opacity: 0.45, shy: 0.1 }]
+
+export const SETTING = {
+  sun: 0.2, ambient: 0.9, fog: 0, shadow: [7, 11], sunAt: 9, bias: [-0.0003, 0.014], near: 0.05, sunY: 0.62,
+  evenFog: true, shadeBox: [-7, -0.1, -5, 7.2, 4.7, 4], bounce: 1.3, rim: 0,
+  picture: { exposure: 1.08, contrast: 1.1, colour: 1.04, bloom: 0.5, reach: 0.16, corners: 0.75, vignette: 0.24 },
+}
+
+// The second page has the whole desk standing from its start.
+export const EVERYTHING = 100

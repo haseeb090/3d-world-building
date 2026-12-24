@@ -89,7 +89,7 @@ const VERTEX = /* glsl */ `
       p += 0.07 * shape.y * vec3(sin(t * 0.7 + phase), sin(t * 0.9 + phase * 2.0), cos(t * 0.6 + phase));
     } else if (shape.x < 2.5) {
       vec3 way = normalize(vec3(cos(phase), (aSeed.y - 0.45) * 1.4, sin(phase)));
-      float spread = 1.0 - pow(1.0 - amount, 3.0);
+      float spread = 1.0 - pow(max(0.0, 1.0 - amount), 3.0);
       p = way * shape.y * (0.4 + 0.6 * aSeed.z) * spread + vec3(0.0, mix(shape.z, shape.w, 0.5), 0.0);
       p += 0.04 * shape.y * vec3(sin(t + phase), cos(t * 0.8 + phase), 0.0);
     } else if (shape.x < 3.5) {
@@ -145,6 +145,7 @@ const FRAGMENT = /* glsl */ `
     colour.a *= vShow;
     if (colour.a < 0.02) discard;
     gl_FragColor = vec4(colour.rgb * uLit, colour.a);
+    #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
 `

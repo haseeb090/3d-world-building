@@ -1,327 +1,156 @@
-// A network made visible: clusters of devices round small relays, links along curves between
-// them, two large hubs built in code, and one message followed from a device at the edge, through
-// the hubs, to the node where it is answered. It is here as an example of a world with no ground
-// at all in which nearly everything that shows gives light of its own: no terrain and no water,
-// deep haze for depth, devices set down by the hundred, and the message's route built in short
-// pieces, each given its moment on the home ride (`b.at`), so it travels as the page is scrolled.
-//
-// Plain data, with three.js used only for geometry, so the tests can load it in Node. Metres,
-// y up. The message runs roughly toward -z, the way the home journey travels.
+// A forest of glass fibre, and the hub that stands at the fork of one of its trees. The strands are
+// grown in fibre.js by the plan in grove.js, and drawn by Forest.js; what is here is all that was
+// turned and drilled: the lantern of copper, brass, ceramic and glass, and the cuffs that hold the
+// trunks together. Plain data, with three.js used only for geometry, so the tests can load it in Node.
 import * as THREE from "three"
-import { createBuilder, seeded } from "./build.js"
+import { createBuilder } from "./build.js"
+import { FERRULES, HUB, NEAR, PORT, PORTS, forkOf, waist } from "./grove.js"
 
-// The world's own colours: they belong to the place. The theme changes only the light on them.
-const PAINT = {
-  hull: "#59625e", hullDark: "#2f3734", frame: "#7b7263", link: "#9a7650", backbone: "#b48852",
-  lamp: "#ffb04a", warm: "#ffd9a8", port: "#ffc878", signal: "#ff5f3d",
-  devices: ["#ffffff", "#ffe6c2", "#ffcf95", "#ffb878"],
+const TAU = Math.PI * 2
+const COPPER = { color: "#bc7a38", is: "brushed", size: 0.8, rough: 0.24 }
+const BRASS = { color: "#c9983f", metal: 1, rough: 0.2 }
+const STEEL = { color: "#b9bfbf", metal: 1, rough: 0.24 }
+const CERAMIC = { color: "#cfcabb", rough: 0.42 }
+const MIRROR = { color: "#c7b78a", is: "brushed", size: 0.8, rough: 0.3 }
+
+// A ring with walls. `outside` runs from its foot to its top.
+const ring = (b, outside, bore, options) => {
+  const profile = [[bore, outside[0][1]], ...outside, [bore, outside[outside.length - 1][1]]]
+  b.lathe([...profile, profile[0]], { sides: 112, ...options })
 }
-
-const random = seeded(20261129)
-const between = (low, high) => low + (high - low) * random()
-
-// The message's way: a device at the edge, the relay it hangs from, two hubs, and the node where
-// it is answered. `radius` is how far each reaches, for the camera to keep clear of.
-export const DEVICE = [8, 1, 24]
-export const GATEWAY = [20, 5, 8]
-export const EXCHANGE = { at: [27, 12, -35], radius: 9 }
-export const CORE = { at: [49, 22, -84], radius: 9, halo: 12.5 }
-export const ANSWER = { at: [34, 10, -150], radius: 6 }
-// When the message reaches each place, on the home timeline (in beats).
-export const ARRIVES = { gateway: 1.6, exchange: 2.24, core: 2.48, answer: 3.4 }
-export const EVERYTHING = 3.9
-
-const V = (p) => new THREE.Vector3(p[0], p[1], p[2])
-const UP = new THREE.Vector3(0, 1, 0)
-const b = createBuilder()
-
-// A straight strut from one point to another, open at its ends: they are always hidden inside
-// what it joins. Placed at its start, so a strut given a moment (`b.at`) grows out from there.
-function strut(from, to, radius, { sides = 6, ...options } = {}) {
-  const run = V(to).sub(V(from))
-  const length = run.length()
-  const shape = new THREE.CylinderGeometry(radius, radius, length, sides, 1, true).translate(0, length / 2, 0)
-  shape.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, run.normalize()))
-  b.add(shape, { at: from, ...options })
+// A turned face with grooves cut in it, each a flat land and a narrow valley: up a side, or across a face.
+const grooved = (from, to, count, point, deep = 0.004) => Array.from({ length: count }, (_, cut) => {
+  const at = (share) => from + ((to - from) * (cut + share)) / count
+  return [[at(0.06), 0], [at(0.12), deep], [at(0.2), deep], [at(0.26), 0], [at(0.6), 0], [at(0.98), 0]].map(([along, down]) => point(along, down))
+}).flat()
+const turned = (from, to, r, count, deep) => grooved(from, to, count, (y, down) => [r - down, y], deep)
+const faced = (from, to, y, count, up = 1) => grooved(from, to, count, (r, down) => [r, y - down * up], 0.003)
+const teeth = (radius, count, deep) => Array.from({ length: count * 2 }, (_, index) => {
+  const a = (index / (count * 2)) * TAU
+  const r = radius - (index % 2) * deep
+  return [Math.cos(a) * r, Math.sin(a) * r]
+})
+const bore = (radius, count = 96) => Array.from({ length: count }, (_, index) => [Math.cos((index / count) * TAU) * radius, Math.sin((index / count) * TAU) * radius])
+const round = (count, radius, make, from = 0) => {
+  for (let index = 0; index < count; index++) {
+    const a = from + (index / count) * TAU
+    make([Math.cos(a) * radius, Math.sin(a) * radius], a, index)
+  }
 }
-// A box or a ring centred on its origin (the builder's own stand on theirs).
-const pod = (w, h, d, options) => b.add(new THREE.BoxGeometry(w, h, d), options)
-const ring = (radius, tube, options, sides = [6, 48]) => b.add(new THREE.TorusGeometry(radius, tube, sides[0], sides[1]), options)
+const screw = (b, x, y, z, turn, size = 1, up = true) => b.group({ at: [x, y, z], turn: up ? 0 : [Math.PI, 0, 0], scale: size }, () => {
+  b.round(0.019, 0.008, { sides: 24, ...STEEL, edge: 0.003 })
+  b.box(0.029, 0.002, 0.004, { at: [0, 0.0066, 0], turn, color: "#101312", edge: 0 })
+})
+// What a strand goes into: a flanged brass sleeve.
+const ferrule = (b, x, y, z, size = 1) => b.lathe([[0.027, 0], [0.027, 0.01], [0.021, 0.013], [0.0195, 0.05], [0.0145, 0.052], [0.0145, 0.03]], { at: [x, y, z], scale: size, sides: 12, ...BRASS })
 
-// A link: a curve from one point to another, bowed out to the side and up at its middle. The
-// same curve is handed back, so the message can be laid along it.
-function link(from, to, { bow = 0.1, lift = 0.06, radius = 0.14, glow = 0.45, color = PAINT.backbone } = {}) {
-  const a = V(from)
-  const c = V(to)
-  const run = c.clone().sub(a)
-  const side = new THREE.Vector3().crossVectors(run, UP).normalize()
-  const mid = a.clone().lerp(c, 0.5).addScaledVector(side, bow * run.length()).addScaledVector(UP, lift * run.length())
-  const points = [a, mid, c].map((point) => point.toArray())
-  b.tube(points, radius, { color, glow, sides: 5 })
-  return new THREE.CatmullRomCurve3([a, mid, c])
-}
+const b = createBuilder({ edge: 0.004 })
 
-// ---------------------------------------------------------------- relays and their clusters
-// A relay: a faceted core with a lit band, a ring of ports round it on a slant, a mast through
-// it. Every cluster of devices hangs from one.
-function relay(at, size, tilt) {
-  b.group({ at, turn: tilt, scale: size }, () => {
-    b.ball(1, { detail: 0, flat: true, color: PAINT.hull })
-    ring(1.02, 0.11, { turn: [Math.PI / 2, 0, 0], color: PAINT.lamp, glow: 1 }, [6, 28])
-    b.group({ turn: [Math.PI / 2 - 0.55, 0, 0.3] }, () => {
-      ring(2.3, 0.075, { color: PAINT.frame }, [5, 40])
-      for (let port = 0; port < 6; port++) {
-        const angle = (port / 6) * Math.PI * 2
-        pod(0.3, 0.3, 0.3, { at: [Math.cos(angle) * 2.3, Math.sin(angle) * 2.3, 0], turn: [0, 0, angle], color: PAINT.port, glow: 1 })
-      }
+// ---------------------------------------------------------------- the hub
+// The glass of its drum, as a lighthouse has it: a belt that bulges, and above and below it rings,
+// each a little further in, that send the light of the heart out level. Each is a lens of its own and
+// meets the next in a plain groove: a ledge there would be seen along its face, as a line too thin
+// to draw that breaks into dashes.
+export const CUT = [0.133, 0.082] // where the rings begin, up or down from the middle, and how tall each is
+const wall = (y) => 0.455 * Math.sqrt(1 - (y / 0.92) ** 2)
+const lens = (from, to, deep, steps, r = wall) => Array.from({ length: steps + 1 }, (_, step) => {
+  const y = from + ((to - from) * step) / steps
+  return [r(y) - deep * ((step / steps) * 2 - 1) ** 2, y]
+})
+export const DRUM = Array.from({ length: 11 }, (_, index) => {
+  const [n, way] = [Math.abs(index - 5), Math.sign(index - 5)]
+  if (!n) return lens(-CUT[0], CUT[0], 0.045, 14, () => 0.482)
+  const [low, high] = [CUT[0] + (n - 1) * CUT[1], CUT[0] + n * CUT[1]]
+  return way > 0 ? lens(low, high, 0.012, 6) : lens(-high, -low, 0.012, 6)
+})
+const drum = createBuilder()
+drum.group({ at: HUB.at, turn: HUB.turn }, () => {
+  for (const one of DRUM) drum.lathe(one, { sides: 64, color: "#ffffff" })
+})
+export const GLASS = [{ geometry: drum.geometry(), color: "#cfeee2", deep: 0.9, thick: 0.09, bend: 1.5, rough: 0.06 }]
+
+b.group({ at: HUB.at, turn: HUB.turn }, () => {
+  // Below: the ceramic plate with its ferrules, in a copper ring.
+  b.lathe([[0.00001, HUB.under], [0.455, HUB.under], [0.455, HUB.under + 0.07], [0.00001, HUB.under + 0.07]], { sides: 128, edge: 0.006, ...CERAMIC })
+  for (const [x, z] of FERRULES) b.group({ at: [x, HUB.under + 0.004, z], turn: [Math.PI, 0, 0] }, () => ferrule(b, 0, 0, 0))
+  ring(b, [...faced(0.47, 0.6, HUB.under - 0.022, 5, -1), [0.604, HUB.under - 0.022], [0.618, HUB.under - 0.012], [0.622, HUB.under - 0.002], ...turned(HUB.under + 0.006, HUB.under + 0.116, 0.622, 5), [0.618, HUB.under + 0.124], [0.604, HUB.under + 0.134]], 0.452, COPPER)
+  b.extrude(teeth(0.578, 150, 0.009), 0.036, { at: [0, HUB.under + 0.134, 0], holes: [bore(0.44)], ...BRASS, edge: 0.003 })
+  b.lathe([[0.3, HUB.under + 0.17], [0.53, HUB.under + 0.17], [0.53, HUB.under + 0.186], [0.525, HUB.under + 0.19], [0.3, HUB.under + 0.19]], { sides: 112, ...MIRROR })
+  round(12, 0.545, ([x, z], a) => screw(b, x, HUB.under - 0.022, z, a * 5, 1, false), 0.13)
+
+  // Above: the same ring, a spun copper dome, and the three ports that stand in it.
+  const top = HUB.over - 0.2
+  b.lathe([[0.2, top - 0.04], ...faced(0.21, 0.52, top - 0.05, 9, -1), [0.53, top - 0.046], [0.53, top - 0.036], [0.2, top - 0.036]], { sides: 112, ...MIRROR })
+  b.extrude(teeth(0.578, 150, 0.009), 0.036, { at: [0, top - 0.036, 0], holes: [bore(0.44)], ...BRASS, edge: 0.003 })
+  ring(b, [[0.604, top], [0.618, top + 0.008], [0.622, top + 0.016], ...turned(top + 0.02, top + 0.1, 0.622, 4), [0.618, top + 0.108], [0.604, top + 0.118], ...faced(0.6, 0.5, top + 0.12, 4)], 0.44, COPPER)
+  b.lathe([[0.5, top + 0.1], [0.485, top + 0.135], [0.42, top + 0.175], [0.3, top + 0.21], [0.12, top + 0.23], [0.00001, top + 0.234]], { sides: 128, ...COPPER, rough: 0.26 })
+  round(12, 0.548, ([x, z], a) => screw(b, x, top + 0.12, z, a * 3), 0.13)
+  b.lathe([[0.05, top + 0.22], [0.05, top + 0.262], [0.032, top + 0.28], [0.032, top + 0.31], [0.00001, top + 0.33]], { sides: 32, edge: 0.004, ...BRASS })
+  for (const { at, round: a, lean } of PORTS) {
+    b.group({ at, turn: [0, -a, 0] }, () => b.group({ turn: [0, 0, -lean] }, () => {
+      ring(b, [[0.196, -0.2], [0.196, -0.05], ...turned(-0.046, 0.004, 0.205, 3), [0.196, 0.016]], 0.166, COPPER)
+      ring(b, [[0.212, -0.072], [0.212, -0.052]], 0.18, BRASS)
+      b.lathe([[0.17, -0.03], [0.17, 0], [0.00001, 0]], { sides: 64, edge: 0.003, ...CERAMIC })
+      for (const [x, z] of PORT) ferrule(b, x, -0.004, z, 0.74)
+    }))
+  }
+
+  // Six brass pins hold the two ends apart, outside the glass, each with its nuts. (Few sides: at the
+  // edge of a thin round thing the many are narrower than a pixel, and sparkle.)
+  round(6, 0.553, ([x, z], a) => {
+    b.cylinder(0.0125, 0.0125, top - HUB.under - 0.16, { at: [x, HUB.under + 0.15, z], sides: 12, ...BRASS, rough: 0.34 })
+    for (const y of [HUB.under + 0.17, top - 0.066]) b.cylinder(0.026, 0.026, 0.03, { at: [x, y, z], turn: a, sides: 6, flat: true, ...BRASS })
+  }, 0.26)
+
+  // The heart: a stem of brass from each end, ribbed ceramic, and between them the mantle that lights.
+  for (const way of [1, -1]) {
+    b.group({ turn: way > 0 ? 0 : [Math.PI, 0, 0] }, () => {
+      const end = way > 0 ? -(HUB.under + 0.17) : top - 0.05
+      b.lathe([[0.15, -end], [0.15, -end + 0.02], [0.07, -end + 0.05], [0.044, -end + 0.09], [0.036, -0.34], [0.062, -0.325], [0.062, -0.305], [0.04, -0.295]], { sides: 48, edge: 0.004, ...BRASS, color: "#cfae54", rough: 0.34 })
+      b.lathe([[0.04, -0.297], ...[0, 1, 2].flatMap((rib) => [[0.078, -0.29 + rib * 0.04], [0.082, -0.28 + rib * 0.04], [0.078, -0.27 + rib * 0.04], [0.05, -0.262 + rib * 0.04]]), [0.05, -0.17], [0.00001, -0.168]], { sides: 48, ...CERAMIC })
     })
-    strut([0, -2.4, 0], [0, 2.4, 0], 0.06, { color: PAINT.frame })
-    for (const y of [-2.4, 2.4]) b.ball(0.16, { at: [0, y, 0], detail: 0, color: PAINT.warm, glow: 1 })
+  }
+  b.lathe([[0.00001, -0.17], [0.045, -0.166], [0.072, -0.12], [0.084, -0.05], [0.084, 0.05], [0.072, 0.12], [0.045, 0.166], [0.00001, 0.17]], { sides: 40, color: "#ffe49c", glow: 4 })
+  for (const a of [0, 1, 2, 3, 4, 5, 6, 7]) b.tube([[Math.cos(a * TAU / 8) * 0.06, -0.18, Math.sin(a * TAU / 8) * 0.06], [Math.cos(a * TAU / 8) * 0.098, 0, Math.sin(a * TAU / 8) * 0.098], [Math.cos(a * TAU / 8) * 0.06, 0.18, Math.sin(a * TAU / 8) * 0.06]], 0.0035, { steps: 14, sides: 6, color: "#1a1409", metal: 1, rough: 0.6 })
+})
+
+// ---------------------------------------------------------------- the cuffs
+// At its waist each of the near trees is held by a cuff: a round-faced copper band between two beads
+// of brass. (The last has none: it stands behind the drum, whose glass bends what is turned but not
+// what is grown, and a cuff would hang there by itself.)
+for (const one of NEAR.slice(0, -1)) {
+  const { at, way } = forkOf(one)
+  const turn = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...way)), "YXZ")
+  b.group({ at, turn: [turn.x, turn.y, turn.z], scale: waist(one.radius) / 0.15 }, () => {
+    b.lathe([[0.15, -0.07], [0.177, -0.07], [0.186, -0.062], [0.194, -0.042], [0.198, -0.016], [0.198, 0.016], [0.194, 0.042], [0.186, 0.062], [0.177, 0.07], [0.15, 0.07]], { sides: 48, ...COPPER, rough: 0.3 })
+    for (const y of [-0.079, 0.079]) b.lathe([[0.15, y - 0.009], [0.182, y - 0.009], [0.19, y - 0.004], [0.19, y + 0.004], [0.182, y + 0.009], [0.15, y + 0.009]], { sides: 48, ...BRASS })
   })
 }
-
-// Clusters: where each relay hangs, how its devices are set round it (a `shell` like a seed head,
-// or a `wheel` with its rim linked), and which relay or hub it is joined to. The first is the
-// edge, where the message starts.
-const CLUSTERS = [
-  { at: GATEWAY, size: 1.15, form: "shell", count: 26, reach: 7.5, to: [] },
-  { at: [-48, -10, 0], size: 1, form: "wheel", count: 18, reach: 9, to: [4] },
-  { at: [64, -8, 6], size: 1.1, form: "shell", count: 22, reach: 8, to: [GATEWAY, EXCHANGE.at] },
-  { at: [70, 30, -40], size: 1, form: "wheel", count: 16, reach: 8, to: [EXCHANGE.at, CORE.at] },
-  { at: [4, -22, -56], size: 1.05, form: "shell", count: 20, reach: 7, to: [EXCHANGE.at] },
-  { at: [-44, 30, -70], size: 1, form: "shell", count: 18, reach: 8, to: [14] },
-  { at: [80, -14, -110], size: 1.1, form: "wheel", count: 20, reach: 9, to: [CORE.at, ANSWER.at] },
-  { at: [-36, -18, -120], size: 1, form: "wheel", count: 16, reach: 8, to: [ANSWER.at, 5] },
-  { at: [10, 48, -130], size: 1, form: "shell", count: 18, reach: 7, to: [CORE.at, ANSWER.at] },
-  { at: [112, 38, -178], size: 1.05, form: "shell", count: 20, reach: 8, to: [6, 12] },
-  { at: [40, -26, -196], size: 1, form: "wheel", count: 16, reach: 8, to: [ANSWER.at] },
-  { at: [-60, 6, -200], size: 1, form: "shell", count: 16, reach: 7, to: [7] },
-  { at: [104, 4, -60], size: 1, form: "shell", count: 16, reach: 7, to: [3, 6] },
-  { at: [-82, 20, -24], size: 1, form: "wheel", count: 14, reach: 7, to: [1, 5] },
-  { at: [30, 60, -40], size: 1, form: "shell", count: 16, reach: 7, to: [EXCHANGE.at, 3] },
-  { at: [-20, 52, 6], size: 1, form: "shell", count: 14, reach: 6, to: [GATEWAY, 14] },
-  { at: [60, -42, -84], size: 1, form: "shell", count: 16, reach: 7, to: [CORE.at, 4] },
-  { at: [4, 22, -228], size: 1, form: "wheel", count: 16, reach: 8, to: [ANSWER.at, 11] },
-]
-const devices = []
-const servers = []
-const tilts = []
-CLUSTERS.forEach(({ at, size, form, count, reach, to }, index) => {
-  const tilt = [between(-0.5, 0.5), between(0, Math.PI * 2), between(-0.4, 0.4)]
-  tilts.push(tilt)
-  relay(at, size, tilt)
-  const centre = V(at)
-  const spots = []
-  if (form === "shell") {
-    // Spread evenly over a sphere (a Fibonacci spiral), a little flattened, never quite regular.
-    for (let n = 0; n < count; n++) {
-      const y = 1 - (2 * (n + 0.5)) / count
-      const around = n * 2.39996 + index
-      const r = Math.sqrt(1 - y * y)
-      const reachHere = reach * between(0.78, 1.12)
-      spots.push(centre.clone().add(new THREE.Vector3(Math.cos(around) * r * reachHere, y * reachHere * 0.72, Math.sin(around) * r * reachHere)))
-    }
-  } else {
-    const turn = new THREE.Euler(tilt[0] + 0.9, tilt[1], tilt[2])
-    for (let n = 0; n < count; n++) {
-      const angle = (n / count) * Math.PI * 2
-      spots.push(centre.clone().add(new THREE.Vector3(Math.cos(angle) * reach, between(-0.4, 0.4), Math.sin(angle) * reach).applyEuler(turn)))
-    }
-  }
-  // The edge cluster leaves room on its near side for the device the message leaves from.
-  const kept = index === 0 ? spots.filter((spot) => spot.distanceTo(V(DEVICE)) > 4.5) : spots
-  kept.forEach((spot, n) => {
-    devices.push({ at: spot.toArray(), turn: between(0, Math.PI * 2), scale: between(0.8, 1.25), tint: PAINT.devices[Math.floor(random() * PAINT.devices.length)] })
-    strut(at, spot.toArray(), 0.045, { sides: 4, color: PAINT.link, glow: 0.4 })
-    if (form === "wheel") strut(spot.toArray(), kept[(n + 1) % kept.length].toArray(), 0.04, { sides: 4, color: PAINT.link, glow: 0.4 })
-  })
-  // A few servers close round the relay, each on a short strut of its own.
-  for (let n = 0; n < 5; n++) {
-    const angle = (n / 5) * Math.PI * 2 + index
-    const spot = centre.clone().add(new THREE.Vector3(Math.cos(angle) * 3.6 * size, between(-1.2, 1.2), Math.sin(angle) * 3.6 * size))
-    servers.push({ at: [spot.x, spot.y - 0.45, spot.z], turn: angle, scale: size })
-    strut(at, spot.toArray(), 0.05, { sides: 4, color: PAINT.link, glow: 0.4 })
-  }
-  // A number joins it to another cluster's relay.
-  to.forEach((target, n) => link(at, typeof target === "number" ? CLUSTERS[target].at : target, { bow: (n ? -1 : 1) * between(0.06, 0.14), lift: between(-0.05, 0.08), radius: 0.12 }))
-})
-
-// ---------------------------------------------------------------- the exchange
-// The first large hub: a faceted core with a lit band, two rings about it like a gyroscope's, the
-// outer one carrying ports, and a mast with a beacon at either end.
-b.group({ at: EXCHANGE.at, turn: [0.25, 0.7, 0.18] }, () => {
-  b.ball(3, { detail: 1, flat: true, color: PAINT.hull })
-  ring(3.05, 0.24, { turn: [Math.PI / 2, 0, 0], color: PAINT.lamp, glow: 1 }, [8, 48])
-  ring(4.9, 0.1, { turn: [0.5, 1.1, 0], color: PAINT.lamp, glow: 0.8 }, [6, 72])
-  b.group({ turn: [Math.PI / 2 - 0.42, 0, 0] }, () => {
-    ring(6.6, 0.34, { color: PAINT.hull }, [8, 80])
-    for (let port = 0; port < 24; port++) {
-      const angle = (port / 24) * Math.PI * 2
-      const lit = port % 2 === 0
-      pod(0.5, 0.62, 0.86, { at: [Math.cos(angle) * 6.6, Math.sin(angle) * 6.6, 0], turn: [0, 0, angle], color: lit ? PAINT.lamp : PAINT.hullDark, glow: lit ? 1 : 0 })
-    }
-    for (let spoke = 0; spoke < 6; spoke++) {
-      const angle = (spoke / 6) * Math.PI * 2 + 0.26
-      strut([Math.cos(angle) * 2.8, Math.sin(angle) * 2.8, 0], [Math.cos(angle) * 6.35, Math.sin(angle) * 6.35, 0], 0.12, { color: PAINT.frame })
-    }
-    strut([0, 0, -9], [0, 0, 9], 0.12, { color: PAINT.frame })
-    for (const z of [-9, 9]) b.ball(0.42, { at: [0, 0, z], detail: 1, color: PAINT.warm, glow: 1 })
-  })
-})
-
-// ---------------------------------------------------------------- the core
-// The largest hub: a cage of struts (an icosahedron divided once: 42 corners, 120 edges, all found
-// from three.js's own shape) round a spindle of stacked discs lit between, and a halo about its
-// waist.
-const cage = new THREE.IcosahedronGeometry(CORE.radius, 1)
-const corners = []
-const edges = new Set()
-const cornerOf = (index) => {
-  const point = new THREE.Vector3().fromBufferAttribute(cage.attributes.position, index)
-  let found = corners.findIndex((corner) => corner.distanceTo(point) < 0.01)
-  if (found < 0) found = corners.push(point) - 1
-  return found
-}
-for (let index = 0; index < cage.attributes.position.count; index += 3) {
-  const [a, c, d] = [cornerOf(index), cornerOf(index + 1), cornerOf(index + 2)]
-  for (const [one, other] of [[a, c], [c, d], [d, a]]) edges.add(Math.min(one, other) + "-" + Math.max(one, other))
-}
-const SPINDLE = []
-b.group({ at: CORE.at }, () => {
-  for (const edge of edges) {
-    const [one, other] = edge.split("-").map(Number)
-    strut(corners[one].toArray(), corners[other].toArray(), 0.15, { color: PAINT.frame })
-  }
-  corners.forEach((corner, index) => b.ball(index % 2 ? 0.34 : 0.46, { at: corner.toArray(), detail: 0, color: index % 2 ? PAINT.hull : PAINT.warm, glow: index % 2 ? 0 : 1 }))
-  for (let disc = 0; disc < 7; disc++) {
-    const y = -4.6 + disc * 1.45
-    const r = 3.6 * Math.sqrt(1 - ((y + 0.5) / 5.6) ** 2)
-    SPINDLE.push([y, r])
-    b.cylinder(r, r, 1.05, { at: [0, y, 0], sides: 28, color: PAINT.hull })
-  }
-  // Light between the discs, set back so its ends are hidden inside them.
-  for (let gap = 0; gap < 6; gap++) {
-    const [y, r] = SPINDLE[gap]
-    b.cylinder(Math.min(r, SPINDLE[gap + 1][1]) * 0.86, Math.min(r, SPINDLE[gap + 1][1]) * 0.86, 0.7, { at: [0, y + 0.9, 0], sides: 28, color: PAINT.lamp, glow: 1 })
-  }
-  ring(CORE.halo, 0.2, { turn: [Math.PI / 2, 0, 0], color: PAINT.lamp, glow: 0.65 }, [6, 120])
-  corners.filter((corner) => Math.abs(corner.y) < 0.5).forEach((corner) => {
-    const out = corner.clone().setY(0).normalize()
-    strut(corner.toArray(), out.multiplyScalar(CORE.halo).toArray(), 0.09, { color: PAINT.frame })
-  })
-  strut([0, CORE.radius, 0], [0, CORE.radius + 6, 0], 0.12, { color: PAINT.frame })
-  b.ball(0.5, { at: [0, CORE.radius + 6, 0], detail: 1, color: PAINT.warm, glow: 1 })
-})
-
-// ---------------------------------------------------------------- the answer
-// Where the message is answered: a ring standing square to the way it comes in, ports round it,
-// and a node held in the middle on four spokes. It waits in amber, and turns the signal's colour
-// when the message reaches it.
-const inward = V(CORE.at).sub(V(ANSWER.at))
-const facing = [Math.atan2(-inward.y, Math.hypot(inward.x, inward.z)), Math.atan2(inward.x, inward.z), 0]
-b.group({ at: ANSWER.at, turn: facing }, () => {
-  ring(5.6, 0.5, { color: PAINT.hull }, [10, 80])
-  ring(4.75, 0.1, { color: PAINT.lamp, glow: 1 }, [6, 72])
-  for (let port = 0; port < 16; port++) {
-    const angle = (port / 16) * Math.PI * 2
-    pod(0.5, 0.5, 1.3, { at: [Math.cos(angle) * 5.6, Math.sin(angle) * 5.6, 0], turn: [0, 0, angle], color: port % 2 ? PAINT.hullDark : PAINT.port, glow: port % 2 ? 0 : 1 })
-  }
-  for (let spoke = 0; spoke < 4; spoke++) {
-    const angle = (spoke / 4) * Math.PI * 2 + Math.PI / 4
-    strut([Math.cos(angle) * 1.4, Math.sin(angle) * 1.4, 0], [Math.cos(angle) * 5.2, Math.sin(angle) * 5.2, 0], 0.09, { color: PAINT.frame })
-  }
-  b.ball(1.5, { detail: 2, color: PAINT.warm, glow: 1 })
-  b.at(ARRIVES.answer)
-  b.ball(1.64, { detail: 2, color: PAINT.signal, glow: 1 })
-  ring(4.75, 0.17, { color: PAINT.signal, glow: 1 }, [6, 72])
-  b.at()
-})
-
-// ---------------------------------------------------------------- the message
-// The device it leaves from: in the signal's colour from the start, with a ring round it.
-b.add(new THREE.OctahedronGeometry(0.55, 0), { at: DEVICE, color: PAINT.signal, glow: 1, flat: true })
-ring(1.15, 0.05, { at: DEVICE, turn: [1.1, 0.4, 0], color: PAINT.signal, glow: 1 }, [5, 40])
-
-// Its route is backbone like any other, then picked out in the signal's colour piece by piece:
-// each piece is given its moment on the home ride and grows from its own start, so the message
-// runs along the links as the page is scrolled, and back again if the visitor scrolls back. The
-// pieces are thicker than the link they cover, so the two never share a surface.
-const ROUTE = [
-  { from: DEVICE, to: GATEWAY, bow: 0.12, lift: 0.04, start: 1.2, end: 1.47 },
-  { from: GATEWAY, to: EXCHANGE.at, bow: -0.1, lift: 0.08, start: 1.98, end: 2.2 },
-  { from: EXCHANGE.at, to: CORE.at, bow: 0.12, lift: 0.05, start: 2.26, end: 2.42 },
-  { from: CORE.at, to: ANSWER.at, bow: -0.1, lift: 0.06, start: 3.05, end: 3.32 },
-]
-for (const { from, to, bow, lift, start, end } of ROUTE) {
-  const curve = link(from, to, { bow, lift, radius: 0.09, glow: 0.55 })
-  const pieces = Math.max(12, Math.round(curve.getLength() / 1.4))
-  const points = curve.getSpacedPoints(pieces)
-  for (let piece = 0; piece < pieces; piece++) {
-    b.at(start + ((end - start) * piece) / pieces)
-    strut(points[piece].toArray(), points[piece + 1].toArray(), 0.15, { sides: 8, color: PAINT.signal, glow: 1 })
-  }
-}
-// Each place it passes takes the signal's colour as it goes through.
-b.at(ARRIVES.gateway)
-b.group({ at: GATEWAY, turn: tilts[0], scale: CLUSTERS[0].size }, () => ring(1.02, 0.17, { turn: [Math.PI / 2, 0, 0], color: PAINT.signal, glow: 1 }, [6, 28]))
-b.at(ARRIVES.exchange)
-b.group({ at: EXCHANGE.at, turn: [0.25, 0.7, 0.18] }, () => ring(3.05, 0.3, { turn: [Math.PI / 2, 0, 0], color: PAINT.signal, glow: 1 }, [8, 48]))
-SPINDLE.slice(0, 6).forEach(([y, r], gap) => {
-  b.at(ARRIVES.core + gap * 0.03)
-  const across = Math.min(r, SPINDLE[gap + 1][1]) * 0.9
-  b.cylinder(across, across, 0.7, { at: [CORE.at[0], CORE.at[1] + y + 0.9, CORE.at[2]], sides: 28, color: PAINT.signal, glow: 1 })
-})
-b.at()
-
 export const BUILT = b.geometry()
 
-// ---------------------------------------------------------------- set down by the hundred
-// A device: a small lit crystal. A server: a dark block with a lit band. And far off in the haze,
-// the rest of the network as single lamps, for depth.
-const device = createBuilder()
-device.add(new THREE.OctahedronGeometry(0.34, 0), { scale: [1, 1.35, 1], color: PAINT.warm, glow: 1, flat: true })
-const server = createBuilder()
-server.box(0.6, 0.9, 0.6, { color: PAINT.hullDark })
-server.box(0.64, 0.1, 0.64, { at: [0, 0.56, 0], color: PAINT.port, glow: 1 })
-const lamp = createBuilder()
-lamp.ball(0.3, { detail: 0, color: PAINT.warm, glow: 1 })
-const far = []
-for (let tries = 0; far.length < 360 && tries < 6000; tries++) {
-  const point = new THREE.Vector3(between(-1, 1), between(-1, 1), between(-1, 1))
-  if (point.length() > 1 || point.length() < 0.35) continue
-  // A wide flattened shell round the whole network, centred on its middle.
-  point.multiply(new THREE.Vector3(300, 150, 300)).add(new THREE.Vector3(20, 4, -90))
-  far.push({ at: point.toArray(), turn: 0, scale: between(0.6, 1.6), tint: PAINT.devices[Math.floor(random() * PAINT.devices.length)] })
-}
-
-export const SCATTER = [
-  { geometry: device.geometry(), spots: devices },
-  { geometry: server.geometry(), spots: servers },
-  { geometry: lamp.geometry(), spots: far },
+// ---------------------------------------------------------------- the light
+const near = (x, y, z) => [HUB.at[0] + x, HUB.at[1] + y, HUB.at[2] + z]
+// What the copper and the glass give back: a tall cool strip behind on each side, a warm one before.
+export const PANELS = [
+  { at: near(-3.4, 0.6, -1.6), to: HUB.at, size: [0.9, 4.2], color: "#cdf3e6", power: 3.6 },
+  { at: near(3.6, 0.8, 0.8), to: HUB.at, size: [0.7, 4], color: "#ffdca6", power: 2.6 },
+  { at: near(0, 4.2, 0.5), to: HUB.at, size: [3, 3], color: "#a9d9cb", power: 0.9 },
+  { at: near(-2.2, 0.4, 5.5), to: HUB.at, size: [4, 2.2], color: "#7fae9f", power: 0.35 },
+  // And one a long way off on the left, as large as a barn door, for the cuffs on the trees.
+  { at: [-15, 4.5, 5], to: [2, 3, -6], size: [6, 10], color: "#d8efdf", power: 1.6 },
 ]
-
-// Traffic in the air between the links: warm motes that drift and give light of their own.
-// Motes of traffic adrift between the hubs, shy of the visitor's hand; and round the core a
-// slow whirl of them, drawn down into it.
-export const AIR = [
-  { kind: "fireflies", count: 420, box: [64, 36, 64], color: "#ffc27e", size: 0.06, drift: 1.4, fall: -0.12, night: 0, opacity: 0.6, shy: 0.12 },
-  { kind: "fireflies", count: 520, at: CORE.at, box: [44, 7, 44], swirl: 0.045, funnel: 0.3, fall: 0.25, drift: 0.5, color: "#ffc27e", size: 0.34, night: 0, opacity: 0.9, shy: 0.12 },
-]
-
-// The hubs are lit from inside: a lamp in each core lights its own rings and struts.
 export const LAMPS = [
-  { at: EXCHANGE.at, color: "#ffb25a", power: 80, reach: 22 },
-  { at: CORE.at, color: "#ffb25a", power: 220, reach: 30 },
-  { at: ANSWER.at, color: "#ffc27e", power: 90, reach: 18 },
-  { at: GATEWAY, color: "#ffb25a", power: 30, reach: 12 },
+  { at: near(-3.2, 3.4, 3.6), aim: [3.2, -3.4, -3.6], wide: 0.3, soft: 1, color: "#e6f6ec", power: 120, reach: 14, shadow: true },
 ]
-
-// No ground and no water.
+export const SETTING = {
+  sun: 0, ambient: 0.5, fog: 26, shadow: [5, 12], sunAt: 9, bias: [-0.0003, 0.012], near: 0.05, sunY: 1.1, evenFog: true,
+  shadeBox: [HUB.at[0] - 1.1, HUB.at[1] - 1.1, HUB.at[2] - 1.1, HUB.at[0] + 1.1, HUB.at[1] + 1.2, HUB.at[2] + 1.1], bounce: 1, rim: 0,
+  picture: { exposure: 1.1, contrast: 1.08, colour: 1.06, bloom: 0.5, reach: 0.1, corners: 0.5, vignette: 0.22 },
+}
+export const AIR = []
+export const EVERYTHING = 4
 export const TERRAIN = null
+export const SCATTER = []
 export const WATER = []
-
-// Deep haze, thicker than open country's so far parts fade, a pale key light that only shapes
-// the hulls, and shadows worked out over a cluster's size.
-// Nothing here stands on anything: no shade where things meet, and no air lying low.
 export const ASSETS = []
-export const SETTING = { sun: 0.6, ambient: 0.8, fog: 4.2, shadow: [50, 160], sunAt: 220, bias: [-0.0004, 0.12], near: 0.2, shade: 0, mist: 0 }
+export { HUB }

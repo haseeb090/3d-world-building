@@ -2,19 +2,26 @@
 // example shows: replace every word with the subject's own, from the brief.
 export const HOME_COPY = {
   hero: {
-    title: "A street, after dark",
-    lede: "An example world seen at night: shopfronts lit from within, lamps along the road, strings of lights, and a doorway at the end.",
-    action: ["A second page", "/about"],
+    title: "The rain has just stopped",
+    lede: "An example place: a small street late in the evening. Walk down it and the shops light up ahead of you, one after another.",
+    action: ["Look into a window", "/about"],
   },
-  shops: ["Light of their own", "At night most of what shows is what gives light: windows, signs, lamp heads. Any part can be told to glow, and it shows most when the sky is darkest."],
-  lights: ["Real lamps where they count", "A handful of real lights fall on the road. Each one is paid for by every pixel it lights, so the rest is glow, which costs nothing."],
-  door: ["End somewhere", "A ride should finish at a place that means the visitor's next step. This is where the call to action goes."],
+  shops: ["Five shops light the road", "The tube of a sign catches, goes out, and holds. Then the lamps inside come up, and the wet asphalt has the whole of it a second time."],
+  lights: ["Bent glass, a little gas", "Every sign is a length of tube with its ends turned back to the board. Lamps, bulbs and signs are nearly all the light there is."],
+  door: ["The last door is still open", "The rails go round the corner and the walk ends here. This is the place for the visitor's next step."],
 }
 
 export const ABOUT_COPY = {
   intro: {
-    title: "A second page",
-    lede: "The same street, from the doorstep looking back. The scene did not reload to get here: it cut to this page's ride under the loader.",
+    title: "Seen from the iron stair",
+    lede: "A second page in the same street. Everything is lit, and the road shows how much of the picture is reflection.",
   },
-  more: ["Three files make a page", "A journey, a route that holds the copy, and the page with its metadata.", ["Back up the street", "/"]],
+  more: ["Rooms behind the glass", "Each window is the front of a small room with its own lamps. This one has a ladder, and more books than shelves.", ["Back up the street", "/"]],
+}
+
+// What an address that is not there says (app/not-found.js).
+export const LOST_COPY = {
+  title: "The wrong street",
+  lede: "There is no page at this address. The lights are round the corner.",
+  action: ["Back round the corner", "/"],
 }

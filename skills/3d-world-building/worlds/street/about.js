@@ -1,39 +1,34 @@
-import { EVERYTHING, VENUE } from "../world/world.js"
-import { rail, timeline, toward } from "./rig.js"
+import { EVERYTHING } from "../world/world.js"
+import { stop, timeline } from "./rig.js"
 
-// A second page: another ride through the same world. It is the smallest complete journey:
-// copy it, with its route and its page, to add one (see README.md here for everything a
-// journey can say).
+// A second page: the same street from the iron stair, with every shop lit, and then close to the
+// bookseller's window. It is the smallest complete journey: copy it, with its route and its page,
+// to add one (README.md here has everything a journey can say).
 const beats = [
   { key: "intro", chapter: "about" },
   { key: "more", chapter: "about" },
 ]
 const at = timeline(beats)
 
-// From the venue's doorstep, looking back up the street the home page walked down. Facing back,
-// the left-hand pavement of the walk is on the right of the view.
-const step = [4, 2.2, VENUE.z + 10]
-const up = [3, 7, VENUE.z + 22]
-const BACK = toward(step, [-8.5, 3, VENUE.z + 60])
-const ALONG = toward(up, [-6, 4, VENUE.z + 120])
-
 export const ABOUT = {
   id: "about",
+  // The still the page shows where WebGL cannot run (scripts/shoot.cjs --poster).
+  poster: "/posters/about.webp",
   beats,
   chapters: [{ id: "about", label: "About" }],
   camera: [
-    rail(at("intro", 0), step, BACK, 54),
-    rail(at("intro", 0.8), [step[0], step[1], step[2] + 4], BACK, 54),
-    rail(at("more", 0.3), up, ALONG, 50),
-    rail(at("more", 0.9), [up[0], up[1], up[2] + 5], ALONG, 50),
+    ...stop([3.6, 5.2, 5.2], [3.5, 5.1, 4.6], [-2.2, 1.6, -9], 44, at("intro", 0), at("intro", 0.8)),
+    ...stop([-1.9, 1.6, -5.9], [-2.1, 1.6, -6.2], [-7.2, 0.95, -7.3], 48, at("more", 0.35), at("more", 0.95)),
   ],
-  daylight: [[0, 0.05]],
+  // A tall window sees further up the street, and the shop's window over the words.
+  cameraPortrait: [
+    ...stop([3.5, 5.0, 6.4], [3.4, 4.9, 5.8], [-1.4, 2.6, -9], 54, at("intro", 0), at("intro", 0.8)),
+    ...stop([-1.6, 1.6, -5.9], [-1.8, 1.6, -6.2], [-7.2, 1.0, -7.3], 54, at("more", 0.35), at("more", 0.95)),
+  ],
+  daylight: [[0, 0]],
   sunSpin: () => Math.PI,
-  // Every other page says how much of the world stands, as a moment of the home journey.
   world: () => EVERYTHING,
-  labels: [
-    { id: "back", title: "the way you came", anchor: [-3, 2, VENUE.z + 80], from: at("intro", 0.1), to: at("intro", 0.95), side: "right", kind: "lead" },
-  ],
+  labels: [],
 }
 
 export const JOURNEYS = [ABOUT]

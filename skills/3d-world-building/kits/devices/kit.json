@@ -1,4 +1,5 @@
 {
   "is": "a check a real phone can run: open the site with ?devicecheck and it rides itself and reports on the device's own screen",
-  "over": ["devices/DeviceCheck"]
+  "over": ["devices/DeviceCheck"],
+  "css": ["devices/devicecheck.css"]
 }
