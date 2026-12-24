@@ -118,7 +118,7 @@ function stills() {
   }
   const run = (tool, list) => spawnSync(tool, list, { encoding: "utf8", maxBuffer: 1 << 26 })
   if (run("ffmpeg", ["-version"]).error) {
-    console.error("ffmpeg was not found on the PATH. It reads the video: install it (ffmpeg.org, or winget install ffmpeg, brew install ffmpeg, apt install ffmpeg), or give a folder of stills instead.")
+    console.error("ffmpeg was not found on the PATH. It reads the video: install it from ffmpeg.org, or give a folder of stills instead.")
     process.exit(1)
   }
   const probe = run("ffprobe", ["-v", "error", "-select_streams", "v:0", "-count_frames", "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", source])

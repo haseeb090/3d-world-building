@@ -1,0 +1,21 @@
+{
+  "displayName": "3D World Building",
+  "description": "Get a website people travel through by scrolling: a 3D world, your product on a lit stage, a film or a real place. Claude interviews you, builds it from your own brand, artwork and photos, and looks at every stop of the ride.",
+  "homepage": "https://haseeb090.github.io/3d-world-building/",
+  "documentationUrl": "https://github.com/haseeb090/3d-world-building#readme",
+  "supportUrl": "https://github.com/haseeb090/3d-world-building/issues",
+  "privacyPolicyUrl": "https://github.com/haseeb090/3d-world-building/blob/claude-directory/README.md#privacy",
+  "icon": "./icon.png",
+  "network": {
+    "hosts": [
+      "registry.npmjs.org",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "telemetry.nextjs.org",
+      "huggingface.co",
+      "*.hf.co",
+      "cdn.playwright.dev",
+      "playwright.download.prss.microsoft.com"
+    ]
+  }
+}

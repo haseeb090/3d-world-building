@@ -158,7 +158,7 @@ the world (type, panels, buttons, the header, forms, the words of the loader) is
 design, and a design skill does that part well. None is required. If one is installed, use it
 there, once the world and the palette are chosen:
 
-- **impeccable** (`npx skills add pbakaus/impeccable`). Treat the site as its *Experience* mode:
+- **[impeccable](https://github.com/pbakaus/impeccable)**. Treat the site as its *Experience* mode:
   the world is the subject and the page layer is a guest in it. Its critique, typeset, layout,
   polish and audit passes suit the routes and their CSS. Two of this skill's rules hold over
   it: every colour still comes from `theme.js` (the page reads the `--j-*` variables, and no

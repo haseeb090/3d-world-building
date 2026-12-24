@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.2
+
+- **Every tool the skill fetches comes at one version**, the one it was tried with: `playwright-core`
+  1.65.2, `@gltf-transform/cli` 4.5.1 and, for depth maps, `@huggingface/transformers` 4.3.2 with `sharp`
+  0.35.6. Until now each came at whatever was newest that day.
+- The depth tools are put in without running any script of theirs. On Linux one of those fetched a graphics
+  card's library that the tool never uses.
+- The guide links to the `impeccable` design skill where it gave a command that installs it, so an agent
+  does not take a second skill on by itself.
+- A branch, `claude-directory`, holds the plugin alone, for Anthropic's plugin directory. It is made
+  from each release (`directory/`). Every way of installing the skill is as it was.
+- Nothing is drawn differently.
+
 ## 2.0.1
 
 - **Three pages have their title.** The second pages of `cycle`, `letterpress` and `factory` set their

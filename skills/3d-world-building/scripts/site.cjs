@@ -20,6 +20,9 @@ const root = process.cwd()
 const file = path.join(root, "journey.check.json")
 const config = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {}
 
+// The versions these scripts were run with, for the message below: a tool is fetched as it was tried.
+const TRIED = { "playwright-core": "1.65.2", sharp: "0.35.6" }
+
 // A package the project may or may not ship: looked for in the project, in its git-ignored tools
 // folder, then beside these scripts.
 function find(name, first) {
@@ -28,7 +31,7 @@ function find(name, first) {
   try {
     return require(require.resolve(name, { paths: from }))
   } catch {
-    throw new Error(`${name} was not found. Install it in a git-ignored folder of the project:\n  npm i --prefix .journey-check/tools ${name}\nThe scripts drive the Chrome already installed (channel "chrome"), so no browser is downloaded.`)
+    throw new Error(`${name} was not found. Install it in a git-ignored folder of the project:\n  npm i --prefix .journey-check/tools ${name}@${TRIED[name]}\nThe scripts drive the Chrome already installed (channel "chrome"), so no browser is downloaded.`)
   }
 }
 

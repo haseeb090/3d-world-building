@@ -7,13 +7,13 @@ Run them from the project's root. They find `playwright-core` (and `sharp`, whic
 brings) in the project, or in a git-ignored tools folder:
 
 ```bash
-npm i --prefix .journey-check/tools playwright-core     # once; git-ignore the folder
+npm i --prefix .journey-check/tools playwright-core@1.65.2   # once; git-ignore the folder
 node <skill>/scripts/finalcheck.cjs http://localhost:3000
 ```
 
-They need the site served: `npm run build`, then `npm start` (or `npm run dev`). On Windows,
-`npx` and `npm` start the server through a shell of their own, so stopping that one leaves
-`next` running and holding the port. There, start it with node directly and stop it by its
+They need the site served: `npm run build`, then `npm start` (or `npm run dev`). On Windows
+`npm` starts the server through a shell of its own, so stopping that one leaves `next` running
+and holding the port. There, start it with node directly and stop it by its
 port, once you have checked the port's process is the `node` you started (another program may
 already listen on a port you would pick):
 

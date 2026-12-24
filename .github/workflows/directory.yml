@@ -1,0 +1,38 @@
+name: Publish the directory's folder
+
+# Anthropic's plugin directory lists the skill from the branch claude-directory, which holds the plugin
+# alone (directory/build.cjs says why, and what it is held to). Each release adds one commit to it. Nothing
+# else reads that branch: main, npm and every way of installing the skill are the same without it.
+#
+# By hand, for a release already tagged: gh workflow run directory.yml --ref v2.0.2
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: claude-directory
+
+jobs:
+  branch:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The tag names the version in package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - name: Make the folder, and check it by the directory's rules
+        run: node directory/build.cjs "$RUNNER_TEMP/plugin"
+      - name: Commit it to the branch
+        env:
+          GIT_INDEX_FILE: ${{ runner.temp }}/index
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: bash directory/commit.sh "$RUNNER_TEMP/plugin" claude-directory

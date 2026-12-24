@@ -10,7 +10,7 @@
 // site. The tools live in one folder for every site on the machine (DEPTH_TOOLS, or
 // ~/.cache/3d-world-building/depth), which the owner fills once, on their word:
 //
-//   npm i --prefix ~/.cache/3d-world-building/depth @huggingface/transformers sharp
+//   npm i --prefix ~/.cache/3d-world-building/depth @huggingface/transformers@4.3.2 sharp@0.35.6 --ignore-scripts
 //
 // That is about 480 MB, most of it the ONNX runtime for every platform. The model is fetched
 // from Hugging Face on the first run, and only with --yes: small is about 99 MB (Apache-2.0),
@@ -37,7 +37,9 @@ const MODELS = {
 }
 const WIDEST = 2048
 const tools = process.env.DEPTH_TOOLS || path.join(os.homedir(), ".cache", "3d-world-building", "depth")
-const INSTALL = `npm i --prefix "${tools}" @huggingface/transformers sharp`
+// At the versions this was made with. Nothing in them needs a script run as it installs, and on Linux one
+// of those would fetch a graphics card's library that this never uses.
+const INSTALL = `npm i --prefix "${tools}" @huggingface/transformers@4.3.2 sharp@0.35.6 --ignore-scripts`
 
 const args = process.argv.slice(2)
 const photos = []

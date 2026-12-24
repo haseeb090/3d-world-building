@@ -27,8 +27,8 @@ with a scene that drew nothing at all:
 
 ```bash
 cd "$sites/valley"
-npm i --prefix .journey-check/tools playwright-core
-npx next start -p 3000 &
+npm i --prefix .journey-check/tools playwright-core@1.65.2
+node node_modules/next/dist/bin/next start -p 3000 &
 node <repo>/skills/3d-world-building/scripts/finalcheck.cjs http://localhost:3000
 node <repo>/skills/3d-world-building/scripts/accesscheck.cjs http://localhost:3000
 node <repo>/skills/3d-world-building/scripts/shoot.cjs --port 3000 --route home --tag home --points all
@@ -54,6 +54,14 @@ Run `node gallery/build.cjs <new-output-directory>` to test and export all the r
 the README. The gallery installs the starter's dependencies from `gallery/package-lock.json`.
 Serve the output at `/3d-world-building/` to try the same links as GitHub Pages. A push to
 `main` builds and deploys the gallery.
+
+### Checking the plugin directory's folder
+
+Anthropic's plugin directory reads the branch `claude-directory`. Do not edit that branch: a release makes
+it, from `directory/`. `node directory/build.cjs <new-folder>` makes the same folder here and refuses what
+the directory would refuse: a large file, a tool without an exact version, a README that does not name
+every tool the skill fetches. `claude plugin validate <new-folder> --profile directory --strict` checks
+its card. When the skill starts to run, fetch or send something new, say so in `directory/README.md`.
 
 ## Adding an example world
 

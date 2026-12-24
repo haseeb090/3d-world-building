@@ -584,15 +584,16 @@ skills/3d-world-building/
 - Node 20.9 or later.
 - WebGL 2 for the 3D scene. The HTML pages also work with JavaScript or WebGL disabled.
 - For the capture and measuring scripts: Chrome, and `playwright-core` installed in the site
-  (`npm i --prefix .journey-check/tools playwright-core`). They drive the Chrome already on the
+  (`npm i --prefix .journey-check/tools playwright-core@1.65.2`). They drive the Chrome already on the
   machine, headless, download nothing, and send nothing anywhere.
 - For a film made from a video: `ffmpeg` on the path. Frames from a render or a folder of stills
   need nothing more.
 
 ## Status
 
-Version 2.0.1. It gives three pages the title they lacked in 2.0.0 and draws nothing differently, so what
-was looked at for 2.0.0 stands. What was checked, and what was not:
+Version 2.0.2. It fetches each tool at one version, the one it was tried with. Like 2.0.1, which gave three
+pages the title they lacked, it draws nothing differently, so what was looked at for 2.0.0 stands. What
+was checked, and what was not:
 
 - **All thirty-seven examples** were scaffolded, tested and built for production on Windows 11 with
   Node 22.17, and served as static files, as the live gallery is.
@@ -618,7 +619,7 @@ was looked at for 2.0.0 stands. What was checked, and what was not:
   can run them on your site.
 - **On Linux** all thirty-seven were set up from the packed npm package, tested and built on Ubuntu with
   Node 20.9, and GitHub tests and builds them again on Ubuntu with Node 22 to make the live gallery.
-- **From the npm registry** 2.0.0 was installed the way a stranger would. All thirty-seven were tested and
+- **From the npm registry** 2.0.1 was installed the way a stranger would. All thirty-seven were tested and
   built from it on Ubuntu with Node 22, and seven on Windows 11, one of them with a label of its own.
   What it puts in an agent, and what the Claude Code plugin brings, are the same files. Nothing has
   been run on macOS.

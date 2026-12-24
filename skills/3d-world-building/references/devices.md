@@ -35,7 +35,7 @@ that says it has a touch screen. The page is scrolled by script, not by a finger
 It needs playwright-core and the Firefox and WebKit builds that version of it installs:
 
 ```bash
-npm i --prefix .journey-check/tools playwright-core
+npm i --prefix .journey-check/tools playwright-core@1.65.2
 node .journey-check/tools/node_modules/playwright-core/cli.js install firefox webkit   # a download, once: ask first
 ```
 
@@ -105,8 +105,9 @@ few pictures the ride looked like slides (look at the phone while it rides).
 To open it on a phone on the same network:
 
 ```bash
-npm run build && npx next start -H 0.0.0.0          # served to the network
-node <skill>/scripts/lan.cjs 3000                    # prints http://<this machine>:3000/?devicecheck
+npm run build
+node node_modules/next/dist/bin/next start -H 0.0.0.0   # served to the network
+node <skill>/scripts/lan.cjs 3000                       # prints http://<this machine>:3000/?devicecheck
 ```
 
 The address is plain http, so the phone may say the page is not secure; on plain http the

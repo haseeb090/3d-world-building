@@ -181,7 +181,7 @@ old host.
 ### Inspect before use
 
 ```bash
-npx @gltf-transform/cli inspect model.glb
+npx -y @gltf-transform/cli@4.5.1 inspect model.glb
 ```
 
 Report, before doing anything to it:
@@ -228,7 +228,7 @@ await io.write(output, doc)
 Then:
 
 ```bash
-G="npx @gltf-transform/cli"
+G="npx -y @gltf-transform/cli@4.5.1"
 $G resize model.glb a.glb --width 1024 --height 1024   # textures no larger than they are seen
 $G webp a.glb b.glb                                     # textures to WebP
 $G weld b.glb c.glb                                     # shared corners joined (only exact matches)
