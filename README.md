@@ -55,9 +55,13 @@ The plugin itself runs, fetches and sends nothing. While Claude builds a site wi
 
 ## Privacy
 
-The plugin has no server, no account, no key and no analytics. It collects nothing and sends nothing to its maker. The sites it makes have no trackers and set no cookies.
+The plugin has no server, no account, no key and no analytics. It collects nothing, and its maker is sent nothing and keeps nothing. The sites it makes have no trackers and set no cookies.
 
-Next.js sends its own makers anonymous usage figures unless you turn that off: [nextjs.org/telemetry](https://nextjs.org/telemetry) says what and how. What you tell Claude and the files you show it are handled by Claude, as in any conversation.
+- **What Claude reads for it**: what you hand over for your site (words, pictures, a logo, print artwork and, for a site about a person, perhaps a CV, a name or an address), the project you have it work in, and the web pages you name.
+- **Where that goes**: into the files of your site, in your own project, on your computer. It goes nowhere else until you put the site online. Claude asks what must not appear before any words are written.
+- **What other services are told**: the package registry and Google Fonts are asked for files, as above, and Next.js sends its own makers anonymous usage figures unless you turn that off ([nextjs.org/telemetry](https://nextjs.org/telemetry) says what and how). None of them is sent what you handed over.
+
+What you tell Claude and the files you show it are handled by Claude, as in any conversation.
 
 ## If something goes wrong
 
