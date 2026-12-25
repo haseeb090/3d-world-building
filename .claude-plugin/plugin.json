@@ -1,7 +1,7 @@
 {
   "name": "3d-world-building",
   "description": "Get a website people travel through by scrolling: a 3D world, your product on a lit set, a film, or a real place. Claude interviews you, designs it for your subject, and writes it into your project from your own brand, artwork and photographs.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": {
     "name": "Haseeb Khizar",
     "url": "https://github.com/haseeb090"
