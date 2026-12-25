@@ -188,8 +188,8 @@ export function blown(material, pliant) {
       transformed.x += give * sin( uWind * 1.7 + root.x * 0.6 + root.z * 0.4 + position.y * 0.7 );
       transformed.z += give * 0.6 * sin( uWind * 1.3 + root.z * 0.7 + position.x * 0.9 );`)
   }
-  const key = material.customProgramCacheKey?.() ?? ""
-  material.customProgramCacheKey = () => `${key} blown ${pliant}`
+  const former = material.customProgramCacheKey?.() ?? ""
+  material.customProgramCacheKey = () => `${former} blown ${pliant}`
   return material
 }
 
