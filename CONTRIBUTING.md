@@ -55,13 +55,20 @@ the README. The gallery installs the starter's dependencies from `gallery/packag
 Serve the output at `/3d-world-building/` to try the same links as GitHub Pages. A push to
 `main` builds and deploys the gallery.
 
-### Checking the plugin directory's folder
+### The plugin directory's edition
 
-Anthropic's plugin directory reads the branch `claude-directory`. Do not edit that branch: a release makes
-it, from `directory/`. `node directory/build.cjs <new-folder>` makes the same folder here and refuses what
-the directory would refuse: a large file, a tool without an exact version, a README that does not name
-every tool the skill fetches. `claude plugin validate <new-folder> --profile directory --strict` checks
-its card. When the skill starts to run, fetch or send something new, say so in `directory/README.md`.
+Anthropic's plugin directory accepts scripts and code files only from an organization it has verified. What it
+lists here is therefore an edition of its own, in text alone: `directory/edition/` holds its guides, and the code
+of a site stands in them as blocks for Claude to write into a project. It is built on plain three.js, so that it fits
+any React project, and it has its own version, in `directory/listing.json`.
+
+- `node directory/build.cjs <new-folder>` makes the folder that is listed, and refuses what the directory would
+  refuse. `claude plugin validate <new-folder> --profile directory --strict` checks its card.
+- To change its code, run it. `node directory/blocks.cjs out <site> <guide,guide,...>` writes the blocks of those
+  guides into a site as files; work on them there, look at every stop, and take them back with `in`.
+- When a fault is mended in the full skill, see whether the edition has it too.
+- The branch `claude-directory` holds the folder. Do not edit it: raise the version and run the workflow
+  `directory.yml` by hand, or leave it to the next release.
 
 ## Adding an example world
 

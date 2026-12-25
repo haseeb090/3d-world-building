@@ -1,20 +1,17 @@
 // node directory/build.cjs <new folder>
 //
-// The folder Anthropic's plugin directory lists the skill from. The directory wants a plugin alone: no
-// command line beside it, no large file, every tool at a fixed version, and a README that says what the
-// plugin runs, fetches and sends. This repository holds more than that (bin/, the README's moving picture,
-// the live gallery), so the folder is made from it: the skill as it stands, the licence, the icon, this
-// folder's README with the pictures it shows, and the plugin's own card with the lines in listing.json.
+// The folder Anthropic's plugin directory lists the skill from.
 //
-// The workflow (.github/workflows/directory.yml) keeps it on the branch claude-directory, one commit for
-// each release. Nothing else reads that branch: the skills installer, npm and the Claude Code marketplace
-// file take the skill from main or from the package, as they always have.
+// The directory takes scripts and code files only from an organization that Anthropic has verified. What it lists
+// here is therefore an edition of its own, in text alone: guides (directory/edition), with the code of a site
+// standing in them for Claude to write into the person's project. It has its own version, in listing.json. The full
+// skill in skills/ is not touched by it, and neither is any way of installing that.
 //
-// Before anything is written it is held to the rules the directory publishes, those that a change here
-// could break (claude.com/docs/plugins/pre-submission-checklist).
+// The folder is made here and put on the branch claude-directory by .github/workflows/directory.yml. Before
+// anything is written it is held to the rules the directory publishes and shows, those that a change here could
+// break (claude.com/docs/plugins/pre-submission-checklist, and the portal's own report).
 const fs = require("node:fs")
 const path = require("node:path")
-const { execFileSync } = require("node:child_process")
 
 const top = path.resolve(__dirname, "..")
 const out = process.argv[2] && path.resolve(process.argv[2])
@@ -23,74 +20,79 @@ if (!out || fs.existsSync(out)) {
   process.exit(1)
 }
 
+const SKILL = "skills/3d-world-building"
 const files = new Map() // path in the folder -> its bytes
 const wrong = []
 const read = (file) => fs.readFileSync(path.join(top, file))
-const json = (file) => JSON.parse(read(file).toString("utf8"))
+const text = (name) => files.get(name).toString("utf8")
 
-// The skill: what is committed, and nothing that happens to lie beside it.
-for (const line of execFileSync("git", ["ls-files", "-s", "-z", "skills"], { cwd: top, encoding: "utf8", maxBuffer: 1 << 26 }).split("\0").filter(Boolean)) {
-  const [, mode, file] = /^(\d+) \S+ \d\t(.+)$/s.exec(line)
-  if (mode.startsWith("100")) files.set(file, read(file))
-  else wrong.push(`${file} is a link, and only plain files are taken`)
-}
-
-files.set(".claude-plugin/plugin.json", Buffer.from(JSON.stringify({ ...json(".claude-plugin/plugin.json"), ...json("directory/listing.json") }, null, 2) + "\n"))
-files.set("icon.png", read(".claude-plugin/icon.png"))
+const card = { ...JSON.parse(read(".claude-plugin/plugin.json")), ...JSON.parse(read("directory/listing.json")) }
+files.set(".claude-plugin/plugin.json", Buffer.from(JSON.stringify(card, null, 2) + "\n"))
+files.set(".claude-plugin/icon.png", read(".claude-plugin/icon.png"))
 files.set("LICENSE", read("LICENSE"))
-const readme = read("directory/README.md").toString("utf8").replace(/\]\(\.\.\/docs\/([\w.-]+)\)/g, (_, picture) => {
-  files.set(`images/${picture}`, read(`docs/${picture}`))
-  return `](images/${picture})`
-})
-files.set("README.md", Buffer.from(readme))
+files.set("README.md", read("directory/README.md"))
+for (const [, picture] of text("README.md").matchAll(/!\[[^\]]*\]\((images\/[\w.-]+)\)/g)) files.set(picture, read(`directory/${picture}`))
+// (The entry page is called guide.md here, so that nothing which looks through this repository for skills finds two.)
+files.set(`${SKILL}/SKILL.md`, read("directory/edition/guide.md"))
+const guides = fs.readdirSync(path.join(top, "directory/edition/references")).filter((name) => name.endsWith(".md"))
+for (const name of guides) files.set(`${SKILL}/references/${name}`, read(`directory/edition/references/${name}`))
 
 // ---------------------------------------------------------------- the directory's rules
 const KIB = 1024
-const seen = new Map()
-for (const [name, body] of files) {
-  const picture = /\.(png|jpe?g|gif|webp)$/i.test(name)
-  if (body.length >= 5 * KIB * KIB) wrong.push(`${name} is 5 MiB or more`)
-  if (!picture && body.length >= 256 * KIB) wrong.push(`${name} is 256 KiB or more, and not a picture`)
-  if (!picture && body.includes(0)) wrong.push(`${name} is neither text nor a picture`)
-  if (/(^|\/)(bin|node_modules|__MACOSX|\.DS_Store|Thumbs\.db|desktop\.ini|\.npmrc|\.gitattributes|bunfig\.toml|uv\.toml)(\/|$)/i.test(name)) wrong.push(`${name} may not be in the folder`)
-  if (/[<>:"\\|?*]|[. ](\/|$)|(^|\/)(con|prn|aux|nul|com\d|lpt\d)(\.|\/|$)/i.test(name)) wrong.push(`${name} is not a name every system can hold`)
-  const same = seen.get(name.toLowerCase())
-  if (same) wrong.push(`${name} and ${same} differ only in capitals`)
-  seen.set(name.toLowerCase(), name)
-}
+const FIELDS = "name displayName version description author homepage repository license keywords icon documentationUrl supportUrl privacyPolicyUrl".split(" ")
+const PICTURE = /\.(png|jpe?g|webp)$/i
+const FENCE = /^( *)(`{3,})(\S*)[^\n]*\n([\s\S]*?)^\1\2 *$/gm
+const say = (name, what) => wrong.push(`${name}: ${what}`)
 
-// A tool that is fetched is fetched at one exact version, and the README says which.
-const FIXED = /^((?:@[\w.-]+\/)?[\w.-]+)@(\d+\.\d+\.\d+[\w.-]*)$/
-const tools = new Map()
-const fetched = (name, word) => {
-  const fixed = FIXED.exec(word.replace(/["'`]/g, ""))
-  if (fixed) tools.set(fixed[1], fixed[2])
-  else if (!word.includes("${")) wrong.push(`${name} fetches "${word}" without an exact version`)
-}
+for (const field of Object.keys(card)) if (!FIELDS.includes(field)) say("listing.json", `"${field}" is not a field the directory knows`)
+let written = 0
 for (const [name, body] of files) {
-  if (!/\.(md|cjs|mjs|js|json|ya?ml)$/.test(name)) continue
-  const text = body.toString("utf8")
-  for (const [, word] of text.matchAll(/\b(?:npx|bunx|uvx|pnpm dlx|yarn dlx|npm exec|pipx run|uv run)\b(?:[ \t]+-{1,2}[\w-]+)*[ \t]*(\S*)/g)) fetched(name, word)
-  for (const [, words] of text.matchAll(/\bnpm (?:i|install|add) --prefix (?:"[^"\n]*"|\S+) ([^#`\n]*)/g)) {
-    for (const word of words.split("\\n")[0].trim().split(/\s+/)) if (!word.startsWith("--")) fetched(name, word)
+  if (!/^[\w./-]+$/.test(name)) say(name, "not a name every system can hold")
+  if (PICTURE.test(name)) {
+    if (body.length >= 1024 * KIB) say(name, "a picture of 1 MiB or more")
+    if (body.includes("PK\x03\x04")) say(name, "a picture that looks as if it held an archive")
+    continue
   }
-}
-for (const [tool, version] of tools) if (!readme.includes(`${tool} ${version}`)) wrong.push(`the README does not say "${tool} ${version}", which the skill fetches`)
+  written += body.length
+  if (body.length >= 256 * KIB) say(name, "256 KiB or more")
+  if (body.includes(0) || !Buffer.from(body.toString("utf8")).equals(body)) say(name, "not plain UTF-8 text")
+  if (body.subarray(0, 2).toString() === "#!") say(name, "begins as a script does")
+  if (!name.endsWith(".md")) continue
 
-const examples = Object.keys(json("skills/3d-world-building/worlds/index.json")).length
-if (!readme.includes(`${examples} examples`)) wrong.push(`the README does not say "${examples} examples"`)
+  const page = body.toString("utf8")
+  const fences = [...page.matchAll(FENCE)]
+  const prose = page.replace(FENCE, "").replace(/^---\n[\s\S]*?\n---\n/, "")
+  for (const [, , , kind] of fences) if (!["", "js", "css", "json", "svg", "markdown"].includes(kind)) say(name, `a block of "${kind}": commands and other languages stay out`)
+  for (const [line] of prose.matchAll(/^\s*(import|export|const|let|function|npm|npx|pnpm|yarn|bun|node|git|curl|pip|brew|sudo|cd) [^\n]*[;({=/@-][^\n]*$/gm)) if (!/[.,:]$/.test(line)) say(name, `reads as code outside a block: ${line.trim().slice(0, 60)}`)
+  // Nothing that fetches or runs a package: the person's own package manager does, from a list with exact versions.
+  for (const [found] of page.matchAll(/\b(npx|bunx|uvx|pipx|pnpm dlx|yarn dlx|npm (i|install|exec|config)|yarn add|pnpm add|bun add|pip install|brew install|git clone|curl|wget)\b/g)) say(name, `"${found}"`)
+  for (const [, pack, version] of page.matchAll(/"((?:@[\w-]+\/)?[\w.-]+)": "([\^~>]?\d[\w.-]*|latest|\*)"/g)) if (!/^\d+\.\d+\.\d+$/.test(version)) say(name, `${pack} without an exact version: ${version}`)
+  if (/process\.env|\$[A-Z]{2,}[A-Z_]*\b/.test(page)) say(name, "reads the environment")
+  // (A picture that the code writes out for itself, in words, is not that: `data:image/svg+xml,${...}`.)
+  if (/data:[\w-]+\/[\w.+-]+(;|,(?!\$\{))|[A-Za-z0-9+/=]{160,}/.test(page)) say(name, "something encoded")
+  if (/(^|[^`\w])@\.[\w]/m.test(page)) say(name, "an @ before a name that begins with a dot")
+  if (name !== "README.md") for (const picture of files.keys()) if (PICTURE.test(picture) && page.includes(path.basename(picture))) say(name, `names a picture of the plugin's, ${path.basename(picture)}`)
+}
+if (written > 500 * KIB) say("the folder", `${Math.ceil(written / KIB)} KiB of text, and 500 is the most`)
+
+// ---------------------------------------------------------------- what a reader would stumble over
+const entry = text(`${SKILL}/SKILL.md`)
+const [, name, description] = /^---\nname: "([^"\n]+)"\ndescription: "([^"\n]+)"\n/.exec(entry) || []
+if (name !== card.name || !description || description.length > 1024) say("guide.md", "its name, or its description (one line, in double quotes, 1,024 characters at the most)")
+for (const guide of guides) if (!entry.includes(`references/${guide}`)) say("guide.md", `does not name ${guide}`)
+for (const [page, body] of files) {
+  if (page.endsWith(".md")) for (const [, other] of body.toString("utf8").matchAll(/`(?:references\/)?([\w-]+\.md)`/g)) if (!guides.includes(other)) say(page, `names ${other}, which is not there`)
+}
+const words = text("README.md").replace(FENCE, "").split(/\s+/).length
+if (words < 40) say("README.md", "too short")
+if (!text("README.md").includes(`${guides.length + 1} guides`)) say("README.md", `does not say "${guides.length + 1} guides"`)
 
 if (wrong.length) {
   console.error(`Not made. The directory would not take it:\n  ${wrong.join("\n  ")}`)
   process.exit(1)
 }
-
-for (const [name, body] of files) {
-  fs.mkdirSync(path.dirname(path.join(out, name)), { recursive: true })
-  fs.writeFileSync(path.join(out, name), body)
+for (const [file, body] of files) {
+  fs.mkdirSync(path.dirname(path.join(out, file)), { recursive: true })
+  fs.writeFileSync(path.join(out, file), body)
 }
-const sizes = [...files].map(([name, body]) => [body.length, name]).sort((a, b) => b[0] - a[0])
-console.log(`${files.size} files, ${(sizes.reduce((sum, [size]) => sum + size, 0) / KIB / KIB).toFixed(1)} MiB, in ${out}`)
-console.log(`the largest: ${sizes[0][1]}, ${(sizes[0][0] / KIB / KIB).toFixed(2)} MiB`)
-console.log(`fetched, each at one version: ${[...tools].map((tool) => tool.join(" ")).join(", ")}`)
-if (files.size > 512) console.log("over 512 files, so a person at Anthropic reads each new version before it is listed")
+console.log(`edition ${card.version}: ${files.size} files, ${Math.round(written / KIB)} KiB of text (500 at the most), in ${out}`)
