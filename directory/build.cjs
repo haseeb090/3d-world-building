@@ -78,6 +78,7 @@ for (const [name, body] of files) {
   if (/process\.env|\$[A-Z]{2,}[A-Z_]*\b/.test(page)) say(name, "reads the environment")
   if (/\$\{\s*\w*(key|token|secret|password)\s*\}/i.test(page)) say(name, "a ${key}, which is taken for a secret: another name for it")
   if (/\bpass +[<=\w]/.test(page)) say(name, "the word pass before another, which is taken for the password manager of that name")
+  if (page.includes("${!")) say(name, "a ${!, which a shell reads as a variable named at run time: say it another way")
   // (A picture that the code writes out for itself, in words, is not that: `data:image/svg+xml,${...}`.)
   if (/data:[\w-]+\/[\w.+-]+(;|,(?!\$\{))|[A-Za-z0-9+/=]{160,}/.test(page)) say(name, "something encoded")
   if (/(^|[^`\w])@\.[\w]/m.test(page)) say(name, "an @ before a name that begins with a dot")

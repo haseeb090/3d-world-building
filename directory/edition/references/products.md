@@ -408,7 +408,7 @@ export function finish(spec, { map, bare, cold, words = [], next } = {}) {
   const { is, ...own } = typeof spec === "string" ? { is: spec } : spec
   const made = new THREE.MeshPhysicalMaterial({ ...FINISH[is], ...own, map: map || null })
   if (!bare && !cold && !next) return made
-  made.customProgramCacheKey = () => `pack ${!!bare} ${!!cold} ${!!next} ${words}`
+  made.customProgramCacheKey = () => `pack ${[bare, cold, next].map(Boolean)} ${words}`
   made.onBeforeCompile = (shader) => {
     const lay = (part, from, to) => (shader[part] = shader[part].replace(from, to))
     if (cold) {
