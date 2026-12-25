@@ -45,12 +45,20 @@ const FENCE = /^( *)(`{3,})(\S*)[^\n]*\n([\s\S]*?)^\1\2 *$/gm
 const say = (name, what) => wrong.push(`${name}: ${what}`)
 
 for (const field of Object.keys(card)) if (!FIELDS.includes(field)) say("listing.json", `"${field}" is not a field the directory knows`)
+// (A page the card names is read as a settings file, and a settings file may not name a picture.)
+if (/README/.test(JSON.stringify(card))) say("listing.json", "names the README, which names a picture")
 let written = 0
 for (const [name, body] of files) {
   if (!/^[\w./-]+$/.test(name)) say(name, "not a name every system can hold")
   if (PICTURE.test(name)) {
     if (body.length >= 1024 * KIB) say(name, "a picture of 1 MiB or more")
     if (body.includes("PK\x03\x04")) say(name, "a picture that looks as if it held an archive")
+    // What can be printed of its bytes is searched for commands, 64 KiB at the most, and in a file of this size three
+    // letters turn up by chance. The same picture saved at another quality has other bytes.
+    const printed = body.toString("latin1").replace(/[^ -~]/g, "")
+    const [spelt] = /curl|wget|iwr|irm|iex|invoke/i.exec(printed) || []
+    if (spelt) say(name, `its bytes spell "${spelt}" by chance: save it again at another quality`)
+    if (printed.length > 60 * KIB) say(name, "more bytes than the directory reads: save it smaller")
     continue
   }
   written += body.length
@@ -68,6 +76,7 @@ for (const [name, body] of files) {
   for (const [found] of page.matchAll(/\b(npx|bunx|uvx|pipx|pnpm dlx|yarn dlx|npm (i|install|exec|config)|yarn add|pnpm add|bun add|pip install|brew install|git clone|curl|wget)\b/g)) say(name, `"${found}"`)
   for (const [, pack, version] of page.matchAll(/"((?:@[\w-]+\/)?[\w.-]+)": "([\^~>]?\d[\w.-]*|latest|\*)"/g)) if (!/^\d+\.\d+\.\d+$/.test(version)) say(name, `${pack} without an exact version: ${version}`)
   if (/process\.env|\$[A-Z]{2,}[A-Z_]*\b/.test(page)) say(name, "reads the environment")
+  if (/\$\{\s*\w*(key|token|secret|password)\s*\}/i.test(page)) say(name, "a ${key}, which is taken for a secret: another name for it")
   // (A picture that the code writes out for itself, in words, is not that: `data:image/svg+xml,${...}`.)
   if (/data:[\w-]+\/[\w.+-]+(;|,(?!\$\{))|[A-Za-z0-9+/=]{160,}/.test(page)) say(name, "something encoded")
   if (/(^|[^`\w])@\.[\w]/m.test(page)) say(name, "an @ before a name that begins with a dot")

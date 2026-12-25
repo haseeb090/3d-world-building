@@ -188,8 +188,8 @@ export function thin(material, share = 1) {
       }
       void main() {`)
   }
-  const key = material.customProgramCacheKey?.() ?? ""
-  material.customProgramCacheKey = () => `${key} thin ${share}`
+  const former = material.customProgramCacheKey?.() ?? ""
+  material.customProgramCacheKey = () => `${former} thin ${share}`
   return material
 }
 

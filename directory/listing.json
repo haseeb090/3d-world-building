@@ -1,11 +1,11 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "displayName": "3D World Building",
   "description": "Get a website people travel through by scrolling: a 3D world, your product on a lit set, a film, or a real place. Claude interviews you, designs it for your subject, and writes it into your project from your own brand, artwork and photographs.",
   "homepage": "https://github.com/haseeb090/3d-world-building",
-  "documentationUrl": "https://github.com/haseeb090/3d-world-building/blob/claude-directory/README.md",
+  "documentationUrl": "https://github.com/haseeb090/3d-world-building/tree/claude-directory",
   "supportUrl": "https://github.com/haseeb090/3d-world-building/issues",
-  "privacyPolicyUrl": "https://github.com/haseeb090/3d-world-building/blob/claude-directory/README.md#privacy",
+  "privacyPolicyUrl": "https://github.com/haseeb090/3d-world-building/tree/claude-directory#privacy",
   "icon": "./.claude-plugin/icon.png",
   "keywords": ["3d", "website", "threejs", "nextjs", "landing-page", "product-page", "packaging", "portfolio", "scroll", "immersive", "scroll-video", "gaussian-splatting", "parallax"]
 }
