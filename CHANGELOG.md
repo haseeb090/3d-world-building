@@ -2,10 +2,10 @@
 
 ## Not in a release
 
-- **Claude's plugin directory gets an edition of its own**, in text alone (`directory/edition/`, version
-  1.0.0): guides for plain three.js, with the code of a site standing in them. The directory takes code
-  files only from an organization it has verified, and the branch `claude-directory` held the full skill
-  until now. The full skill, and every way of installing it, is as it was.
+- **Claude's plugin directory gets an edition of its own**, in text alone (`directory/edition/`, with
+  versions of its own): guides for plain three.js, with the code of a site standing in them. The directory
+  takes code files only from an organization it has verified, and the branch `claude-directory` held the
+  full skill until now. The full skill, and every way of installing it, is as it was.
 
 ## 2.0.2
 
