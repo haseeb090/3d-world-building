@@ -2,7 +2,7 @@
 
 Websites your visitors travel through. Tell Claude what you do and hand over what you have, and it designs and writes a site where scrolling is travelling: through a 3D world made in code, round your product, along a film, or into a real place.
 
-![3D World Building, beside pictures from sites made with it: a tea house on a pond by day, at dusk and at night, a cold can of tonic on pale stone, an observatory under turning stars, Saturn in an eyepiece, a walled garden with a red maple, a forest](images/banner.jpg)
+![Sites made with it: a tea house on a pond by day, at dusk and at night, a cold can of tonic on pale stone, an observatory under turning stars, Saturn in an eyepiece, a walled garden with a red maple, a forest.](images/banner.jpg)
 
 ## Five kinds of site
 
@@ -49,7 +49,7 @@ It is the smaller edition of a larger open-source project, [3D World Building on
 The plugin itself runs, fetches and sends nothing. While Claude builds a site with it, under the permissions you have set, this happens in your project:
 
 - **Files are written**: the site's pages, styles and scene.
-- **Your package manager installs the site's packages** from its usual registry: Next.js, React and three.js, and, for a scanned place, Spark, which draws scans.
+- **Your package manager installs the site's packages** from its usual registry: Next.js, React and three.js, and, for a scanned place, Spark, which draws scans. For a film, ffmpeg cuts your clip into frames, if you have it.
 - **The site is run and built on your computer**, and opened in whatever browser tool your session has, to look at it.
 - **Typefaces are fetched from Google Fonts when the site is built.** They are then served from your own site, so your visitors' browsers do not ask Google for them.
 
