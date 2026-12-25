@@ -383,10 +383,10 @@ export function createLight(renderer, scene, { sun, sky, air }, lite) {
       if (grid) {
         const all = grid.resolution.x * grid.resolution.y * grid.resolution.z
         let many = 16 // probes between two pictures of the loader: as many as this machine draws in the time
-        for (let pass = 0; pass < (lite ? 1 : 2); pass++) {
+        for (let turn = 0; turn < (lite ? 1 : 2); turn++) {
           for (let start = 0; start < all; ) {
             const [count, before] = [Math.min(many, all - start), performance.now()]
-            grid.bake(renderer, scene, { cubemapSize: 8, near: 0.03, far: 3000, start, count, pass })
+            grid.bake(renderer, scene, { cubemapSize: 8, near: 0.03, far: 3000, start, count, pass: turn })
             start += count
             await rest()
             many = Math.max(4, Math.round(many * THREE.MathUtils.clamp(24 / (performance.now() - before), 0.5, 2)))
@@ -586,22 +586,22 @@ export function createPicture(renderer, look, lite) {
   const sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)))
   sheet.frustumCulled = false
   scene.add(sheet)
-  const pass = (fragmentShader, names, blending = THREE.NoBlending) => new THREE.RawShaderMaterial({
+  const layer = (fragmentShader, names, blending = THREE.NoBlending) => new THREE.RawShaderMaterial({
     glslVersion: THREE.GLSL3,
     vertexShader: "in vec3 position; out vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4( position.xy, 0.0, 1.0 ); }",
     fragmentShader, blending, depthTest: false, depthWrite: false,
     uniforms: Object.fromEntries(names.split(" ").map((name) => [name, { value: null }])),
   })
   const passes = {
-    corners: pass(CORNERS, "uDepth uBack uTexel uLook uReach"),
-    smooth: pass(SMOOTH, "uMap uDepth uStep uNearFar"),
-    down: pass(DOWN, "uMap uTexel uFirst"),
-    up: pass(UP, "uMap uTexel", THREE.AdditiveBlending),
-    finish: pass(FINISH, "uWorld uCorners uBloom uSoft uSet uMore uDark uLight"),
-    edges: pass(EDGES, "uMap uTexel"),
+    corners: layer(CORNERS, "uDepth uBack uTexel uLook uReach"),
+    smooth: layer(SMOOTH, "uMap uDepth uStep uNearFar"),
+    down: layer(DOWN, "uMap uTexel uFirst"),
+    up: layer(UP, "uMap uTexel", THREE.AdditiveBlending),
+    finish: layer(FINISH, "uWorld uCorners uBloom uSoft uSet uMore uDark uLight"),
+    edges: layer(EDGES, "uMap uTexel"),
   }
   // The lens, where the site has one (`lens: true` in its theme) and the machine can carry it.
-  const lens = look.lens && !lite ? createLens(pass) : null
+  const lens = look.lens && !lite ? createLens(layer) : null
   if (lens) Object.assign(passes, lens.passes)
   const draw = (material, values, target) => {
     for (const [name, value] of Object.entries(values)) material.uniforms[name].value = value
@@ -770,14 +770,14 @@ const WHERE = `${HEAD}
     outColor = vec4( c.rgb, max( smoothstep( 0.4, 1.3, own ), c.a ) );
   }`
 
-export function createLens(pass) {
+export function createLens(layer) {
   const half = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false }))
   const whole = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false })
   const passes = {
-    soft: pass(SOFT, "uMap uCorners uDepth uTexel uNearFar uFocus uMost uDark"),
-    spread: pass(SPREAD, "uMap uTexel uMost"),
-    even: pass(EVEN, "uMap uReach uTexel uMost"),
-    where: pass(WHERE, "uMap uDepth uTexel uNearFar uFocus uMost"),
+    soft: layer(SOFT, "uMap uCorners uDepth uTexel uNearFar uFocus uMost uDark"),
+    spread: layer(SPREAD, "uMap uTexel uMost"),
+    even: layer(EVEN, "uMap uReach uTexel uMost"),
+    where: layer(WHERE, "uMap uDepth uTexel uNearFar uFocus uMost"),
   }
   const texel = ({ width, height }) => new THREE.Vector2(1 / width, 1 / height)
   return {
